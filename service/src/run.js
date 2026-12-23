@@ -1,8 +1,8 @@
-// Runs the prism-review command once, in its own small world: no files, three allowed hosts and an optional text to read as input.
+// Runs the prism-review command once, in its own small world: no files, four allowed hosts and an optional text to read as input.
 import '../build/wasm_exec.js'
 import wasm from '../build/prism.wasm'
 
-const hosts = ['api.github.com', 'api.anthropic.com', 'generativelanguage.googleapis.com']
+const hosts = ['api.github.com', 'gitlab.com', 'api.anthropic.com', 'generativelanguage.googleapis.com']
 
 export async function run(args, env, input = '') {
   const output = ['', ''], decoders = [new TextDecoder(), new TextDecoder()]
@@ -23,13 +23,13 @@ export async function run(args, env, input = '') {
 
   async function fetchFor(url, init) {
     const { host, protocol, pathname } = new URL(url)
-    if (protocol !== 'https:' || !hosts.includes(host)) throw Error('host not allowed')
+    if (protocol !== 'https:' || !hosts.includes(host) || host === 'gitlab.com' && (!pathname.startsWith('/api/v4/projects/') || init.method !== 'GET')) throw Error('host not allowed')
     // Redirects go back to the Go client, which only follows them on the same host.
     const reply = await fetch(url, {
       method: init.method, headers: init.headers, body: init.body, redirect: 'manual',
       signal: AbortSignal.any([init.signal, AbortSignal.timeout(600_000)].filter(Boolean))
     })
-    // The service's own token must never turn a private pull request into a report.
+    // The service's own token must never turn a private pull request into a report. GitLab is read without a token, so it only shows public projects.
     if (host === 'api.github.com' && reply.ok && /\/pulls\/\d+$/.test(pathname) && reply.headers.get('content-type')?.includes('json')) {
       const pull = await reply.clone().json()
       if (pull.base?.repo?.private !== false) { refused = 'private'; throw Error('not public') }

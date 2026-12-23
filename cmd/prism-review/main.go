@@ -1,5 +1,5 @@
-// Command prism-review reviews a GitHub pull request or a local fixture. It is read-only: it never
-// posts, approves or merges. It uses the network only for a GitHub URL or when --model is given.
+// Command prism-review reviews a GitHub pull request, a GitLab merge request or a local fixture. It is read-only: it never
+// posts, approves or merges. It uses the network only for a URL or when --model is given.
 package main
 
 import (
@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/signal"
 	"slices"
@@ -18,6 +19,7 @@ import (
 	"github.com/sredeepak/PRism/internal/claude"
 	"github.com/sredeepak/PRism/internal/gemini"
 	"github.com/sredeepak/PRism/internal/github"
+	"github.com/sredeepak/PRism/internal/gitlab"
 	"github.com/sredeepak/PRism/internal/prism"
 )
 
@@ -40,7 +42,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))
 	head := fs.String("expect-head", "", "fail if the change is at another head `SHA`")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: prism-review [options] URL|DIR\n\nURL is https://github.com/OWNER/REPO/pull/NUMBER. DIR holds pr.json and change.diff.")
+		fmt.Fprintln(stderr, "Usage: prism-review [options] URL|DIR\n\nURL is https://github.com/OWNER/REPO/pull/NUMBER or\nhttps://gitlab.com/GROUP/PROJECT/-/merge_requests/NUMBER. DIR holds pr.json and change.diff.")
 		fs.PrintDefaults()
 	}
 
@@ -107,8 +109,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var source prism.Source = prism.FixtureSource{Dir: inputs[0]}
 	if strings.Contains(inputs[0], "://") {
 		var err error
-		token := cmp.Or(os.Getenv("GH_TOKEN"), os.Getenv("GITHUB_TOKEN")) // same order as the gh CLI
-		if source, err = github.New(inputs[0], token, stderr); err != nil {
+		if u, _ := url.Parse(inputs[0]); u != nil && strings.HasSuffix(u.Host, "gitlab.com") {
+			source, err = gitlab.New(inputs[0], os.Getenv("GITLAB_TOKEN"), stderr)
+		} else {
+			token := cmp.Or(os.Getenv("GH_TOKEN"), os.Getenv("GITHUB_TOKEN")) // same order as the gh CLI
+			source, err = github.New(inputs[0], token, stderr)
+		}
+		if err != nil {
 			return fail(err)
 		}
 	}

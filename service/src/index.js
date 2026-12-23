@@ -7,6 +7,14 @@ const LEVELS = ['beginner', 'intermediate', 'expert']
 const PROVIDERS = { claude: ['Claude', 'ANTHROPIC_API_KEY'], gemini: ['Gemini', 'GEMINI_API_KEY'] }
 const provider = model => PROVIDERS[model.split('-')[0]] || []
 const pullURL = /^https:\/\/(?:www\.)?github\.com\/([a-zA-Z0-9-]{1,39})\/([a-zA-Z0-9._-]{1,100})\/pull\/([1-9][0-9]{0,9})(?:[/?#].*)?$/
+const mergeURL = /^https:\/\/(?:www\.)?gitlab\.com\/((?:[a-zA-Z0-9_][a-zA-Z0-9_.-]*\/)+[a-zA-Z0-9_][a-zA-Z0-9_.-]*)\/-\/merge_requests\/([1-9][0-9]{0,9})(?:[/?#].*)?$/
+// One address for each change, however its link was copied.
+function address(text) {
+  if (typeof text !== 'string' || text.length > 500) return ''
+  const pull = text.trim().match(pullURL), merge = text.trim().match(mergeURL)
+  if (pull && !/^\.+$/.test(pull[2])) return `https://github.com/${pull[1]}/${pull[2]}/pull/${pull[3]}`
+  return merge ? `https://gitlab.com/${merge[1]}/-/merge_requests/${merge[2]}` : ''
+}
 const json = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 const bytes = text => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0))
 
@@ -49,10 +57,10 @@ export class Desk extends DurableObject {
   }
 
   async submit(owner, { url, level }) {
-    const m = typeof url === 'string' && url.trim().match(pullURL)
-    if (!m || /^\.+$/.test(m[2])) return { status: 400, error: 'Enter a GitHub pull request link, such as https://github.com/sredeepak/PRism/pull/11' }
+    const pull = address(url)
+    if (!pull) return { status: 400, error: 'Enter a GitHub pull request or GitLab merge request link, such as https://github.com/sredeepak/PRism/pull/11' }
     if (!LEVELS.includes(level)) return { status: 400, error: 'Choose a reader level.' }
-    const now = Date.now(), model = this.model(), pull = `https://github.com/${m[1]}/${m[2]}/pull/${m[3]}`
+    const now = Date.now(), model = this.model()
     const [same] = this.sql(`SELECT id FROM reviews WHERE url = ? COLLATE NOCASE AND level = ? AND model = ?
       AND (state IN ('queued', 'running') OR state = 'done' AND explained = (model != '') AND finished > ?) ORDER BY created DESC LIMIT 1`, pull, level, model, now - HOUR)
     if (same) {
@@ -125,7 +133,7 @@ export class Desk extends DurableObject {
       return
     }
     const why = result.refused ? 'PRism can only review public pull requests.'
-      : /rate limit/.test(result.log) ? 'GitHub is limiting requests right now. Please try again later.'
+      : /rate limit/.test(result.log) ? `${url.startsWith('https://gitlab.com/') ? 'GitLab' : 'GitHub'} is limiting requests right now. Please try again later.`
       : /larger than/.test(result.log) ? 'This pull request is too large to review.'
       : /changed while/.test(result.log) ? 'The pull request changed while PRism was reading it. Please start again.'
       : 'PRism could not read this pull request. Check that the link works and the repository is public.'

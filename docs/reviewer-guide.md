@@ -2,7 +2,7 @@
 
 PRism helps you understand a change, learn relevant engineering concepts, identify plausible defects and production risks, and decide what to verify before merging. It is a **second opinion**, not an automatic approval or a replacement for code owners and CI.
 
-Today, PRism is a local Go CLI. It reads a github.com pull request URL, or a directory containing `pr.json` and `change.diff`; it does not install a GitHub App, post comments, run the PR's tests, or merge it. You control all of those steps. This guide works for human- and AI-authored PRs in any language that can be represented as a Git diff.
+Today, PRism is a local Go CLI. It reads a github.com pull request URL, a gitlab.com merge request URL, or a directory containing `pr.json` and `change.diff`; it does not install a GitHub App, post comments, run the PR's tests, or merge it. You control all of those steps. This guide works for human- and AI-authored PRs in any language that can be represented as a Git diff.
 
 [Setup](#setup) → [Prepare](#prepare) → [Run](#run) → [Interpret](#interpret) → [Respond](#respond)
 
@@ -186,7 +186,7 @@ Suggested prompt:
 
 ## CLI reference
 
-Run `./prism-review --help` for the flags supported by your build. Supply exactly one input: a github.com pull request URL or a directory.
+Run `./prism-review --help` for the flags supported by your build. Supply exactly one input: a github.com pull request URL, a gitlab.com merge request URL or a directory.
 
 | Flag | Behavior |
 | --- | --- |

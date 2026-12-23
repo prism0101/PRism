@@ -38,8 +38,9 @@ PRism turns a pull request diff into a review you can check against the code. Se
 | --- | --- |
 | [Local directory](cmd/prism-review/main.go) | With no `--model`, the CLI processes files locally. `--learn` and a local `--model-response` work offline too. |
 | [GitHub PR URL](internal/github/github.go) | PRism sends read requests to GitHub for PR data and checks. It uses `GH_TOKEN` or, if empty, `GITHUB_TOKEN` when available, even for public PRs. |
-| Adding `--model` to either input ([Claude](internal/claude/claude.go), [Gemini](internal/gemini/gemini.go)) | PRism also sends the title, description, file paths and diff content to the Claude API or Gemini API, depending on the model you name. On Gemini's free tier, Google may use what it receives to improve its products. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
-| [Hosted review](service/README.md) on the website, public PRs only | The website sends the PR link to PRism's service, which reads the PR from GitHub, sends the redacted change to the Claude or Gemini API when explanations are on (the form says which), and keeps the report for seven days. |
+| [GitLab MR URL](internal/gitlab/gitlab.go) | PRism sends read requests to gitlab.com for the merge request, its diff and its pipeline. It uses `GITLAB_TOKEN` when set. |
+| Adding `--model` to any input ([Claude](internal/claude/claude.go), [Gemini](internal/gemini/gemini.go)) | PRism also sends the title, description, file paths and diff content to the Claude API or Gemini API, depending on the model you name. On Gemini's free tier, Google may use what it receives to improve its products. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
+| [Hosted review](service/README.md) on the website, public PRs only | The website sends the PR link to PRism's service, which reads the PR from GitHub or GitLab, sends the redacted change to the Claude or Gemini API when explanations are on (the form says which), and keeps the report for seven days. |
 
 The CLI reads changes without executing the proposed code, posting comments, approving or merging. It writes the report to standard output. Review excerpts and logs before sharing them. Cloning, downloading build dependencies and fetching a PR with Git can use the network separately.
 
@@ -132,6 +133,16 @@ A fine-grained token with read access to pull requests, contents and commit stat
 
 Only github.com is supported. If GitHub says a diff is too large, use a local directory as described below.
 
+## Review a GitLab merge request
+
+```bash
+./prism-review --learn https://gitlab.com/GROUP/PROJECT/-/merge_requests/NUMBER
+```
+
+Public projects need no token. For private ones, set `GITLAB_TOKEN` to a token with the `read_api` scope. Self-managed GitLab is not supported.
+
+GitLab often tests a temporary merge of the change instead of the change itself. PRism counts such a pipeline only if it can confirm that the merge contains the reviewed commit. Otherwise it reports a gap.
+
 ## Review a local change
 
 **[Follow the local walkthrough →](docs/reviewer-guide.md#prepare)**
@@ -184,12 +195,13 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 |---|---|
 | Local fixture to Markdown or JSON review | Implemented |
 | Read a pull request and its checks from github.com | Implemented |
+| Read a merge request and its pipeline from gitlab.com | Implemented |
 | Before-and-after code and a pre-merge checklist | Implemented, with or without a model |
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
 | Verification gaps, stale checks, truncated diffs | Implemented |
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
-| Other model providers and code hosts, posting to GitHub | Not implemented |
+| Other model providers and code hosts, posting to GitHub or GitLab | Not implemented |
 | Explanations for beginner, intermediate and expert readers | Implemented, tested against a fake server only |
 | Diagrams, questions about a change | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
