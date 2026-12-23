@@ -2,12 +2,17 @@
 
 Deploy this directory as a Vercel Node project with the included vercel.json. Only public/ is a static output directory. Keep workspace.html and signin.html outside public/. The server checks a signed-in session before serving the workspace. The open-source example code remains public.
 
+## Try the team handoff
+
+On the public landing page, select **Try the team handoff**. Switch between **Brief**, **Jira** and **Slack** to compare the same sample risk. These examples do not contact external services.
+
 ## Prepare a release update
 
-1. Open **Decision briefs** and choose **My completed reviews** for your last seven days of reports. With no completed reports, the workspace starts with **Sample reviews**. The two sources have separate counts.
+1. For live delivery, connect Jira or Slack in **Integrations** before you draft. Connecting reloads the page. Open **Decision briefs** and choose **My completed reviews** for your last seven days of reports. With no completed reports, the workspace starts with **Sample reviews**. The two sources have separate counts.
 2. Filter by recommendation and select a review. Read the possible customer impact, then open the full review to check the evidence. “No blockers found” is advisory and does not grant approval.
-3. Enter a proposed owner and target date, then tick the checks you want to request. These are draft notes for this tab. Reloading clears them. No tests run, tasks get assigned, or notifications go out.
-4. Use **Copy update** or **Download brief** before leaving. Check the draft for sensitive information before sharing it with your team.
+3. Enter a proposed owner and target date, then tick the checks you want to request. These are draft notes for this tab. Reloading clears them. Selecting checks does not run tests. Owner and date are text in the draft, not Jira field assignments.
+4. In **Team handoff**, open the Jira or Slack draft. Only the checks you ticked are included. Samples and disconnected tools offer a local preview only. For a completed review, verify the project and issue type or Slack destination, remove sensitive details and confirm with **Create ticket** or **Send message**. After creating a ticket, **Notify team on Slack** opens a separate draft with the ticket link. It requires its own confirmation.
+5. Use **Copy update** or **Download brief** before leaving. Check the draft for sensitive information before sharing it with your team.
 
 ## Setup
 

@@ -13,11 +13,15 @@ async function call(url = '/', cookie = '', method = 'GET', from = origin, body)
   assert.equal(res['Referrer-Policy'],'same-origin')
   return res
 }
-assert.match((await call()).body,/Continue with GitHub/)
+const landing = (await call()).body
+assert.match(landing,/<dialog id="login"[^]*?Continue with GitHub[^]*?<\/dialog>/)
+assert.match(landing,/href="#handoff"/)
 process.env.VERCEL_ENV = 'preview'
 const preview = await call('/api/auth?action=login','','POST')
 assert.equal(preview.statusCode,200)
 assert.match(preview.body,/This is a preview/)
+assert.match(preview.body,/id="handoff"/)
+assert.doesNotMatch(preview.body,/Continue with GitHub/)
 assert.ok(!preview.body.includes('<form') && !preview.Location && !preview['Set-Cookie'])
 delete process.env.VERCEL_ENV
 assert.equal((await call('/api/auth?action=login','','POST','https://example.com')).statusCode,403)
