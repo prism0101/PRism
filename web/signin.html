@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRism: understand every pull request</title>
-<meta name="description" content="PRism explains a pull request, its risks and what to verify before you merge.">
+<title>PRism: pull requests explained for every reader</title>
+<meta name="description" content="PRism explains the same pull request for a beginner, an intermediate or an expert reader, with the same risks for all three.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0a1c);--ink:light-dark(#1b1733,#f4f2ff);--muted:light-dark(#5b5674,#b7b0d6);--line:light-dark(#dcd8ec,#3a3163);--soft:light-dark(#f5f3fc,#17122e);--brand:light-dark(#5b3fd1,#a793ff);
 --c0:light-dark(#1f7ad1,#7cc8ff);--c1:light-dark(#d5473a,#ff9b91);--c2:light-dark(#b07800,#ffd66b);--c3:light-dark(#178a49,#83ecaa);--beam:light-dark(#8a76e0,#fff)}
@@ -46,6 +46,7 @@ h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font
 .out{position:relative;display:grid;gap:12px}
 .out button{display:grid;grid-template-columns:44px 1fr;gap:2px 14px;align-items:center;text-align:left;padding:14px 16px;border:1px solid light-dark(#cfc5f2,#453a7c);border-radius:12px;background:light-dark(#ffffff,#150f31);transition:border-color .4s,transform .4s,background .4s}
 .out button svg{grid-row:1/3;width:44px;height:44px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.say{display:grid}.say i{grid-area:1/1;font-style:normal;visibility:hidden}.say .now{visibility:visible}#level{justify-content:center;margin-bottom:clamp(16px,3vh,32px)}
 .out b{font-size:17px;line-height:1.3}.out span{font-size:14px;line-height:1.4;color:light-dark(#4d4574,#c4bce4)}
 .out [aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,light-dark(#ffffff,#150f31));transform:translateX(-10px)}
 .under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px;font-size:13px;color:light-dark(#615889,#aaa1d2)}.under button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:light-dark(#43396f,#d9d2f7)}.under button:hover{color:var(--ink)}
@@ -79,6 +80,7 @@ h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font
 .show .says{position:relative;margin-left:28px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.show .says:before{content:"";position:absolute;left:-17px;top:-11px;width:16px;height:32px;border:2px solid var(--brand);border-width:0 0 2px 2px;border-bottom-left-radius:10px}
 .term{border:1px solid #453a7c;padding:14px 16px;border-radius:10px;background:#0f0a26;color:#d9d2f7;font-size:13px;line-height:1.9;overflow-wrap:anywhere}.term b{color:#83ecaa;font-weight:400}
 .show label{display:flex;gap:10px;align-items:center}.show label i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--c3)}.show label.ok i{background:var(--c3)}.show label.ok i:after{content:"";width:10px;height:5px;margin-top:-3px;border:solid var(--bg);border-width:0 0 2px 2px;transform:rotate(-45deg)}.show .you{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);font-weight:650}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin:36px 0 32px}.who>div{padding-top:18px;border-top:4px solid var(--c0)}.who>div+div{border-color:var(--c2)}.who>div+div+div{border-color:var(--c3)}.who h3{font-size:22px;margin-bottom:6px}.who p{color:var(--muted)}
 .ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,56px);align-items:end}.ask p{color:var(--muted);margin-bottom:8px}.ask blockquote{margin:0;text-wrap:balance}.ask .dim{font-size:clamp(20px,2vw,28px);line-height:1.3;color:var(--muted)}.ask .big2{font-size:clamp(30px,3.9vw,54px);line-height:1.1;letter-spacing:-.025em;font-weight:680}
 .end{background:light-dark(#f3efff,#0f0a26);color:light-dark(#1b1440,#f7f5ff);text-align:center;position:relative;overflow:hidden}.end>.wrap{position:relative}.end .go{margin-top:26px}.fan{position:absolute;inset:0;width:100%;height:100%}.end h2{font-size:clamp(34px,4.6vw,64px)}.mark{width:96px;margin-bottom:20px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px;margin:44px auto 0;padding:0;list-style:none;text-align:left}.steps li{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--muted);font-size:15px}.steps b{display:block;color:var(--ink);font-size:17px}
@@ -86,7 +88,7 @@ h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font
 footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:underline}footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}footer{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;padding-block:28px;font-size:14px;color:var(--muted)}
 .still *{animation-play-state:paused!important}.swap *{transition:none!important}
 
-@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.facts,.stepbox,.risks,.ask{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}#says{min-height:0}}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.facts,.stepbox,.risks,.ask,.who{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}#says{min-height:0}}
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.top nav{display:none}#look{margin-left:auto}.two{grid-template-columns:minmax(0,1fr)}.two>div+div{border-left:0;border-top:1px solid var(--line)}#views button{padding:0 8px;font-size:15px}.app .seg button{padding:0 11px}.go{flex-direction:column}.go form{width:min(320px,100%);margin:auto}.go button{width:100%}.quick,.top{gap:6px}.quick~#look{margin-left:0}.diff{font-size:11px}}
 /* Tablets and phones: the four parts sit two by two under the prism. */
 @media(max-width:900px){.out{grid-template-columns:repeat(2,minmax(0,1fr))}.show{height:auto;min-height:170px;padding-block:24px}.top nav a,footer a{padding-block:9px}.app header a{display:inline-block;padding-block:8px}}
@@ -95,7 +97,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 #views{padding:0;gap:0}#views button{flex:1;min-height:56px;font-size:14px;line-height:1.25}#views span{display:none}.app header{padding:14px 16px}.app .seg{width:100%;gap:6px}.app .seg button{flex:1;font-size:15px;padding:0 4px}.big{font-size:16px}.lines{font-size:12px}.lines i{width:36px;padding-right:8px}#page ol{font-size:16px}.facts{margin-top:28px}.show{min-height:0}.steps{margin-top:32px;gap:10px}.steps li{padding:12px 16px}footer nav{gap:0 24px}}
 @media(max-width:345px){.diff{font-size:9.5px}.diff div{padding-left:4px}}
 /* Laptops are wide but short, so the whole animation should fit under the header. */
-@media(min-width:901px) and (max-height:820px){.top{padding-block:6px}.intro{padding-block:28px 36px}h1{font-size:clamp(36px,4.2vw,58px)}.intro p{max-width:none;margin:10px auto 16px;font-size:17px}.pr header{padding-block:10px}.diff{padding-block:6px;font-size:12.5px;line-height:1.85}#prism{width:min(100%,270px)}.out{gap:9px}.out button{padding:10px 14px}.out button svg{width:36px;height:36px}.out b{font-size:16px}.out span{font-size:13.5px}#stage{padding-bottom:4px}.under{padding-bottom:10px}#themes{top:58px}}
+@media(min-width:901px) and (max-height:820px){.top{padding-block:6px}.intro{padding-block:22px 0}#level{margin-bottom:12px}h1{font-size:clamp(36px,3.5vw,50px)}.intro p{max-width:none;margin:10px auto 16px;font-size:17px}.pr header{padding-block:10px}.diff{padding-block:6px;font-size:12.5px;line-height:1.85}#prism{width:min(100%,270px)}.out{gap:9px}.out button{padding:10px 14px}.out button svg{width:36px;height:36px}.out b{font-size:16px}.out span{font-size:13.5px}#stage{padding-bottom:4px}.under{padding-bottom:10px}#themes{top:58px}}
 @media(min-width:901px) and (max-width:1100px){.diff{font-size:11px!important}.diff div{padding-left:6px}}
 @media(max-height:480px){.head{position:relative}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulse{display:none}}
@@ -113,8 +115,9 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <div id="themes" popover><b>Theme</b><div role="group" aria-label="Theme"><button type="button" data-name="system">System</button><button type="button" data-name="light">Light</button><button type="button" data-name="dark">Dark</button></div></div>
 <div class="hero">
 <div class="wrap">
-<div class="intro"><h1>See what a pull request really does</h1><p>AI agents write code faster than anyone can review it. PRism breaks a change into what a reviewer needs to know before merging.</p>
+<div class="intro"><h1>Help your whole team understand every pull request</h1><p>AI writes code faster than people can learn it. PRism explains the same change to a new hire or an expert, with the same risks for both.</p>
 <!--message--></div>
+<div class="seg" id="level" role="group" aria-label="Explain the sample for"></div>
 <div id="stage"><svg id="beams" aria-hidden="true"></svg>
 <div class="pr" id="pr"><header><b>Introduce Redis caching</b><span><span class="open">Open</span>app/products.py</span></header><div class="diff mono" id="diff" role="img" aria-label="Sample diff: get_product now reads from a cache before the database"></div></div>
 <svg id="prism" viewBox="0 0 330 300" aria-hidden="true"><defs>
@@ -129,7 +132,7 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <div class="under"><span>Sample review with hand-written explanations.</span><button type="button" id="pause">Pause animation</button></div>
 </div></div>
 
-<section class="band real" id="real"><div class="wrap"><h2>A real review, not a mock-up</h2><p class="lead">PRism reviewed one of its own pull requests. This is what the AI wrote, word for word. Switch the reader and the risks stay the same.</p>
+<section class="band real" id="real"><div class="wrap"><h2>One real review, three readers</h2><p class="lead">PRism reviewed one of its own pull requests. This is what the AI wrote, word for word. Switch the reader: the wording changes and the risks stay the same.</p>
 <div class="app"><header><div><b>feat: explain changes with a live Claude model</b><a class="mono" href="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</a><span>15 files</span></div><div class="seg" id="who" role="group" aria-label="Explain for"></div></header>
 <nav id="views" role="group" aria-label="Part of the review"></nav><div id="page" aria-live="polite"></div></div>
 <p class="fine" id="shown"></p></div></section>
@@ -138,9 +141,15 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 
 
 
-<section class="band real"><div class="wrap ask"><div><p>Most review bots ask</p><blockquote class="dim">Is something wrong with this code?</blockquote></div><div><p>PRism also asks</p><blockquote class="big2">Do you understand this change well enough to merge it?</blockquote></div></div></section>
+<section class="band real"><div class="wrap ask"><div><p>Most review bots ask</p><blockquote class="dim">Is something wrong with this code?</blockquote></div><div><p>PRism also asks</p><blockquote class="big2">Does the person approving it understand this change?</blockquote></div></div></section>
 
-<section class="band"><div class="wrap"><h2>Built to be checked, not just trusted</h2><div class="facts">
+<section class="band"><div class="wrap"><h2>For teams where not everyone is an expert</h2><div class="who">
+<div><h3>New to the code</h3><p>Plain words and the terms explained, using your team’s own changes. Reviewing becomes a way to learn the codebase.</p></div>
+<div><h3>Reviewing every day</h3><p>What changed, why it matters and what to check, in reading order instead of file order.</p></div>
+<div><h3>Know it well</h3><p>Short notes on what is easy to miss: race conditions, failure modes and trade-offs.</p></div>
+</div><p class="lead">Every level gets the same risks. A beginner never sees a shorter list of warnings.</p></div></section>
+
+<section class="band real"><div class="wrap"><h2>Built to be checked, not just trusted</h2><div class="facts">
 <div><div class="show" aria-hidden="true"><div class="ln mono"><i>9</i>cache.set(product_id, product)</div><div class="says">This saved copy has no expiry.</div></div><h3>The code shown is your code</h3><p>Explanations cite lines, and PRism copies those lines from the diff itself, never from the model.</p></div>
 <div><div class="show" aria-hidden="true"><div class="term mono"><b>$</b> prism-review ./my-change<br>Report ready</div></div><h3>Private code can stay with you</h3><p>Reviews here are for public pull requests. For private code, run the open source tool on your computer.</p></div>
 <div><div class="show" aria-hidden="true"><label class="ok"><i></i>Read the price after an update</label><label class="ok"><i></i>Try it with the cache down</label><label><i></i>Send two requests at once</label><div class="you">Ready to merge? You decide.</div></div><h3>You make the decision</h3><p>PRism suggests what to verify. It never approves or merges a pull request.</p></div>
@@ -155,14 +164,19 @@ const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motio
 const esc=s=>s.replace(/</g,'&lt;');
 const code=[' def get_product(product_id):','-    return db.get_product(product_id)','+    product = cache.get(product_id)','+    if product is None:','+        product = db.get_product(product_id)','+        cache.set(product_id, product)','+    return product',' ',' def update_price(product_id, price):'];
 const parts=[
-['What changed','Product pages try a saved copy before the database.',[2],'M6 14h32v20H6ZM14 24h12m-5-5 5 5-5 5M32 19v10'],
-['What could go wrong','A shopper could see an old price after an update.',[5],'M22 7 4 37h36ZM22 18v9m0 5v.1'],
-['What you can learn','This is cache-aside: fill the cache on a miss.',[3,4,5],'M22 12q-7-5-16-3v25q9-2 16 3 7-5 16-3V9q-9-2-16 3v25'],
-['What to check first','Read a product right after its price changes.',[8],'M7 7h30v30H7Zm7 15 6 6 11-13']];
+['What changed',['The app keeps a copy of each product, so it asks the database less often.','Product pages try a saved copy before the database.','Reads go through the cache; writes still go straight to the database.'],[2],'M6 14h32v20H6ZM14 24h12m-5-5 5 5-5 5M32 19v10'],
+['What could go wrong',['The price changes, but the saved copy does not. The shopper sees the old one.','A shopper could see an old price after an update.','No expiry and no invalidation in update_price, so a stale price can stay.'],[5],'M22 7 4 37h36ZM22 18v9m0 5v.1'],
+['What you can learn',['A cache is a fast place to keep answers you will need again.','This is cache-aside: fill the cache on a miss.','Cache-aside leaves invalidation to every writer. This one skips it.'],[3,4,5],'M22 12q-7-5-16-3v25q9-2 16 3 7-5 16-3V9q-9-2-16 3v25'],
+['What to check first',['Change a price, open the product, and see which price you get.','Read a product right after its price changes.','Test update then read, a cache outage, and concurrent misses.'],[8],'M7 7h30v30H7Zm7 15 6 6 11-13']];
 $('diff').innerHTML=code.map(l=>'<div class="'+({'+':'a','-':'d'}[l[0]]||'')+'">'+esc(l[0]+' '+l.slice(1))+'</div>').join('');
-$('out').innerHTML=parts.map((p,i)=>'<button type="button" style="--c:var(--c'+i+')"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="'+p[3]+'"/></svg><b>'+p[0]+'</b><span>'+p[1]+'</span></button>').join('');
+$('out').innerHTML=parts.map((p,i)=>'<button type="button" style="--c:var(--c'+i+')"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="'+p[3]+'"/></svg><b>'+p[0]+'</b><span class="say">'+p[1].map(t=>'<i>'+t+'</i>').join('')+'</span></button>').join('');
 const outs=[...$('out').children],rows=[...$('diff').children],stage=$('stage');
-let at=0,timer,on=!still;
+let at=0,reader=0,timer,on=!still;
+const READERS=['Beginner','Intermediate','Expert'];
+$('level').innerHTML=READERS.map(n=>'<button type="button">'+n+'</button>').join('');
+// All three wordings share one space, so switching reader never moves the page.
+function read(i){reader=i;[...$('level').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));outs.forEach(o=>o.querySelectorAll('i').forEach((t,k)=>t.classList.toggle('now',k===i)))}
+[...$('level').children].forEach((b,i)=>b.onclick=()=>{clearInterval(timer);read(i)});
 function focus(i){at=i;outs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));rows.forEach((r,k)=>{r.classList.toggle('lit',parts[i][2].includes(k));r.style.setProperty('--c','var(--c'+i+')')});[...$('beams').children].forEach((g,k)=>g.classList.toggle('hot',k===0||k===i+1))}
 // Beams join the real positions of the cards, so they fit any screen, side by side or stacked.
 function beams(){
@@ -174,7 +188,7 @@ function beams(){
   outs.forEach((o,i)=>{const q=box(o);list.push(['var(--c'+i+')',flat?curve(z.l+z.w*(.68+i*.066),z.t+z.h*(.4+i*.115),q.l,q.y):curve(z.x+(i-1.5)*z.w*.2,z.b-z.h*.07,first.l+first.w*(.14+i*.24),first.t)])});
   $('beams').innerHTML=list.map(([c,d])=>'<g stroke="'+c+'"><path class="wide" d="'+d+'"/><path class="thin" d="'+d+'"/><path class="pulse" d="'+d+'"/></g>').join('');focus(at)
 }
-function play(v){on=v;clearInterval(timer);if(v)timer=setInterval(()=>focus((at+1)%4),3200);document.body.classList.toggle('still',!v);$('pause').textContent=v?'Pause animation':'Play animation'}
+function play(v){on=v;clearInterval(timer);if(v)timer=setInterval(()=>{read((reader+1)%3);if(!reader)focus((at+1)%4)},3200);document.body.classList.toggle('still',!v);$('pause').textContent=v?'Pause animation':'Play animation'}
 outs.forEach((b,i)=>b.onclick=()=>{clearInterval(timer);focus(i)});
 $('pause').onclick=()=>play(!on);
 
@@ -209,7 +223,7 @@ const presses=(id,names,on,go)=>{$(id).innerHTML=names.map((n,i)=>'<button type=
 const listing=(name,start,lines,other,kind)=>'<div><small>'+name+'</small><div class="mono lines">'+lines.map((l,i)=>'<div class="'+(other.includes(l)?'':kind)+'"><i>'+(start+i)+'</i><span>'+esc(l.replace(/&/g,'&amp;'))+'</span></div>').join('')+'</div></div>';
 function review(){
   const r=real.levels[who],c=real.code;
-  presses('who',['Beginner','Intermediate','Expert'],who,i=>{who=i;review()});
+  presses('who',READERS,who,i=>{who=i;review()});
   presses('views',VIEWS.map((n,i)=>n+(i?' <span>'+(i===1?r.risks:r.checks).length+'</span>':'')),view,i=>{view=i;review()});
   $('page').innerHTML=view===0?'<p class="big">'+rich(r.summary)+'</p><div class="stepbox"><div><small class="mono">internal/prism/render.go</small><h3>'+rich(r.step[0])+'</h3><p>'+rich(r.step[1])+'</p><p class="why"><b>Why it matters</b>'+rich(r.step[2])+'</p></div><div class="two">'+listing('Before',c.old_start,c.before,c.after,'d')+listing('After',c.new_start,c.after,c.before,'a')+'</div></div>'
     :view===1?'<div class="risks"><div id="which"></div><div class="one"><h3>'+rich(r.risks[risk][0])+'</h3><dl><dt>When</dt><dd>'+rich(r.risks[risk][1])+'</dd><dt>Effect</dt><dd>'+rich(r.risks[risk][2])+'</dd><dt>Check</dt><dd>'+rich(r.risks[risk][3])+'</dd></dl><div class="mono cite"><small>'+real.at[risk][0]+', line '+real.at[risk][1]+'</small>'+esc(real.at[risk][2])+'</div></div></div>'
@@ -227,7 +241,7 @@ document.querySelectorAll('.quick button').forEach(b=>b.title=b.textContent);
 const size=new ResizeObserver(beams);size.observe(stage);
 let was=0;const fit=new ResizeObserver(()=>{const w=map.clientWidth>560;if(w!==was){was=w;pick(scene)}});fit.observe(map);
 const look=new IntersectionObserver(e=>seen=e[0].isIntersecting);look.observe(map);
-pick(3);review();beams();play(on);requestAnimationFrame(tick);
+pick(3);review();read(0);beams();play(on);requestAnimationFrame(tick);
 }
 </script>
 </body>
