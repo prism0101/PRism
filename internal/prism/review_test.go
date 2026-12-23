@@ -328,3 +328,60 @@ func FuzzBuild(f *testing.F) {
 		}
 	})
 }
+
+func TestEscapedQuotesInSecrets(t *testing.T) {
+	for _, line := range []string{
+		`password = "abcdefgh\"tailsecret"`, `password = "abc\"tailsecret"`, `password = 'abc\'tailsecret'`,
+		`password = "abcdefgh tailsecret`, `password = "abcdefgh\\"`,
+	} {
+		r := build(testPR(added("a.py", line)))
+		if out := toJSON(t, r); len(r.Findings) != 1 || strings.Contains(out, "tailsecret") {
+			t.Errorf("%s: %+v", line, r.Findings)
+		}
+	}
+	if r := build(testPR(added("a.py", `password = "short"; get(u, verify=False)`))); len(r.Findings) != 1 || r.Findings[0].Category != "security" ||
+		!strings.Contains(r.Findings[0].Evidence.Quote, "verify=False") {
+		t.Errorf("redaction ran past a closed string: %+v", r.Findings)
+	}
+}
+
+func TestCodeBesideAKeyEndMarkerIsReviewed(t *testing.T) {
+	for _, line := range []string{`"-----END PRIVATE KEY-----"; get(u, verify=False)`, `get(u, verify=False)  # -----END PRIVATE KEY-----`} {
+		diff := gitDiff("a.py", "@@ -1 +1,2 @@\n marker = \"-----BEGIN PRIVATE KEY-----\"\n+"+line+"\n")
+		if r := build(testPR(diff)); len(r.Findings) != 1 || r.Findings[0].Source != "rule:tls-verification-disabled" {
+			t.Errorf("%s: %+v", line, r.Findings)
+		}
+	}
+}
+
+func TestReplacedKeyBodyIsReportedOnce(t *testing.T) {
+	body := strings.Repeat("Ab1/", 16)
+	r := build(testPR(gitDiff("k.pem", "@@ -1,3 +1,4 @@\n -----BEGIN PRIVATE KEY-----\n-"+body+"\n+"+body+"\n+"+body+"\n -----END PRIVATE KEY-----\n")))
+	if len(r.Findings) != 1 || r.Findings[0].Evidence.Line != 2 || strings.Contains(toJSON(t, r), body) {
+		t.Fatalf("%+v", r.Findings)
+	}
+	if r := build(testPR(added("k.pem", "-----BEGIN PRIVATE KEY-----", body, "-----END PRIVATE KEY-----"))); len(r.Findings) != 1 {
+		t.Errorf("a new key must be reported once: %+v", r.Findings)
+	}
+}
+
+func TestMalformedModelSectionsAreReported(t *testing.T) {
+	for name, tc := range map[string]struct {
+		body string
+		want bool
+	}{
+		"findings object":    {`"findings":{}`, true},
+		"findings string":    {`"findings":"none"`, true},
+		"walkthrough string": {`"walkthrough":"x"`, true},
+		"summary number":     {`"summary":1`, true},
+		"absent":             {`"other":1`, false},
+		"null":               {`"findings":null,"summary":null`, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := buildWith(tested, `{"head_sha":"`+headSHA+`",`+tc.body+`}`)
+			if got := hasText(r.Limitations, "malformed"); got != tc.want {
+				t.Fatalf("%q", r.Limitations)
+			}
+		})
+	}
+}

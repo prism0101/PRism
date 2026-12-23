@@ -96,10 +96,18 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 		problem("Model response was for a different head SHA and was discarded.")
 		return res
 	}
-	var summary string
-	if json.Unmarshal(parts["summary"], &summary) == nil {
-		res.summary = cleanModelText(summary)
+	// section decodes one optional part. A malformed part is reported, not taken for an empty one.
+	section := func(name string, into any) {
+		if raw, ok := parts[name]; ok && json.Unmarshal(raw, into) != nil {
+			problem("The model's %s section was malformed and was discarded.", name)
+		}
 	}
+	var summary string
+	var walkthrough, items []json.RawMessage
+	section("summary", &summary)
+	section("walkthrough", &walkthrough)
+	section("findings", &items)
+	res.summary = cleanModelText(summary)
 
 	headLines := map[location]string{}
 	paths := map[string]bool{}
@@ -111,7 +119,7 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 			}
 		}
 	}
-	for _, raw := range rawList(parts["walkthrough"]) {
+	for _, raw := range walkthrough {
 		var w struct{ Path, Explanation string }
 		if json.Unmarshal(raw, &w) == nil && paths[w.Path] {
 			if text := cleanModelText(w.Explanation); text != "" {
@@ -119,7 +127,6 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 			}
 		}
 	}
-	items := rawList(parts["findings"])
 	rejected := 0
 	for _, raw := range items[:min(len(items), maxModelFindings)] {
 		if f, ok := validateFinding(raw, headLines); ok {
@@ -135,14 +142,6 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 		problem("Only the first %d model findings were considered.", maxModelFindings)
 	}
 	return res
-}
-
-func rawList(raw json.RawMessage) []json.RawMessage {
-	var out []json.RawMessage
-	if json.Unmarshal(raw, &out) != nil {
-		return nil
-	}
-	return out
 }
 
 func cleanModelText(s string) string {

@@ -55,3 +55,23 @@ func TestFileStatuses(t *testing.T) {
 		t.Fatalf("got %v, warnings %q", got, warnings)
 	}
 }
+
+func TestContentAfterAHunkIsReported(t *testing.T) {
+	for name, tc := range map[string]struct {
+		diff string
+		want int
+	}{
+		"undercounted hunk": {gitDiff("a.py", "@@ -0,0 +1 @@\n+x=1\n+get(u, verify=False)\n+more\n"), 1},
+		"stray file header": {gitDiff("a.py", "@@ -0,0 +1 @@\n+x=1\n--- a/z\n+++ b/z\n"), 1},
+		"no newline marker": {gitDiff("a.py", "@@ -0,0 +1 @@\n+x=1\n\\ No newline at end of file\n"), 0},
+		"git headers":       {"diff --git a/a b/a\nold mode 100644\nnew mode 100755\nindex 1..2\n--- a/a\n+++ b/a\n@@ -0,0 +1 @@\n+x\n", 0},
+		"binary patch":      {"diff --git a/i b/i\nindex 1..2\nGIT binary patch\nliteral 3\nKcmZ\n\nliteral 0\nHcmV\n", 0},
+		"plain diff":        {"--- a/x\n+++ b/x\n@@ -0,0 +1 @@\n+x\n--- a/y\n+++ b/y\n@@ -0,0 +1 @@\n+y\n", 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, warnings := parseDiff(tc.diff); len(warnings) != tc.want {
+				t.Fatalf("warnings %q", warnings)
+			}
+		})
+	}
+}

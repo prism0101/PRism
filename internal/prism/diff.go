@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -50,8 +51,12 @@ var (
 	quotedPaths = regexp.MustCompile(`^("(?:\\.|[^"\\])*") (.+)$`)
 )
 
+// plainHeaders are git header lines that need no action.
+var plainHeaders = []string{"index ", "old mode ", "new mode ", "similarity index ", "dissimilarity index "}
+
 type diffParser struct {
 	rows     []string
+	stray    int // number of the last unexpected row, so a run of them warns once
 	i        int // next row, which is also the 1-based number of the current one
 	files    []*DiffFile
 	warnings []string
@@ -61,6 +66,7 @@ type diffParser struct {
 func parseDiff(text string) ([]*DiffFile, []string) {
 	p := &diffParser{rows: strings.Split(strings.TrimSuffix(text, "\n"), "\n")}
 	var cur *DiffFile
+	git := false // the current file has a "diff --git" header, so it can have only one "---" line
 	start := func(oldPath, newPath string) {
 		cur = &DiffFile{OldPath: oldPath, NewPath: newPath, Status: "modified"}
 		p.files = append(p.files, cur)
@@ -72,9 +78,14 @@ func parseDiff(text string) ([]*DiffFile, []string) {
 		switch {
 		case strings.HasPrefix(row, "diff --git "):
 			start(headerPaths(strings.TrimPrefix(trimmed, "diff --git ")))
+			git = true
 		case strings.HasPrefix(row, "--- ") && p.i < len(p.rows) && strings.HasPrefix(p.rows[p.i], "+++ "):
 			if cur == nil || len(cur.Lines) > 0 { // plain unified diff without git headers
+				if git {
+					p.warnf("Unexpected file header in %s at diff line %d; the diff may be damaged.", cur.Path(), p.i)
+				}
 				start("", "")
+				git = false
 			}
 			cur.setPaths(row[4:], p.rows[p.i][4:])
 			p.i++
@@ -83,7 +94,13 @@ func parseDiff(text string) ([]*DiffFile, []string) {
 				p.warnf("Malformed hunk header at diff line %d; its content was not reviewed.", p.i)
 			}
 		case cur != nil:
-			extendedHeader(trimmed, cur)
+			// Changed lines beyond the declared count land here. Dropping them silently would hide code.
+			if !extendedHeader(trimmed, cur) {
+				if p.stray != p.i-1 {
+					p.warnf("Unexpected content in %s at diff line %d was not reviewed.", cur.Path(), p.i)
+				}
+				p.stray = p.i
+			}
 		case strings.TrimSpace(row) != "":
 			p.warnf("Unrecognized content at diff line %d was ignored.", p.i)
 		}
@@ -165,7 +182,14 @@ func (f *DiffFile) setPaths(oldRaw, newRaw string) {
 
 func isDevNull(raw string) bool { return strings.TrimRight(raw, "\r\t") == "/dev/null" }
 
-func extendedHeader(row string, f *DiffFile) {
+// extendedHeader applies a git header line and reports whether the row was expected.
+func extendedHeader(row string, f *DiffFile) bool {
+	if f.Binary || strings.TrimSpace(row) == "" || strings.HasPrefix(row, `\ No newline`) {
+		return true
+	}
+	if len(f.Lines) > 0 { // headers come before hunks
+		return false
+	}
 	switch {
 	case strings.HasPrefix(row, "new file mode"):
 		f.Status, f.OldPath = "added", ""
@@ -181,7 +205,10 @@ func extendedHeader(row string, f *DiffFile) {
 		f.Status, f.NewPath = "copied", unquote(row[8:])
 	case strings.HasPrefix(row, "Binary files "), strings.HasPrefix(row, "GIT binary patch"):
 		f.Binary = true
+	default:
+		return slices.ContainsFunc(plainHeaders, func(p string) bool { return strings.HasPrefix(row, p) })
 	}
+	return true
 }
 
 // headerPaths reads paths from a "diff --git" line. Ambiguous names are left for later headers.

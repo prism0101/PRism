@@ -13,8 +13,11 @@ var (
 	// backtick). Anything else ends the key, so a stray BEGIN cannot hide later code from the rules.
 	keyBody = regexp.MustCompile(`^[\s"'\x60+,;#>|-]*(?:[A-Za-z0-9+/]*={0,2}|(?:Proc-Type|DEK-Info):.*)(?:\\n)?[\s"'\x60+,;)\\]*$`)
 	tokens  = regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b`)
-	// name = "value" in code or config.
-	assigned = regexp.MustCompile(`(?i)((?:password|passwd|secret|token|api_?key|access_?key)[\w-]{0,40}["']?\s{0,20}(?:=>|:=|[:=])\s{0,20})(?:"[^"]{8,}"|'[^']{8,}')`)
+	// Enough encoded text to be a key rather than an ordinary identifier.
+	keyMaterial = regexp.MustCompile(`[A-Za-z0-9+/]{40,}`)
+	// name = "value" in code or config. Escaped quotes stay inside the value, and a value with no
+	// closing quote is redacted to the end of its line.
+	assigned = regexp.MustCompile(`(?im)((?:password|passwd|secret|token|api_?key|access_?key)[\w-]{0,40}["']?\s{0,20}(?:=>|:=|[:=])\s{0,20})(?:"(?:[^"\\\n]|\\.){8,}(?:"|\\?$)|'(?:[^'\\\n]|\\.){8,}(?:'|\\?$))`)
 	// Config files often leave values unquoted. References such as ${VAR} are not secrets.
 	unquoted   = regexp.MustCompile(`(?i)^(\s*(?:export\s+|-\s+)?[\w.-]{0,60}(?:password|passwd|secret|token|api_?key|access_?key)\s*[:=]\s*)[^\s$<{!&*"'\[|]\S{7,}`)
 	configName = regexp.MustCompile(`(?i)(?:^|/)\.env[^/]*$|\.(?:env|ya?ml|properties|ini|cfg|conf)$`)
@@ -57,18 +60,27 @@ func redactFiles(files []*DiffFile) []secretHit {
 		}
 		config := configName.MatchString(f.Path())
 		inOld, inNew := false, false // inside a key block on each side of the diff
+		reported := false            // the current key block already has a hit
 		for i := range f.Lines {
 			l := &f.Lines[i]
 			onOld, onNew := l.Kind != '+', l.Kind != '-'
-			ends := keyEnd.MatchString(l.Text)
-			if (onOld && inOld || onNew && inNew) && (ends || keyBody.MatchString(l.Text)) {
+			inKey := onOld && inOld || onNew && inNew
+			hit := func(confidence string) { hits = append(hits, secretHit{f, *l, confidence}) }
+
+			if inKey && !keyEnd.MatchString(l.Text) && keyBody.MatchString(l.Text) {
+				material := keyMaterial.MatchString(l.Text)
 				l.Text = redacted
-				if ends {
-					inOld, inNew = inOld && !onOld, inNew && !onNew
+				// The BEGIN line may be unchanged context, so new key material counts on its own.
+				if material && l.Kind == '+' && !reported {
+					hit("high")
+					reported = true
 				}
 				continue
 			}
-			begins := keyBegin.MatchString(l.Text) && !ends
+			if inKey {
+				l.Text = redactKeyTail(l.Text)
+			}
+			begins := keyBegin.MatchString(l.Text) && !keyEnd.MatchString(l.Text)
 			if onOld {
 				inOld = begins
 			}
@@ -78,9 +90,25 @@ func redactFiles(files []*DiffFile) []secretHit {
 			var confidence string
 			l.Text, confidence = redact(l.Text, config)
 			if confidence != "" && l.Kind == '+' {
-				hits = append(hits, secretHit{f, *l, confidence})
+				hit(confidence)
+			}
+			if begins {
+				reported = confidence != "" && l.Kind == '+'
 			}
 		}
 	}
 	return hits
+}
+
+// redactKeyTail removes the end of a key block but keeps any code beside it for the rules.
+func redactKeyTail(text string) string {
+	end := keyEnd.FindStringIndex(text)
+	if end == nil {
+		return text
+	}
+	before := text[:end[0]]
+	if keyBody.MatchString(before) {
+		before = ""
+	}
+	return before + redacted + text[end[1]:]
 }
