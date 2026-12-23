@@ -2,13 +2,13 @@
 
 Runs the `prism-review` command for the website, on Cloudflare Workers. The command is compiled to WebAssembly unchanged, so a hosted review and a local one use the same rules, prompt and redaction.
 
-It accepts public GitHub pull requests only. It reads them, stores the report for seven days and never posts, approves or merges.
+It accepts public GitHub pull requests and gitlab.com merge requests only. It reads them, stores the report for seven days and never posts, approves or merges.
 
 ## How it works
 
 1. The website checks the visitor's session, then signs a request with a key derived from its `SESSION_SECRET`. The service knows only the public half and rejects anything else.
 2. One Durable Object queues reviews, runs them one at a time, applies the daily limits and stores reports. A report can be read only by accounts that asked for that review.
-3. The command may reach `api.github.com`, `api.anthropic.com` and `generativelanguage.googleapis.com`, nothing else. A private repository is refused even if the GitHub token could read it.
+3. The command may reach `api.github.com`, `gitlab.com` (only to read projects through its API, without a token), `api.anthropic.com` and `generativelanguage.googleapis.com`, nothing else. A private repository is refused even if the GitHub token could read it.
 
 A finished review is reused for an hour for the same pull request, level and model. A review that is cut off is marked as failed, not repeated, because the model may already have been paid for.
 

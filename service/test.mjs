@@ -39,6 +39,16 @@ async function internet(request) {
     seen.at(-1).key = request.headers.get('x-goog-api-key')
     return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: geminiAnswer(seen.at(-1).body) }] } }], usageMetadata: {}, modelVersion: 'gemini-test' })
   }
+  if (url.host === 'gitlab.com') {
+    assert.equal(request.headers.get('authorization'), null)
+    const path = url.pathname.replace('/api/v4/projects/acme%2Fweb%2Fshop/merge_requests/9', '')
+    if (path === '/raw_diffs') return new Response(diff)
+    if (path === '/diffs') return Response.json(meta.changed_files.map(new_path => ({ new_path })))
+    if (path === '/pipelines') return Response.json([{ id: 5, project_id: 9, sha: meta.head_sha, status: 'success' }])
+    if (path === '/api/v4/projects/9/pipelines/5/jobs') return Response.json([{ name: 'unit', status: 'success' }])
+    if (path) return Response.json({}, { status: 404 })
+    return Response.json({ title: meta.title, description: meta.body, changes_count: String(meta.changed_files.length), diff_refs: { base_sha: meta.base_sha, head_sha: meta.head_sha } })
+  }
   assert.equal(url.host, 'api.github.com')
   const path = url.pathname
   if (path.includes('/moved/')) return new Response('', { status: 302, headers: { Location: 'https://evil.example' + path } })
@@ -77,7 +87,7 @@ try {
   assert.equal((await call('list', 'github:1', {}, { time: Date.now() - 120_000 })).status, 403)
   assert.equal((await call('list', 'github:1', {}, { body: '{"action":"list","owner":"github:2"}' })).status, 403)
   assert.equal((await call('constructor', 'github:1')).status, 400)
-  for (const url of ['https://example.com/a/b/pull/1', 'https://github.com/a/../pull/1', 'https://github.com/a/b/pull/0', '--model', 7])
+  for (const url of ['https://example.com/a/b/pull/1', 'https://github.com/a/../pull/1', 'https://github.com/a/b/pull/0', 'https://gitlab.com/a/../-/merge_requests/1', 'https://gitlab.com/a/b/-/issues/1', 'https://git.example/a/b/-/merge_requests/1', '--model', 7])
     assert.equal((await call('submit', 'github:1', { url, level: 'beginner' })).status, 400)
   assert.equal(seen.length, 0)
 
@@ -138,8 +148,15 @@ try {
   const other = await finish(callGoogle, 'github:1', (await callGoogle('submit', 'github:1', pr(1))).id)
   assert.equal(other.explains, 'Gemini')
   assert.equal(other.report.explained_by, 'gemini-test')
-  assert.deepEqual(seen.filter(r => r.host !== 'api.github.com').map(r => [r.host, r.key]), [['generativelanguage.googleapis.com', 'gemini-fixture']])
+  assert.deepEqual(seen.filter(r => !['api.github.com', 'gitlab.com'].includes(r.host)).map(r => [r.host, r.key]), [['generativelanguage.googleapis.com', 'gemini-fixture']])
   assert.ok(!JSON.stringify(seen).includes('claude-fixture'))
+
+  // The daily limit is four, and this service has used one. GitLab is read without the GitHub token.
+  const lab = n => ({ url: `https://gitlab.com/acme/web/shop/-/merge_requests/${n}/diffs?tab=x`, level: 'beginner' })
+  const merge = await finish(callGoogle, 'gitlab:7', (await callGoogle('submit', 'gitlab:7', lab(9))).id)
+  assert.equal(merge.url, 'https://gitlab.com/acme/web/shop/-/merge_requests/9')
+  assert.deepEqual([merge.report.title, merge.report.checks.map(c => c.name + ' ' + c.status)], [meta.title, ['GitLab pipeline passed', 'unit passed']])
+  assert.match((await finish(callGoogle, 'gitlab:7', (await callGoogle('submit', 'gitlab:7', lab(8))).id)).error, /could not read/)
 
   // Another level of the same pull request keeps the risks of the first and only rewords them.
   const expert = await finish(callGoogle, 'github:2', (await callGoogle('submit', 'github:2', { ...pr(1), level: 'expert' })).id)

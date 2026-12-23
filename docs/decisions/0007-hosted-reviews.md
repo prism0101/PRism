@@ -17,5 +17,5 @@ The website could only show samples. Trying PRism on a real pull request meant i
 
 - Hosted and local reviews always match for the same version.
 - One object runs one review at a time. That is enough to learn from early users, but not for heavy use.
-- Private repositories, GitLab, Bitbucket and Azure DevOps need their own access model and are not supported. Signing in with those services only identifies the person.
+- Private repositories, Bitbucket and Azure DevOps need their own access model and are not supported. Public gitlab.com merge requests were added later, see [0009](0009-gitlab.md). Signing in with those services only identifies the person.
 - Containers would remove the WebAssembly step, but need the paid plan and more moving parts.

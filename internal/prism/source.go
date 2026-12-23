@@ -16,6 +16,9 @@ import (
 // MaxBytes limits each input, whether read from disk or from a host.
 const MaxBytes = 5_000_000
 
+// ValidSHA reports whether s is a full lowercase commit SHA, and so safe to put in a URL path.
+func ValidSHA(s string) bool { return fullSHA.MatchString(s) }
+
 var fullSHA = regexp.MustCompile(`^[0-9a-f]{40}(?:[0-9a-f]{24})?$`)
 
 // PullRequest is the host-neutral input to a review.

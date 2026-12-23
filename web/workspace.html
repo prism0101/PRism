@@ -160,7 +160,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <section id="home" hidden>
 <div class="head"><h1>Overview</h1><p class="muted">Understand a change, its trade-offs and what to verify before you merge.</p></div>
 <div class="box"><header class="row"><h2>Review a pull request</h2></header>
-<div class="pad"><form id="generate"><label for="url">GitHub pull request URL</label>
+<div class="pad"><form id="generate"><label for="url">GitHub pull request or GitLab merge request URL</label>
 <div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><select id="level" aria-label="Explain for"></select><button class="btn primary" id="start">Review</button></div>
 <p class="muted"><small><span id="terms">Public pull requests only.</span> For private code, <button type="button" class="link" id="local">run PRism on your computer</button></small></p></form>
 <div id="response" role="status" hidden></div></div></div>
@@ -355,7 +355,7 @@ const VERDICT={no_blocking_concerns_in_reviewed_scope:['No blocking concerns fou
 const STATE={queued:'Waiting',running:'Reviewing',failed:'Not completed'};
 const verdict=v=>VERDICT[v]||['Reviewed',''];
 const pill=([text,tone])=>'<span class="badge '+tone+'">'+esc(text)+'</span>';
-const short=url=>url.replace('https://github.com/','').replace('/pull/','#');
+const short=url=>url.replace(/^https:\/\/git(hub|lab)\.com\//,'').replace('/pull/','#').replace('/-/merge_requests/','!');
 let shown=null,watching=0;
 async function mine(){
   let got;try{got=await post('review',{do:'list'})}catch{return}
@@ -385,7 +385,7 @@ function draw(job){
     part('What you can learn',facts(p.inferred_learning.map(c=>'<h3>'+esc(c.concept)+'</h3><p>'+esc(c.explanation)+'</p><p><b>Trade-off:</b> '+esc(c.trade_off)+'</p>')))+
     part('Before merging','<div class="box pad"><p class="muted">Tick the checks you want in your brief. No tests run here.</p>'+tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'">'+esc(t)+'</label>').join('')+'</div>')+
     part('Limits of this review','<div class="box pad">'+bullets([...p.verification_gaps,...p.limitations])+'</div>')+
-    '<p class="muted" style="margin-top:16px"><small>'+(p.explained_by?'Explanations were written by '+esc(p.explained_by)+' and can be wrong. The code shown comes from the pull request itself. ':'')+'PRism never approves or merges. That decision is yours.</small></p>';
+    '<p class="muted" style="margin-top:16px"><small>'+(p.explained_by?'The code shown comes from the pull request itself. ':'')+'PRism never approves or merges. That decision is yours.</small></p>';
   for(const b of $('r-body').querySelectorAll('[data-task]'))b.onchange=()=>b.checked?shown.done.add(+b.dataset.task):shown.done.delete(+b.dataset.task);
 }
 // Opens a hosted review and checks on it until it finishes or the reader leaves the page.
@@ -429,9 +429,11 @@ $('url').oninput=()=>$('response').hidden=true;
 $('level').append(...LEVELS.map((n,i)=>new Option(n,i,false,i===level)));
 $('level').onchange=()=>{level=+$('level').value;try{localStorage.setItem('prism-level',LEVELS[level])}catch{}};
 function link(){
+  const g=$('url').value.trim().match(/^https:\/\/(?:www\.)?gitlab\.com\/((?:[a-zA-Z0-9_][a-zA-Z0-9_.-]*\/)+[a-zA-Z0-9_][a-zA-Z0-9_.-]*)\/-\/merge_requests\/([1-9][0-9]{0,9})(?:[\/?#].*)?$/);
+  if(g)return 'https://gitlab.com/'+g[1]+'/-/merge_requests/'+g[2];
   const m=$('url').value.trim().match(/^https:\/\/(?:www\.)?github\.com\/([a-zA-Z0-9-]{1,39})\/([a-zA-Z0-9_.-]{1,100})\/pull\/([1-9][0-9]{0,9})(?:[\/?#].*)?$/);
   if(m&&!['.','..'].includes(m[2]))return 'https://github.com/'+m[1]+'/'+m[2]+'/pull/'+m[3];
-  $('response').hidden=false;$('response').textContent='Enter a GitHub pull request link, such as https://github.com/sredeepak/PRism/pull/11'+(/gitlab|bitbucket|azure|visualstudio/i.test($('url').value)?'. PRism can only read GitHub links so far.':'');
+  $('response').hidden=false;$('response').textContent='Enter a GitHub pull request or GitLab merge request link, such as https://github.com/sredeepak/PRism/pull/11'+(/gitlab|bitbucket|azure|visualstudio/i.test($('url').value)?'. PRism can only read github.com and gitlab.com links so far.':'');
 }
 $('generate').onsubmit=async e=>{
   e.preventDefault();const url=link();if(!url)return;
@@ -443,7 +445,7 @@ $('generate').onsubmit=async e=>{
 $('local').onclick=()=>{
   const url=link();if(!url)return;
   const cmd='./prism-review --learn '+url,box=$('response');box.hidden=false;
-  box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/sredeepak/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts GitHub and uses GH_TOKEN or GITHUB_TOKEN if set. This command does not call an AI provider.</small></p>';
+  box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/sredeepak/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts '+(url.includes('gitlab.com')?'GitLab and uses GITLAB_TOKEN':'GitHub and uses GH_TOKEN or GITHUB_TOKEN')+' if set. This command does not call an AI provider.</small></p>';
   box.querySelector('code').textContent=cmd;
   const copy=box.querySelector('button');copy.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);copy.textContent='Copied'}catch{copy.textContent='Select the command above'}};
 };
