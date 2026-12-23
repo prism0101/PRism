@@ -13,7 +13,8 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
-  <a href="#review-a-github-pull-request">Usage</a> ·
+  <a href="#review-a-github-pull-request">Review a PR</a> ·
+  <a href="docs/reviewer-guide.md#troubleshooting">Troubleshooting</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -23,7 +24,7 @@ PRism turns a pull request diff into a review you can check against the code. Se
 
 ## Quick start
 
-With Git and **Go 1.25+**, try the synthetic payment example. The first build may download Go dependencies. The review runs locally without an API key.
+Use Bash on Linux, macOS or Windows via WSL. See [setup and version checks](docs/reviewer-guide.md#setup) if you need help. With Git and **Go 1.25+**, try the synthetic payment example. The first build may download Go dependencies. The review runs locally without an API key.
 
 ```bash
 git clone https://github.com/sredeepak/PRism.git
@@ -31,6 +32,8 @@ cd PRism
 go build -o prism-review ./cmd/prism-review
 ./prism-review --learn examples/payment-client
 ```
+
+**Check your result.** Look for the disabled certificate check in `app/payments.py` and the dropped column in the SQL migration. The sample integration check belongs to a different commit, so it cannot confirm this revision.
 
 ## Example review
 
@@ -72,17 +75,28 @@ A fine-grained token with read access to pull requests, contents and commit stat
 
 Only github.com is supported. If GitHub says a diff is too large, use a local directory as described below.
 
-## Review your own change
+## Review a local change
 
-For a change that is not on GitHub, create a directory with `change.diff` from `git diff BASE...HEAD` and a `pr.json` based on [the example metadata](examples/payment-client/pr.json). Replace `BASE` and `HEAD` with the revisions under review. Pass the directory to `./prism-review`.
+**[Follow the local walkthrough →](docs/reviewer-guide.md#prepare)**
 
-| Option | When to use it |
-| --- | --- |
-| `--learn` | Read before/after excerpts alongside the review. |
-| `--expect-head SHA` | Reject a change whose head differs from the revision you expect. |
-| `--format json` | Get the versioned JSON schema for another tool. |
+Use this when the change is not on github.com, or its diff is too large for GitHub to return. Keep the terminal open in the PRism directory after the quick start.
 
-> **Exit code 0 means a report was produced.** Read the recommendation and missing checks before deciding to merge. Invalid input returns 2.
+1. **Prepare the inputs.** Use the [copyable Bash block](docs/reviewer-guide.md#prepare) with a trusted local clone of the target repository, PR number and target branch. It uses Git and Python 3 to create `change.diff` and [`pr.json`](examples/payment-client/pr.json) without checking out the proposed code.
+2. **Check the evidence.** Compare the printed head SHA and paths with GitHub. Add the actual title, description and any verified check results to `pr.json`.
+3. **Save the report.** After the preparation step, run these commands in the same shell.
+
+```bash
+./prism-review --learn --expect-head "$HEAD_SHA" "$REVIEW_DIR" > "$REVIEW_DIR/review.md"
+printf 'Open %s/review.md in your editor\n' "$REVIEW_DIR"
+```
+
+4. **[Read the report](docs/reviewer-guide.md#interpret).** Verify each important finding against the code, check CI for the same revision, and decide what evidence to request. Repeat after new commits.
+
+> Exit code 0 means the review ran. A report can still recommend changes. PRism does not run the PR's tests, post comments or approve merges.
+
+[All CLI options](docs/reviewer-guide.md#cli-reference) · [JSON output](docs/reviewer-guide.md#run) · [FAQ](docs/reviewer-guide.md#faq)
+
+### Optional model setup
 
 <details>
 <summary><strong>Optional · Use a live Claude model</strong></summary>
