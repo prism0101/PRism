@@ -2,6 +2,13 @@
 
 Deploy this directory as a Vercel Node project with the included vercel.json. Only public/ is a static output directory. Keep workspace.html and signin.html outside public/. The server checks a signed-in session before serving the workspace. The open-source example code remains public.
 
+## Prepare a release update
+
+1. Open **Decision briefs** and choose **My completed reviews** for your last seven days of reports. With no completed reports, the workspace starts with **Sample reviews**. The two sources have separate counts.
+2. Filter by recommendation and select a review. Read the possible customer impact, then open the full review to check the evidence. “No blockers found” is advisory and does not grant approval.
+3. Enter a proposed owner and target date, then tick the checks you want to request. These are draft notes for this tab. Reloading clears them. No tests run, tasks get assigned, or notifications go out.
+4. Use **Copy update** or **Download brief** before leaving. Check the draft for sensitive information before sharing it with your team.
+
 ## Setup
 
 Register an app with each service you want to offer. Every one uses the exact callback `https://prism.deepak.live/api/auth`. A service appears only when both of its variables are set, so you can add them one at a time. At least one sign-in service is required.
