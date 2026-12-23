@@ -124,6 +124,35 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 @media(min-width:901px) and (max-width:1100px){.diff{font-size:11px!important}.diff div{padding-left:6px}}
 @media(max-height:480px){.head{position:relative}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulse{display:none}}
+.launch,.destinations{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.launch button,.launch a,.destinations button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:10px;font-size:15px;font-weight:650;text-decoration:none;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.launch .start{background:#5738c7;color:white;box-shadow:0 4px 12px #452a9626;border-color:transparent}
+.launch :is(a,button):hover,.destinations button:hover{border-color:var(--brand);transform:translateY(-1px)}
+#login{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;text-align:center;width:min(410px,94vw);padding:36px 20px;box-shadow:0 20px 70px #14093740;margin:auto}
+#login::backdrop{background:#100d2866;backdrop-filter:blur(6px)}
+#login>button{position:absolute;right:8px;top:6px;background:none;border:0;font-size:26px;width:40px;height:40px}
+#login h2{font-size:28px}#login p,#login small{display:block;color:var(--muted);margin:16px auto}
+#login .go button{max-width:100%}
+.handoff-grid{display:grid;grid-template-columns:1fr 1.13fr;align-items:center;gap:7%;text-align:left}
+.kicker{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:16px}
+.destinations{justify-content:start;margin:26px 0 12px;gap:8px}
+.destinations button{padding:0 14px}
+.destinations svg{width:20px;height:20px;fill:currentColor}
+.destinations button:nth-child(2) svg{color:light-dark(#1458cb,#85b6ff)}
+.destinations button:nth-child(3) svg{color:light-dark(#672473,#df9be9)}
+.destinations [aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--soft)}
+.delivery{background:var(--bg);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 22px 60px #39218318}
+.delivery-top,.delivery-bottom{padding:16px 24px;background:var(--soft);font-size:14px}
+.delivery-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.delivery-bottom{border-top:1px solid var(--line)}
+.handoff-grid small,.delivery p,.delivery-bottom{color:var(--muted)}
+.delivery article{padding:clamp(18px,3vw,34px);min-height:292px}
+.delivery article strong{font-size:13px;color:var(--brand)}
+.delivery article:first-child strong{color:light-dark(#915000,#ffcf7c)}
+.delivery h3{font-size:clamp(20px,2vw,26px);line-height:1.2;margin:8px 0 14px}
+.delivery article b{display:block;margin:18px 0 4px}
+@media(max-width:920px){.handoff-grid{grid-template-columns:1fr;gap:26px}.top nav{display:none}}
+@media(max-width:600px){.destinations button{padding:0 9px;gap:5px}.launch>*{width:100%}.launch a{min-height:38px}.delivery-top{padding:14px}}
 </style>
 <script>
 // The workspace has more themes. Here each one is shown as light or dark.
@@ -131,14 +160,16 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 </script>
 </head>
 <body>
-<svg hidden aria-hidden="true"><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol><symbol id="azure" viewBox="0 0 24 24"><path d="M0 8.877 2.247 5.91l8.405-3.416V.022l7.37 5.393L2.966 8.338v8.225L0 15.707zm24-4.45v14.651l-5.753 4.9-9.303-3.057v3.056l-5.978-7.416 15.057 1.798V5.415z"/></symbol><symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="gitlab" viewBox="0 0 24 24"><path d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"/></symbol><symbol id="bitbucket" viewBox="0 0 24 24"><path d="M.778 1.213a.768.768 0 00-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 00.77-.646l3.27-20.03a.768.768 0 00-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z"/></symbol></svg>
-<header class="head"><div class="wrap top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#real">A real review</a><a href="#flow">See it work</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav>
+<svg hidden aria-hidden="true"><symbol id="b-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol><symbol id="b-slack" viewBox="0 0 24 24"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></symbol><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol><symbol id="azure" viewBox="0 0 24 24"><path d="M0 8.877 2.247 5.91l8.405-3.416V.022l7.37 5.393L2.966 8.338v8.225L0 15.707zm24-4.45v14.651l-5.753 4.9-9.303-3.057v3.056l-5.978-7.416 15.057 1.798V5.415z"/></symbol><symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="gitlab" viewBox="0 0 24 24"><path d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"/></symbol><symbol id="bitbucket" viewBox="0 0 24 24"><path d="M.778 1.213a.768.768 0 00-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 00.77-.646l3.27-20.03a.768.768 0 00-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z"/></symbol></svg>
+<header class="head"><div class="wrap top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#real">A real review</a><a href="#handoff">Jira &amp; Slack</a><a href="#flow">Walkthrough</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav>
 <div class="quick" role="group" aria-label="Sign in"><!--form--></div>
 <button type="button" id="look" popovertarget="themes" aria-label="Change theme" title="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.300A8.800 8.800 0 1 1 9.700 3.500a7 7 0 0 0 10.800 10.800Z"/></svg></button></div></header>
 <div id="themes" popover><b>Theme</b><div role="group" aria-label="Theme"><button type="button" data-name="system">System</button><button type="button" data-name="light">Light</button><button type="button" data-name="dark">Dark</button></div></div>
+<dialog id="login" aria-labelledby="login-title"><button type="button" aria-label="Close sign in">×</button><h2 id="login-title">Start a review</h2><p>Sign in to review a public pull request or merge request.</p><div class="go"><!--form--></div><small>PRism reads your profile. Repository access is not required.</small></dialog>
 <div class="hero">
 <div class="wrap">
-<div class="intro"><h1>Help your whole team understand every pull request</h1><p>AI writes code faster than people can learn it. PRism explains the same change to a new hire or an expert, with the same risks for both.</p>
+<div class="intro"><h1>Know what’s at stake before you merge</h1><p>Explore a GitHub pull request or GitLab merge request at your level. See who could be affected and what your team should check next.</p>
+<div class="launch"><button type="button" class="start">Start a review →</button><a href="#handoff">Try the team handoff ↓</a></div>
 <!--message--></div>
 <div class="seg" id="level" role="group" aria-label="Explain the sample for"></div>
 <div id="stage"><svg id="beams" aria-hidden="true"></svg><canvas id="motes" aria-hidden="true"></canvas>
@@ -155,6 +186,21 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <div class="under"><button type="button" id="pause"></button></div>
 </div></div>
 
+<section class="band" id="handoff" aria-labelledby="team-title"><div class="wrap handoff-grid">
+<div><strong class="kicker">Decision briefs</strong><h2 id="team-title">Give each team the detail they need</h2>
+<p class="lead">A faster product page can still show yesterday’s price. Turn that risk into a test request in Jira or a release update in Slack.</p>
+<div class="destinations" role="group" aria-label="Sample handoff">
+<button aria-pressed="true"><svg aria-hidden="true"><use href="#logo"/></svg>Brief</button>
+<button aria-pressed="false"><svg aria-hidden="true"><use href="#b-jira"/></svg>Jira</button>
+<button aria-pressed="false"><svg aria-hidden="true"><use href="#b-slack"/></svg>Slack</button>
+</div><small>Sample only · No sign-in required · Nothing is sent</small></div>
+<div class="delivery"><div class="delivery-top"><b>Product catalog</b><small>Sample review</small></div>
+<div aria-live="polite">
+<article><strong>Needs investigation</strong><h3>Introduce Redis caching</h3><p>A shopper could see a price that no longer matches checkout.</p><b>Before release</b><p>Ask the catalog team to change a price and verify what the next shopper sees.</p></article>
+<article hidden><strong>Jira ticket draft</strong><h3>Verify prices after a catalog update</h3><p>Proposed owner · Catalog team</p><b>Acceptance check</b><p>Load the product, update its price, then reopen the page. Confirm that the displayed price matches checkout.</p></article>
+<article hidden><strong>Slack message draft</strong><h3>Catalog release update</h3><p>We’re checking whether shoppers see the latest price after a catalog change.</p><b>What we need</b><p>Catalog team, please share the result of the price update test here before we roll out caching.</p></article>
+</div><div class="delivery-bottom">In your workspace, connect a tool and review the draft before sending.</div></div>
+</div></section>
 <section class="band real" id="real"><div class="wrap"><h2>One real review, three readers</h2><p class="lead">PRism reviewed one of its own pull requests. This is what the AI wrote, word for word. Switch the reader: the wording changes and the risks stay the same.</p>
 <div class="app"><header><div><b>feat: explain changes with a live Claude model</b><a class="mono" href="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</a><span>15 files</span></div><div class="seg" id="who" role="group" aria-label="Explain for"></div></header>
 <nav id="views" role="group" aria-label="Part of the review"></nav><div id="page" aria-live="polite"></div></div>
@@ -345,6 +391,17 @@ let was=0;const fit=new ResizeObserver(()=>{const w=map.clientWidth>560;if(w!==w
 const look=new IntersectionObserver(e=>seen=e[0].isIntersecting);look.observe(map);
 pick(3);review();read(0);beams();play(on);if(glass)glass.draw(1.2);requestAnimationFrame(tick);requestAnimationFrame(live);
 }
+</script>
+<script>
+const choices=document.querySelectorAll('.destinations button');
+choices.forEach((button,i)=>button.onclick=()=>{
+  choices.forEach((item,j)=>item.setAttribute('aria-pressed',i===j));
+  document.querySelectorAll('.delivery article').forEach((panel,j)=>panel.hidden=i!==j);
+});
+const loginDialog=document.getElementById('login');
+document.querySelector('.start').onclick=()=>loginDialog.showModal();
+loginDialog.querySelector('button').onclick=()=>loginDialog.close();
+if(!loginDialog.querySelector('.go form'))document.querySelector('.start').remove();
 </script>
 </body>
 </html>

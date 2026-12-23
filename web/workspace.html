@@ -207,6 +207,16 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 .pm-field input{width:100%}
 .pm-detail .pm-row:last-child{margin-top:18px;border-top:1px solid var(--soft);padding-top:16px}
 .pm-jump{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);color:var(--ink);padding:14px 18px;border-radius:9px;margin-top:18px}
+.handoff{margin:16px 0 20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--subtle)}
+.handoff h3{margin:0;font-size:15px}
+.handoff-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr));gap:12px;margin:12px 0}
+.handoff-tools button{display:grid;grid-template-columns:32px 1fr auto;gap:2px 10px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;padding:12px;border:1px solid var(--line);border-radius:9px}
+.handoff-tools button:hover{border-color:var(--link);box-shadow:0 2px 8px var(--tint)}
+.handoff-tools svg{width:24px;height:24px;grid-row:1/3;color:light-dark(#155ac7,#85b6ff)}
+.handoff-tools #pm-slack svg{color:light-dark(#68236d,#e2a4ef)}
+.handoff-tools small{grid-column:2}
+.handoff-tools span{grid-column:3;grid-row:1/3;color:var(--link);font-size:18px}
+#fields .preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--subtle);border-radius:8px;margin-bottom:14px}
 .pm-detail .plain{margin-bottom:16px}
 .pm-jump b{color:var(--link)}
 @media(max-width:760px){.pm-stats{grid-template-columns:1fr 1fr;gap:8px}.pm-stats button{padding:10px 13px}.pm-board{grid-template-columns:minmax(0,1fr)}.pm-list{max-height:245px}.pm-detail{padding:16px}.pm-field{flex-basis:100%}.pm-list button{padding:12px}}
@@ -289,7 +299,7 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <div class="box gap"><header class="row spread"><h2>Samples <small class="muted" style="font-weight:400">Hand-written explanations</small></h2><div class="filter" id="filter"></div></header><div id="items"></div></div>
 </section>
 <section id="briefs" hidden>
-<div class="head pm-row"><div><h1>Decision briefs</h1><p class="muted">Prioritize follow-ups and prepare a release update.</p></div>
+<div class="head pm-row"><div><h1>Decision briefs</h1><p class="muted">Review customer impact, draft a Jira ticket or prepare a Slack update.</p></div>
 <select id="pm-source" aria-label="Review source"><option value="mine">My completed reviews</option><option value="demo">Sample reviews</option></select></div>
 <div id="pm-status" class="muted" role="status">Loading reviews…</div>
 <div id="pm-stats" class="pm-stats"></div>
@@ -469,20 +479,40 @@ async function post(action,data){
   const body=await reply.json().catch(()=>({}));if(!reply.ok)throw Error(body.error||'Something went wrong. Please retry.');return body;
 }
 let opened=0;
+function handoffText(r,d,link){
+  const checks=r.tasks.filter((_,i)=>r.done.has(i));
+  return [(r.sample?'Sample · ':'')+r.title+' — '+r.status,
+    'Possible impact: '+r.impact,'Next step: '+r.advice,
+    checks.length?'Requested checks:\n'+checks.map(x=>'• '+x).join('\n'):'',
+    d.owner.trim()?'Proposed owner: '+d.owner.trim():'',
+    d.due?'Target date: '+d.due:'',
+    link?'Jira: '+link:'',(r.sample?'Diff: ':'Review source: ')+r.source,
+    r.revision?'Reviewed revision: '+r.revision:''].filter(Boolean).join('\n\n');
+}
 function say(text,bad){$('said').textContent=text;$('said').classList.toggle('bad',!!bad)}
 // Text comes from the open review and stays editable. Nothing leaves until the button is pressed.
-async function compose(kind,link){
-  const r=shown||current,t=tools[kind],name=TOOLS[kind][0],turn=++opened,source=r.source,label=r.sample?'Diff: ':'Pull request: ';
+async function compose(kind,link,r=shown||current,d=null){
+  const t=tools[kind],name=TOOLS[kind][0],turn=++opened,source=r.source,label=r.sample?'Diff: ':'Pull request: ';
   $('ask').textContent=kind==='jira'?'Create a Jira ticket':'Notify the team on Slack';say('');
   $('go').hidden=!t.label;$('goes').textContent='';if(!$('compose').open)$('compose').showModal();
+  $('send').context={r,d};
+  const draft=d?handoffText(r,d,link):'';
+  if(d&&(r.sample||!t.label)){
+    $('ask').textContent=name+' preview';
+    $('go').hidden=true;
+    $('fields').innerHTML='<div class="preview"></div>';
+    $('fields').firstChild.textContent=draft;
+    $('goes').textContent=r.sample?'Sample only. Nothing will be sent.':t.ready?'Connect '+name+' in Integrations to continue. Save a copy first. Connecting reloads the page.':name+' is unavailable on this site.';
+    return;
+  }
   if(!t.label){$('fields').innerHTML='<p>'+(t.ready?'Connect '+name+' first, then come back to this review.':name+' is not set up on this site yet.')+'</p>'+(t.ready?'<p style="margin-top:12px"><a class="btn" href="#integrations">Open integrations</a></p>':'');return}
   if(kind==='slack'){
     $('fields').innerHTML='<label>Message<textarea name="message" maxlength="3000" required></textarea></label>';
-    $('send').message.value=(r.sample?'PRism sample review: ':'PRism review: ')+r.title+' ('+r.status+')\n'+r.question+'\n\nSuggested next step: '+r.advice+'\n'+(link?'Ticket: '+link:label+source);
+    $('send').message.value=draft||(r.sample?'PRism sample review: ':'PRism review: ')+r.title+' ('+r.status+')\n'+r.question+'\n\nSuggested next step: '+r.advice+'\n'+(link?'Ticket: '+link:label+source);
     $('goes').textContent='Posts to '+t.label;$('go').textContent='Send message';$('go').disabled=false;return}
   $('fields').innerHTML='<div class="pair"><label>Project<select name="project" required></select></label><label>Type<select name="type" required></select></label></div><label>Title<input name="title" maxlength="250" required></label><label>Description<textarea name="message" maxlength="8000" required></textarea></label>';
-  const f=$('send');f.elements.title.value=r.title+': '+r.question;
-  f.message.value=(r.sample?'From a PRism sample review. Status: ':'From a PRism review. Status: ')+r.status+'\n\n'+r.impact+(r.file?'\n\nWhere: '+r.file+', line '+r.line:'')+'\nSuggested next step: '+r.advice+'\n\nTo verify:\n'+r.tasks.map(x=>'- '+x).join('\n')+'\n\n'+label+source;
+  const f=$('send');f.elements.title.value=d?('Follow up: '+r.title).slice(0,250):r.title+': '+r.question;
+  f.message.value=draft||(r.sample?'From a PRism sample review. Status: ':'From a PRism review. Status: ')+r.status+'\n\n'+r.impact+(r.file?'\n\nWhere: '+r.file+', line '+r.line:'')+'\nSuggested next step: '+r.advice+'\n\nTo verify:\n'+r.tasks.map(x=>'- '+x).join('\n')+'\n\n'+label+source;
   $('go').textContent='Create ticket';$('go').disabled=true;$('goes').textContent='Loading projects…';
   try{
     const list=await post('projects');if(turn!==opened)return;
@@ -493,12 +523,13 @@ async function compose(kind,link){
   }catch(e){if(turn===opened){$('goes').textContent='';say(e.message,true)}}
 }
 $('send').onsubmit=async e=>{
-  e.preventDefault();const f=e.target,turn=opened,jira=!!f.elements.project;$('go').disabled=true;say(jira?'Creating the ticket…':'Sending…');
+  e.preventDefault();if($('go').hidden||$('go').disabled)return;
+  const f=e.target,{r,d}=f.context,turn=opened,jira=!!f.elements.project;$('go').disabled=true;say(jira?'Creating the ticket…':'Sending…');
   try{
     if(jira){const p=f.list[f.project.value],made=await post('ticket',{site:p.site,project:p.id,type:f.type.value,title:f.elements.title.value,message:f.message.value});
       if(turn!==opened)return;$('fields').innerHTML='';$('go').hidden=true;$('goes').textContent='';say('Created ');
       const a=document.createElement('a');a.href=made.url;a.target='_blank';a.rel='noopener';a.textContent=made.key;$('said').append(a,'.');
-      const b=document.createElement('button');b.type='button';b.className='btn';b.style.marginLeft='12px';b.textContent='Notify team on Slack';b.onclick=()=>compose('slack',made.url);$('said').append(b)}
+      const b=document.createElement('button');b.type='button';b.className='btn';b.style.marginLeft='12px';b.textContent='Notify team on Slack';b.onclick=()=>compose('slack',made.url,r,d);$('said').append(b)}
     else{const done=await post('notify',{message:f.message.value});if(turn!==opened)return;$('fields').innerHTML='';$('go').hidden=true;$('goes').textContent='';say('Sent to '+done.sent+'.')}
   }catch(e){if(turn===opened){say(e.message,true);$('go').disabled=false}}
 };
@@ -586,6 +617,12 @@ function reportBrief(job,id){
     advice,file:cite.path||'',line:cite.line||0,tasks,draftKey:'job/'+id,done:draftFor('job/'+id).checks,
     source:job.url,revision:p.head_sha,gaps:p.verification_gaps,summary:p.inferred_summary};
 }
+function handoffTool(k,sample){
+  const {label,ready}=tools[k],name=TOOLS[k][0];
+  const action=sample||!label?'Preview '+name+(k==='jira'?' ticket':' update'):k==='jira'?'Draft Jira ticket':'Draft Slack update';
+  const status=sample?'Sample · Preview only':label|| (ready?'Connect in Integrations':'Unavailable on this site');
+  return '<button id="pm-'+k+'"><svg class="brandmark" aria-hidden="true"><use href="#b-'+k+'"/></svg><b>'+action+'</b><small class="muted">'+esc(status)+'</small><span aria-hidden="true">→</span></button>';
+}
 function paintBrief(r,href,d){
   const pane=$('pm-detail');
   const evidence=r.file?r.file+(r.line?':'+r.line:''):'';
@@ -595,15 +632,26 @@ function paintBrief(r,href,d){
     '<h3>Possible customer impact</h3>'+rich(r.impact)+
     '<div class="pm-action"><h3>Recommended next step</h3>'+rich(r.advice)+'</div>'+
     (r.gaps?.length?'<h3>Missing evidence</h3>'+bullets(r.gaps):'')+
+    '<div class="handoff"><div class="pm-row"><h3>Team handoff</h3><a href="#integrations">Manage integrations</a></div>'+
+    '<div class="handoff-tools">'+handoffTool('jira',r.sample)+handoffTool('slack',r.sample)+'</div>'+
+    '<small class="muted" id="pm-count"></small></div>'+
     '<div class="pm-row"><label class="pm-field">Follow-up owner<input id="pm-owner" placeholder="Name or team" maxlength="80"></label>'+
     '<label class="pm-field">Target date<input id="pm-due" type="date"></label></div>'+
     (r.tasks.length?'<h3>Checks to request</h3>'+r.tasks.map((t,i)=>'<label class="task"><input type="checkbox" '+(r.done.has(i)?'checked':'')+'><span>'+rich(t)+'</span></label>').join(''):'')+
-    '<p class="muted"><small>Draft only. Reloading clears your edits. No assignments or tests run here.</small></p>'+
+    '<p class="muted"><small>Owner and date are notes only. Reloading clears your draft. Ticking a check does not run it.</small></p>'+
     '<div class="pm-row"><button class="btn" id="pm-copy">Copy update</button><button class="btn primary" id="pm-download">'+icon('down')+'Download brief</button></div>';
   for(const k of ['owner','due']){
     const input=$('pm-'+k);input.value=d[k];input.oninput=()=>{d[k]=input.value};
   }
-  pane.querySelectorAll('input[type=checkbox]').forEach((b,i)=>b.onchange=()=>b.checked?r.done.add(i):r.done.delete(i));
+  for(const k of ['jira','slack'])$('pm-'+k).onclick=()=>compose(k,null,r,d);
+  function count(){
+    $('pm-count').textContent=(r.done.size?r.done.size+' of '+r.tasks.length+' checks included. ':'No checks selected. ')+(r.sample?'Try either draft without sending.':'Review and confirm before sending.');
+  }
+  count();
+  pane.querySelectorAll('input[type=checkbox]').forEach((b,i)=>b.onchange=()=>{
+    if(b.checked)r.done.add(i);else r.done.delete(i);
+    count();
+  });
   $('pm-download').onclick=()=>brief(r);
   $('pm-copy').onclick=async e=>{
     const b=e.currentTarget;
