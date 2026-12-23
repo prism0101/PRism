@@ -68,7 +68,7 @@ func stream(w http.ResponseWriter, model, stop, text string) {
 
 func TestReviewThroughTheAPI(t *testing.T) {
 	m, body, _, log := server(t, 200, "end_turn", goodReply)
-	r := prism.Build(context.Background(), pr, m)
+	r := prism.Build(context.Background(), pr, m, "")
 	if len(r.Findings) != 2 || r.Findings[1].Source != "model:claude-answered" && r.Findings[0].Source != "model:claude-answered" {
 		t.Errorf("findings %+v, limitations %q", r.Findings, r.Limitations)
 	}
@@ -97,6 +97,20 @@ func TestReviewThroughTheAPI(t *testing.T) {
 	}
 }
 
+func TestEachLevelGetsItsOwnInstructions(t *testing.T) {
+	for _, level := range prism.Levels {
+		m, body, _, _ := server(t, 200, "end_turn", goodReply)
+		r := prism.Build(context.Background(), pr, m, level)
+		system := fmt.Sprint((*body)["system"])
+		if !strings.Contains(system, "Reader: "+level+".") || strings.Count(system, "Reader: ") != 1 || !strings.Contains(system, "every reader needs the same warnings") {
+			t.Errorf("%s: %s", level, system)
+		}
+		if r.Level == nil || *r.Level != level || len(r.Risks) != 1 || len(r.Findings) != 2 {
+			t.Errorf("%s: %+v", level, r)
+		}
+	}
+}
+
 func TestFailuresGiveSafeReasons(t *testing.T) {
 	for name, tc := range map[string]struct {
 		status     int
@@ -115,7 +129,7 @@ func TestFailuresGiveSafeReasons(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			m, _, _, _ := server(t, tc.status, tc.stop, tc.text)
-			out := prism.Markdown(prism.Build(context.Background(), pr, m), true)
+			out := prism.Markdown(prism.Build(context.Background(), pr, m, ""), true)
 			if !strings.Contains(out, tc.want) || strings.Contains(out, "private provider text") || strings.Contains(out, "Division by zero") {
 				t.Fatal(out)
 			}
@@ -155,7 +169,7 @@ func TestProviderMetadataIsNotTrusted(t *testing.T) {
 			defer s.Close()
 			log := &bytes.Buffer{}
 			m := New("claude-asked", "", log, option.WithoutEnvironmentDefaults(), option.WithBaseURL(s.URL), option.WithAPIKey("test"), option.WithMaxRetries(0))
-			out, _ := json.Marshal(prism.Build(context.Background(), pr, m))
+			out, _ := json.Marshal(prism.Build(context.Background(), pr, m, ""))
 			if strings.Contains(string(out)+log.String(), "private") {
 				t.Errorf("provider text leaked:\n%s\n%s", out, log)
 			}
