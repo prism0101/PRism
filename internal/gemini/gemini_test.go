@@ -113,7 +113,11 @@ func TestFailuresGiveSafeReasons(t *testing.T) {
 				fmt.Fprint(w, tc.body)
 			})
 			out := prism.Markdown(prism.Build(context.Background(), pr, m, ""), true)
-			if !strings.Contains(out, tc.want) || strings.Contains(out+log.String(), private) || strings.Contains(out, "Division by zero") || calls != 1 {
+			want := 1
+			if tc.status == 429 {
+				want = maxAttempts
+			}
+			if !strings.Contains(out, tc.want) || strings.Contains(out+log.String(), private) || strings.Contains(out, "Division by zero") || calls != want {
 				t.Fatal(calls, log, out)
 			}
 		})
@@ -124,7 +128,7 @@ func TestOverloadIsRetriedAFewTimes(t *testing.T) {
 	calls, failures := 0, 2
 	m, _ := fake(t, func(w http.ResponseWriter, _ *http.Request) {
 		if calls++; calls <= failures {
-			w.WriteHeader(503)
+			w.WriteHeader([]int{503, 429}[(calls+1)%2])
 			return
 		}
 		fmt.Fprint(w, reply("STOP", "gemini-answered", good))

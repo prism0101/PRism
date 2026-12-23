@@ -128,7 +128,8 @@ func (m *Model) Analyze(ctx context.Context, req prism.ModelRequest) (prism.Mode
 	}
 }
 
-// send retries only when the API says it is overloaded, which is common and usually brief.
+// send retries only when the API is overloaded or limits requests, which on the free tier is common and
+// often clears within a minute. A limit needs the longer wait.
 func (m *Model) send(ctx context.Context, body []byte) ([]byte, error) {
 	for attempt := 1; ; attempt++ {
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, m.url+m.name+":generateContent", bytes.NewReader(body))
@@ -146,11 +147,15 @@ func (m *Model) send(ctx context.Context, body []byte) ([]byte, error) {
 		if err != nil {
 			return nil, unreachable(ctx, err)
 		}
-		if resp.StatusCode == http.StatusServiceUnavailable && attempt < maxAttempts {
+		wait := m.wait * time.Duration(attempt)
+		if resp.StatusCode == http.StatusTooManyRequests {
+			wait *= 8
+		}
+		if (resp.StatusCode == http.StatusServiceUnavailable || resp.StatusCode == http.StatusTooManyRequests) && attempt < maxAttempts {
 			select {
 			case <-ctx.Done():
 				return nil, ctx.Err()
-			case <-time.After(m.wait * time.Duration(attempt)):
+			case <-time.After(wait):
 				continue
 			}
 		}
