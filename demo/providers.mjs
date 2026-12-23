@@ -20,6 +20,12 @@ export const accounts = {
     name: 'Bitbucket', authorize: 'https://bitbucket.org/site/oauth2/authorize', token: 'https://bitbucket.org/site/oauth2/access_token',
     params: {}, exchange: {}, basic: true, allowed: () => true,
     profile: 'https://api.bitbucket.org/2.0/user', person: p => ({ id: p.uuid, login: p.username || p.nickname })
+  },
+  // Azure DevOps signs people in through Microsoft Entra ID; its own OAuth no longer takes new apps.
+  azure: {
+    name: 'Azure DevOps', authorize: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+    params: { redirect_uri: site, scope: 'openid profile' }, exchange: { redirect_uri: site }, pkce: true, allowed: () => true,
+    profile: 'https://graph.microsoft.com/oidc/userinfo', person: p => ({ id: p.sub, login: p.name })
   }
 }
 
@@ -75,7 +81,7 @@ export async function identify(service, grant) {
   const reply = await ask(service.profile, { headers: { ...bearer(grant.access_token), 'User-Agent': 'PRism-review' } })
   if (!reply.ok) throw Error()
   const { id, login } = service.person(await reply.json())
-  if (!(Number.isSafeInteger(id) || /^\{[\w-]{1,64}\}$/.test(id)) || typeof login !== 'string' || !login || login.length > 255) throw Error()
+  if (!(Number.isSafeInteger(id) || /^(\{[\w-]{1,64}\}|[\w-]{20,64})$/.test(id)) || typeof login !== 'string' || !login || login.length > 255) throw Error()
   return { id, login }
 }
 

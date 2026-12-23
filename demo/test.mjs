@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, createPublicKey, verify } from 'node:crypto'
 import handler from './api/auth.mjs'
 import { sealData } from 'iron-session'
 const host = 'prism.deepak.live', origin = 'https://' + host
@@ -41,7 +41,7 @@ assert.match((await call('/api/auth?action=logout',session,'POST'))['Set-Cookie'
 assert.doesNotMatch((await call()).body,/Continue with GitLab/)
 assert.equal((await call('/api/auth?action=login&with=gitlab','','POST')).statusCode,400)
 assert.equal((await call('/api/auth?action=login&with=constructor','','POST')).statusCode,400)
-for (const k of ['GITLAB','BITBUCKET','JIRA','SLACK']) Object.assign(process.env,{[k+'_CLIENT_ID']:'test',[k+'_CLIENT_SECRET']:'fixture'})
+for (const k of ['GITLAB','BITBUCKET','AZURE','JIRA','SLACK']) Object.assign(process.env,{[k+'_CLIENT_ID']:'test',[k+'_CLIENT_SECRET']:'fixture'})
 const jar = r => [r['Set-Cookie']].flat().map(c=>c.split(';')[0]).filter(c=>!c.endsWith('=')).join('; ')
 async function visit(action, key, replies, cookie='') {
   const go = await call(`/api/auth?action=${action}&with=${key}`,cookie,'POST'), to = new URL(go.Location)
@@ -59,6 +59,10 @@ const bucket = await visit('login','bitbucket',{'https://bitbucket.org/site/oaut
 assert.match(bucket.sent[0][1].headers.Authorization,/^Basic /)
 const bucketPage = (await call('/',jar(bucket.back))).body
 assert.ok(bucketPage.includes('@&#60;b&#62;$&#38; O&#39;Dev</strong><br>Bitbucket'))
+
+const azure = await visit('login','azure',{'https://login.microsoftonline.com/common/oauth2/v2.0/token':{access_token:'t',scope:'openid profile'},'https://graph.microsoft.com/oidc/userinfo':{sub:'OLu859SGc2Sr9ZsqbkG-QbeLgJlb41KcdiPoLYNpSFA',name:'Dev One'}})
+assert.equal(azure.to.host,'login.microsoftonline.com'); assert.equal(azure.to.searchParams.get('scope'),'openid profile')
+assert.match((await call('/',jar(azure.back))).body,/<strong>Dev One<\/strong><br>Azure DevOps/)
 
 // Jira and Slack need a session, stay with the person who connected them, and reject anything unexpected.
 const site = {id:'cloud-1',name:'Acme',url:'https://acme.atlassian.net',scopes:['write:jira-work']}
@@ -113,8 +117,24 @@ const mixed = await call('/api/auth?action=connect&with=slack',session,'POST')
 assert.equal((await call('/api/auth?code=c&state='+new URL(mixed.Location).searchParams.get('state'),jar(mixed)+'; '+jar(gitlab.back))).Location,'/#integrations/failed')
 assert.equal((await call('/api/auth?action=disconnect&with=jira',withJira,'POST'))['Set-Cookie'].length,3)
 assert.equal((await call('/api/auth?action=logout',withJira,'POST'))['Set-Cookie'].length,8)
+// Hosted reviews: the site signs each request with the visitor's verified account, whatever the page sent.
+const publicKey = createPublicKey({ format:'jwk', key:{ kty:'OKP', crv:'Ed25519', x:(await call('/api/auth?action=key')).body } })
+answer({id:'r1'},202)
+const ask = {do:'submit',url:'https://github.com/a/b/pull/1',level:'expert',owner:'github:99'}
+assert.deepEqual(await send('review',ask,session),[200,{id:'r1'}])
+const [to, sent] = calls[0]
+assert.equal(new URL(to).protocol,'https:')
+assert.equal(JSON.parse(sent.body).owner,'github:1')
+assert.ok(verify(null,Buffer.from(sent.headers['X-PRism-Time']+'.'+sent.body),publicKey,Buffer.from(sent.headers['X-PRism-Signature'],'base64url')))
+answer({error:'Daily limit'},429); assert.deepEqual(await send('review',ask,session),[429,{error:'Daily limit'}])
+answer({error:'Not allowed'},403); assert.match((await send('review',ask,session))[1].error,/not set up/)
+answer({})
+assert.equal((await send('review',ask,''))[0],401)
+assert.equal((await send('review',ask,session,'https://example.com'))[0],403)
+assert.equal((await send('review',{do:'delete'},session))[0],400)
+assert.equal(calls.length,0)
 global.fetch=async()=>Response.json({error:'bad_verification_code'})
 assert.equal((await call(cb+'&code=bad',flow)).statusCode,502)
-for (const k of ['GITHUB','GITLAB','BITBUCKET']) delete process.env[k+'_CLIENT_SECRET']
+for (const k of ['GITHUB','GITLAB','BITBUCKET','AZURE']) delete process.env[k+'_CLIENT_SECRET']
 assert.equal((await call()).statusCode,503)
 console.log('All simulated sign-in, access and integration checks passed')

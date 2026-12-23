@@ -39,6 +39,7 @@ PRism turns a pull request diff into a review you can check against the code. Se
 | [Local directory](cmd/prism-review/main.go) | With no `--model`, the CLI processes files locally. `--learn` and a local `--model-response` work offline too. |
 | [GitHub PR URL](internal/github/github.go) | PRism sends read requests to GitHub for PR data and checks. It uses `GH_TOKEN` or, if empty, `GITHUB_TOKEN` when available, even for public PRs. |
 | [Adding `--model`](internal/claude/claude.go) to either input | PRism also sends the title, description, file paths and diff content to the Claude API. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
+| [Hosted review](service/README.md) on the website, public PRs only | The website sends the PR link to PRism's service, which reads the PR from GitHub, sends the redacted change to the Claude API when explanations are on, and keeps the report for seven days. |
 
 The CLI reads changes without executing the proposed code, posting comments, approving or merging. It writes the report to standard output. Review excerpts and logs before sharing them. Cloning, downloading build dependencies and fetching a PR with Git can use the network separately.
 

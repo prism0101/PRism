@@ -1,0 +1,125 @@
+// Runs the built service in Cloudflare's runtime. GitHub and Claude are stand-ins, so nothing is sent or billed.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { generateKeyPairSync, sign } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
+import { Miniflare, Response, convertV4MiniflareOptions } from 'miniflare'
+
+execFileSync('node_modules/.bin/wrangler', ['deploy', '--dry-run', '--outdir', 'build/bundle'], { stdio: 'pipe' })
+const example = import.meta.dirname + '/../examples/product-cache/'
+const diff = readFileSync(example + 'change.diff', 'utf8'), meta = JSON.parse(readFileSync(example + 'pr.json', 'utf8'))
+const { publicKey, privateKey } = generateKeyPairSync('ed25519')
+const siteKey = publicKey.export({ format: 'jwk' }).x
+
+let isPrivate = false, hold = null, claude = 200
+const seen = []
+async function internet(request) {
+  const url = new URL(request.url)
+  seen.push({ host: url.host, path: url.pathname, auth: request.headers.get('authorization'), key: request.headers.get('x-api-key'), body: request.method === 'POST' ? await request.text() : '' })
+  if (url.host === 'api.anthropic.com') {
+    if (hold) await hold
+    if (claude !== 200) return Response.json({ type: 'error', error: { type: 'authentication_error', message: 'SECRET DETAIL' } }, { status: claude })
+    const answer = JSON.parse(readFileSync(example + 'model-response.json', 'utf8'))
+    delete answer.head_sha; delete answer.level
+    const events = [
+      { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-test', content: [], stop_reason: null, usage: { input_tokens: 900, output_tokens: 1 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: JSON.stringify(answer) } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 700 } }, { type: 'message_stop' }]
+    return new Response(events.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''), { headers: { 'Content-Type': 'text/event-stream' } })
+  }
+  assert.equal(url.host, 'api.github.com')
+  const path = url.pathname
+  if (path.includes('/moved/')) return new Response('', { status: 302, headers: { Location: 'https://evil.example' + path } })
+  if (path.includes('/gone/')) return Response.json({}, { status: 404 })
+  if (path.endsWith('/files')) return Response.json(meta.changed_files.map(filename => ({ filename })))
+  if (path.endsWith('/check-runs')) return Response.json({ check_runs: [{ id: 1, name: 'unit', status: 'completed', conclusion: 'success', app: { slug: 'github-actions' }, check_suite: { id: 1 } }] })
+  if (path.endsWith('/status')) return Response.json({ statuses: [] })
+  if (request.headers.get('accept').includes('diff')) return new Response(diff, { headers: { 'Content-Type': 'application/vnd.github.diff' } })
+  return Response.json({ title: meta.title, body: meta.body, changed_files: meta.changed_files.length, base: { sha: meta.base_sha, repo: { private: isPrivate } }, head: { sha: meta.head_sha } })
+}
+
+const service = bindings => new Miniflare(convertV4MiniflareOptions({
+  modules: [{ type: 'ESModule', path: 'build/bundle/index.js' }, ...readdirSync('build/bundle').filter(f => f.endsWith('.wasm')).map(f => ({ type: 'CompiledWasm', path: 'build/bundle/' + f }))],
+  modulesRoot: 'build/bundle', compatibilityDate: '2026-12-01', durableObjects: { DESK: { className: 'Desk', useSQLite: true } },
+  bindings: { SITE_KEY: siteKey, MODEL: 'claude-test', USER_DAILY: '3', SITE_DAILY: '4', GITHUB_TOKEN: 'gh-fixture', ...bindings }, outboundService: internet
+}))
+const caller = mf => async (action, owner, input = {}, change = {}) => {
+  const body = JSON.stringify({ action, owner, ...input }), time = String(change.time ?? Date.now())
+  const signature = sign(null, Buffer.from(time + '.' + body), change.key ?? privateKey).toString('base64url')
+  const reply = await mf.dispatchFetch('http://service/', { method: 'POST', body: change.body ?? body, headers: { 'X-PRism-Time': time, 'X-PRism-Signature': signature } })
+  return { status: reply.status, ...await reply.json() }
+}
+const finish = async (call, owner, id) => {
+  for (let i = 0; i < 100; i++) { const r = await call('read', owner, { id }); if (['done', 'failed'].includes(r.state)) return r; await new Promise(r => setTimeout(r, 100)) }
+  assert.fail('review did not finish')
+}
+const pr = (n, repo = 'shop') => ({ url: `https://github.com/acme/${repo}/pull/${n}`, level: 'beginner' })
+
+const mf = service({ ANTHROPIC_API_KEY: 'claude-fixture' }), call = caller(mf)
+const plain = service({}), callPlain = caller(plain)
+try {
+  // Only the website's signature is accepted.
+  assert.equal((await mf.dispatchFetch('http://service/')).status, 404)
+  assert.equal((await call('list', 'github:1', {}, { key: generateKeyPairSync('ed25519').privateKey })).status, 403)
+  assert.equal((await call('list', 'github:1', {}, { time: Date.now() - 120_000 })).status, 403)
+  assert.equal((await call('list', 'github:1', {}, { body: '{"action":"list","owner":"github:2"}' })).status, 403)
+  assert.equal((await call('constructor', 'github:1')).status, 400)
+  for (const url of ['https://example.com/a/b/pull/1', 'https://github.com/a/../pull/1', 'https://github.com/a/b/pull/0', '--model', 7])
+    assert.equal((await call('submit', 'github:1', { url, level: 'beginner' })).status, 400)
+  assert.equal(seen.length, 0)
+
+  // A full review, with one held open to prove a second person can wait for the same result.
+  let release; hold = new Promise(r => { release = r })
+  const first = await call('submit', 'github:1', pr(1))
+  assert.equal(first.status, 202)
+  assert.equal((await call('submit', 'github:2', { ...pr(1), url: 'https://github.com/ACME/shop/pull/1/files' })).id, first.id)
+  assert.equal((await call('submit', 'github:1', pr(2))).status, 429)
+  assert.equal((await call('read', 'github:3', { id: first.id })).status, 404)
+  release(); hold = null
+  const done = await finish(call, 'github:1', first.id)
+  assert.equal(done.state, 'done', done.error)
+  assert.equal(done.report.explained_by, 'claude-test')
+  assert.equal(done.report.level, 'beginner')
+  assert.ok(done.report.walkthrough[0].explanation && done.report.walkthrough[0].code)
+  assert.equal(seen.filter(r => r.host === 'api.anthropic.com').length, 1)
+  for (const r of seen) {
+    if (r.host === 'api.github.com') { assert.equal(r.auth, 'Bearer gh-fixture'); assert.equal(r.key, null) }
+    else { assert.equal(r.key ?? r.auth?.replace('Bearer ', ''), 'claude-fixture'); assert.ok(!r.body.includes('gh-fixture')) }
+  }
+  assert.equal((await call('submit', 'github:1', pr(1))).id, first.id)
+
+  // Private, moved and missing pull requests never reach the model and are not counted.
+  const calls = () => seen.filter(r => r.host === 'api.anthropic.com').length
+  isPrivate = true
+  assert.match((await finish(call, 'github:1', (await call('submit', 'github:1', pr(3))).id)).error, /only review public/)
+  isPrivate = false
+  for (const repo of ['moved', 'gone']) assert.match((await finish(call, 'github:1', (await call('submit', 'github:1', pr(1, repo))).id)).error, /could not read/)
+  assert.equal(calls(), 1)
+  assert.ok(!seen.some(r => r.host === 'evil.example'))
+  assert.equal((await call('list', 'github:1')).left, 2)
+
+  // A provider error still gives the code walkthrough, says why, and is not reused.
+  claude = 401
+  const unexplained = await finish(call, 'github:1', (await call('submit', 'github:1', pr(4))).id)
+  assert.equal(unexplained.report.explained_by, null)
+  assert.ok(!JSON.stringify(unexplained).includes('SECRET DETAIL'))
+  claude = 200
+  const again = await call('submit', 'github:1', pr(4))
+  assert.notEqual(again.id, unexplained.id)
+  await finish(call, 'github:1', again.id)
+
+  // Daily limits, first for one person and then for everyone.
+  assert.match((await call('submit', 'github:1', pr(5))).error, /today's 3 reviews/)
+  await finish(call, 'github:2', (await call('submit', 'github:2', pr(6))).id)
+  assert.match((await call('submit', 'github:2', pr(7))).error, /limit for today/)
+  assert.equal((await call('list', 'github:2')).reviews.length, 2)
+
+  // Without a Claude key the service still shows the code, and says it is not explained.
+  const bare = await finish(callPlain, 'github:1', (await callPlain('submit', 'github:1', pr(1))).id)
+  assert.equal(bare.explains, false)
+  assert.equal(bare.report.explained_by, null)
+  assert.ok(bare.report.limitations.some(l => /No model was used/.test(l)))
+  console.log('Hosted review checks passed')
+} finally { await Promise.all([mf.dispose(), plain.dispose()]) }

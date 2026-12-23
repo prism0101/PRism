@@ -1,9 +1,10 @@
-import { randomBytes, createHash } from 'node:crypto'
+import { randomBytes, createHash, createPrivateKey, createPublicKey, hkdfSync, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { sealData, unsealData } from 'iron-session'
 import { accounts, tools, credentials, ready, redeem, identify, projects, ticket, notify, Problem } from '../providers.mjs'
 
 const origin = 'https://prism.deepak.live'
+const reviews = process.env.REVIEWS_URL || 'https://prism-reviews.tasksbot01.workers.dev/'
 const session = '__Host-prism'
 const pending = '__Host-prism-login'
 const token = () => randomBytes(32).toString('base64url')
@@ -15,6 +16,29 @@ const parts = key => [0, 1, 2].map(i => '__Host-prism-' + key + i)
 const forget = key => parts(key).map(clear)
 const safe = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const page = name => readFileSync(process.cwd() + '/' + name, 'utf8')
+
+// The review service trusts requests signed with this key and knows only its public half.
+// It is derived from the session secret, so there is no second secret to manage.
+function signingKey(password) {
+  const seed = Buffer.from(hkdfSync('sha256', password, '', 'prism-reviews', 32))
+  return createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]), format: 'der', type: 'pkcs8' })
+}
+async function review(password, owner, { do: action, id, url, level }) {
+  if (!['submit', 'read', 'list'].includes(action)) throw new Problem(400, 'Unknown request')
+  const body = JSON.stringify({ action, owner, id, url, level }), time = String(Date.now())
+  if (body.length > 3000) throw new Problem(400, 'That link is too long.')
+  let reply, answer
+  try {
+    reply = await fetch(reviews, {
+      method: 'POST', body, redirect: 'error', signal: AbortSignal.timeout(8000),
+      headers: { 'Content-Type': 'application/json', 'X-PRism-Time': time, 'X-PRism-Signature': sign(null, Buffer.from(time + '.' + body), signingKey(password)).toString('base64url') }
+    })
+    answer = await reply.json()
+  } catch { throw new Problem(502, 'The review service did not answer. Please try again.') }
+  if (reply.status === 403) throw new Problem(502, 'The review service is not set up yet.')
+  if (!reply.ok) throw new Problem(reply.status, typeof answer.error === 'string' ? answer.error : 'The review could not be started.')
+  return answer
+}
 
 function signIn(message) {
   const forms = ready(accounts).map(key => `<form method="post" action="/api/auth?action=login&amp;with=${key}"><button><svg aria-hidden="true"><use href="#${key}"/></svg>Continue with ${accounts[key].name}</button></form>`).join('')
@@ -30,7 +54,7 @@ export default async function handle(req, res) {
   res.setHeader('Referrer-Policy', 'same-origin')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   // Browsers apply form-action to every redirect after a form, so it lists each service's own sign-in hosts too.
-  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://github.com https://gitlab.com https://bitbucket.org https://auth.atlassian.com https://id.atlassian.com https://slack.com https://*.slack.com")
+  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://github.com https://gitlab.com https://bitbucket.org https://login.microsoftonline.com https://login.live.com https://auth.atlassian.com https://id.atlassian.com https://slack.com https://*.slack.com")
   function send(status, body, type = 'text/html') {
     res.statusCode = status
     res.setHeader('Content-Type', type + '; charset=utf-8')
@@ -52,6 +76,9 @@ export default async function handle(req, res) {
   if (req.headers.host !== 'prism.deepak.live') return redirect(origin + '/')
   if (!ready(accounts).length || !password || password.length < 32)
     return send(503, signIn('Sign-in is awaiting configuration.').replace(/<form.*?<\/form>/g, ''))
+
+  if (req.method === 'GET' && query.get('action') === 'key')
+    return send(200, createPublicKey(signingKey(password)).export({ format: 'jwk' }).x, 'text/plain')
 
   const user = await open(raw(session), 28800)
   const owner = user.id && user.login ? (user.via || 'github') + ':' + user.id : ''
@@ -91,12 +118,13 @@ export default async function handle(req, res) {
         return redirect('/#integrations')
       }
       const act = { projects: ['jira', projects], ticket: ['jira', ticket], notify: ['slack', notify] }
-      if (!Object.hasOwn(act, action)) return send(400, 'Unknown action')
+      if (action !== 'review' && !Object.hasOwn(act, action)) return send(400, 'Unknown action')
       try {
         if (!owner) throw new Problem(401, 'Your session ended. Reload the page to sign in.')
+        if (!req.body || typeof req.body !== 'object') throw new Problem(400, 'The request was empty.')
+        if (action === 'review') return json(200, await review(password, owner, req.body))
         const [key, run] = act[action], saved = await connection(key)
         if (!saved) throw new Problem(401, tools[key].name + ' needs to be connected again.')
-        if (!req.body || typeof req.body !== 'object') throw new Problem(400, 'The request was empty.')
         return json(200, await run(saved, req.body))
       } catch (e) {
         return json(e instanceof Problem ? e.status : 502, { error: e instanceof Problem ? e.message : 'Something went wrong. Please retry.' })
@@ -133,7 +161,7 @@ export default async function handle(req, res) {
     const state = {}
     for (const key of Object.keys(tools)) state[key] = { ready: !!credentials(key), label: (await connection(key))?.label || '' }
     const account = '<div class="bottom"><div class="row"><span class="avatar" aria-hidden="true">' + safe([...user.login][0]) +
-      '</span><div><strong>@' + safe(user.login) + '</strong><br>' + accounts[user.via || 'github'].name + '</div></div><form action="/api/auth?action=logout" method="post"><button class="btn">Sign out</button></form>'
+      '</span><div><strong>' + (user.via === 'azure' ? '' : '@') + safe(user.login) + '</strong><br>' + accounts[user.via || 'github'].name + '</div></div><form action="/api/auth?action=logout" method="post"><button class="btn">Sign out</button></form>'
     return send(200, page('workspace.html').replace('<div class="bottom">', () => account)
       .replace('/*tools*/null', () => JSON.stringify(state).replaceAll('<', '\\u003c')))
   } catch {

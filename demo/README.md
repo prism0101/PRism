@@ -11,12 +11,15 @@ Register an app with each service you want to offer. Every one uses the exact ca
 | GitHub sign-in | OAuth app | None | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
 | GitLab sign-in | GitLab.com application, confidential | `read_user` only | `GITLAB_CLIENT_ID`, `GITLAB_CLIENT_SECRET` |
 | Bitbucket sign-in | Workspace OAuth consumer, private | Account: Read only | `BITBUCKET_CLIENT_ID`, `BITBUCKET_CLIENT_SECRET` |
+| Azure DevOps sign-in | Microsoft Entra app, platform Web, any directory and personal accounts | None beyond `openid profile` | `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` |
 | Jira tickets | Atlassian OAuth 2.0 (3LO) app | Jira API: `read:jira-work`, `write:jira-work` | `JIRA_CLIENT_ID`, `JIRA_CLIENT_SECRET` |
 | Slack messages | Slack app with incoming webhooks | `incoming-webhook` | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` |
 
 A new Atlassian or Slack app works only for its owner's account or workspace until its distribution is turned on.
 
 Also set `SESSION_SECRET` to a random value of at least 32 bytes. Set everything in Vercel Production, never commit credentials, and redeploy after a change. For another host, change the canonical origin in `api/auth.mjs` and `providers.mjs`. Alternate hosts redirect to the canonical origin.
+
+Microsoft no longer accepts new Azure DevOps OAuth apps, so that sign-in uses Entra ID. Its secrets expire, so note the date.
 
 Run `npm ci --ignore-scripts` and `node test.mjs` here for simulated checks. They contact no service. Then try approval, cancellation, sign-out and a fresh session on the production domain, and check that a signed-out browser cannot retrieve /workspace.html.
 
@@ -28,4 +31,8 @@ A Jira or Slack connection is stored only in an encrypted cookie in the reviewer
 
 Existing copied sessions cannot be individually revoked. Rotate SESSION_SECRET and redeploy to invalidate all sessions and connections.
 
-Review examples are synthetic. Each has hand-written explanations for beginner, intermediate and expert readers, and the cited line stays the same at every level. The chosen level is kept in the browser. Check selections reset on reload. The URL field builds a local CLI command. It does not fetch a PR or transmit its URL.
+Review examples are synthetic. Each has hand-written explanations for beginner, intermediate and expert readers, and the cited line stays the same at every level. The chosen level is kept in the browser. Check selections reset on reload.
+
+## Hosted reviews
+
+The Review button sends the pull request link, reader level, and the visitor's service and account ID to the [review service](../service/README.md). Set `REVIEWS_URL` to use another address. The link to run PRism on your computer only builds a command in the browser.
