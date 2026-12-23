@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -64,7 +65,7 @@ def test_example_end_to_end():
 
 
 def test_clean_change_has_no_blocking_concerns():
-    r = build_review(pr(TESTED))
+    r = build_review(pr(TESTED, changed_files=["a.py", "tests/test_a.py"]))
     assert r.findings == [] and r.verification_gaps == [] and r.diff_complete
     assert r.recommendation.status == schema.NO_BLOCKING
 
@@ -98,6 +99,38 @@ def test_secrets_never_leave_the_parser():
             assert secret not in blob
     assert [f.evidence.line for f in r.findings] == [1, 2, 3]
     assert "ok = 1" in repr(model.request)
+
+
+def test_key_marker_does_not_hide_later_code():
+    lines = ['M = "-----BEGIN PRIVATE KEY-----"', "    verify=False,", "ok()"]
+    r = build_review(pr(diff("a.py", *lines)))
+    assert {f.evidence.line for f in r.findings} == {1, 2}
+
+
+@pytest.mark.parametrize("path,line,hit", [
+    ("a.yaml", "password: hunter2hunter2", True), (".env", "DB_PASSWORD=hunter2hunter2", True),
+    ("a.yaml", "secretName: my-tls-secret", False), ("a.yaml", "password: ${DB_PASSWORD}", False),
+    ("a.py", "token = make_token(user)", False)])
+def test_unquoted_config_secrets(path, line, hit):
+    r = build_review(pr(diff(path, line)))
+    assert bool(r.findings) == hit and ("hunter2hunter2" in json.dumps(r.to_dict())) is False
+
+
+def test_long_lines_stay_fast_and_short():
+    start = time.perf_counter()
+    r = build_review(pr(diff("a.js", "token" * 40_000, "verify=False;" + "a;" * 50_000)))
+    assert time.perf_counter() - start < 5  # was quadratic: minutes at this size
+    assert len(to_markdown(r)) < 5_000
+
+
+def test_examples_are_reported_but_do_not_block():
+    r = build_review(pr(diff("examples/a.py", "get(u, verify=False)")))
+    assert [f.severity for f in r.findings] == ["low"] and r.recommendation.status == schema.NO_BLOCKING
+
+
+def test_unverifiable_completeness_is_stated():
+    r = build_review(pr(TESTED))
+    assert r.diff_complete is None and "not verified" in to_markdown(r)
 
 
 @pytest.mark.parametrize("bad", [

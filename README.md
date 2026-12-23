@@ -39,7 +39,7 @@ The exit code is 0 whenever a review is produced, whatever it recommends, and 2 
 
 Known limitations:
 
-- Rules match text patterns line by line, so they miss things and can be wrong. Effectiveness has not been measured.
+- Rules match text patterns line by line, so they miss things and can be wrong. In test and example files, TLS and SQL matches are rated low severity. Effectiveness has not been measured.
 - Without a model, the walkthrough describes what changed structurally, not what it means.
 - A valid citation proves that a model quoted a real line, not that its claim is right.
 - Secret redaction is best effort. Do not rely on it to make private code safe to share.

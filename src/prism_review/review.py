@@ -25,7 +25,11 @@ def build_review(pr: PullRequest, model: ReviewModel | None = None) -> Review:
             incomplete.append("Changed files absent from the diff: " + ", ".join(missing))
 
     # Redact before any other step so rules, models and output never see the raw value.
-    matches = [Match(SECRET, f, line, conf) for f, line, conf in redact_files(files)]
+    # A credential in test or example files can still be live, so only confidence drops there.
+    matches = [
+        Match(SECRET, f, line, "medium" if classify(f.path) in ("test", "example") else conf, SECRET.severity)
+        for f, line, conf in redact_files(files)
+    ]
     matches += run_rules(files)
     title = redact(pr.title)[0]
     body = redact(pr.body)[0] if pr.body and pr.body.strip() else None
@@ -45,13 +49,15 @@ def build_review(pr: PullRequest, model: ReviewModel | None = None) -> Review:
     gaps = _gaps(pr, changes)
     limitations = incomplete + [f"Binary file not reviewed: {f.path}" for f in files if f.binary]
     limitations += result.problems
+    if pr.changed_files is None:
+        limitations.append("No changed-file list was supplied, so whole files missing from the diff would go unnoticed.")
     if model is None:
         limitations.append("No model was used: changes are described structurally, not explained semantically.")
     limitations.append("Only diff text was analyzed; callers, runtime behavior and repository history were not.")
 
     return Review(
         base_sha=pr.base_sha, head_sha=pr.head_sha, title=title, stated_intent=body,
-        diff_complete=not incomplete, files=changes, findings=findings,
+        diff_complete=False if incomplete else None if pr.changed_files is None else True, files=changes, findings=findings,
         learning=list(dict.fromkeys(m.rule.learning for m in matches)),
         reliability=[note for kind, note in RELIABILITY.items() if kind in kinds],
         checks=pr.checks, verification_gaps=gaps, limitations=limitations,
@@ -62,7 +68,7 @@ def build_review(pr: PullRequest, model: ReviewModel | None = None) -> Review:
 
 def _findings(sha: str, matches: list[Match], result: ModelResult, model_name: str) -> list[Finding]:
     drafts = [
-        dict(source=f"rule:{m.rule.name}", category=m.rule.category, severity=m.rule.severity,
+        dict(source=f"rule:{m.rule.name}", category=m.rule.category, severity=m.severity,
              confidence=m.confidence, title=m.rule.title, path=m.file.path, line=m.line.new,
              quote=m.line.text, failure_scenario=m.rule.scenario, impact=m.rule.impact,
              suggestion=m.rule.suggestion)

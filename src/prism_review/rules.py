@@ -27,6 +27,7 @@ class Match:
     file: DiffFile
     line: Line
     confidence: str
+    severity: str
 
 
 SECRET = Rule(
@@ -85,6 +86,8 @@ def classify(path: str) -> str:
     """Heuristic file kind, from the path alone."""
     p = PurePosixPath(path.lower())
     parts, name = set(p.parts[:-1]), p.name
+    if parts & {"example", "examples", "fixture", "fixtures", "testdata"} or p.suffix in {".diff", ".patch"}:
+        return "example"
     if parts & {"test", "tests", "__tests__", "spec", "specs"} or re.search(
         r"^test_|_test\.|\.test\.|\.spec\.|_spec\.", name
     ):
@@ -93,7 +96,7 @@ def classify(path: str) -> str:
         return "migration"
     if ".github" in parts and "workflows" in parts or name in {".gitlab-ci.yml", "jenkinsfile"}:
         return "ci"
-    if name in _DEPENDENCY:
+    if name in _DEPENDENCY or re.fullmatch(r"requirements[\w.-]*\.txt", name):
         return "dependency"
     if p.suffix in _IAC or parts & {"terraform", "k8s", "kubernetes", "helm", "charts"}:
         return "infrastructure"
@@ -109,9 +112,11 @@ def run_rules(files: list[DiffFile]) -> list[Match]:
         for line in f.added:
             if line.text.strip().startswith(_COMMENT) or kind == "docs":
                 continue
-            confidence = "medium" if kind == "test" else "high"
+            # Test and example code rarely runs in production: report it, but do not block on it.
+            demo = kind in ("test", "example")
+            confidence = "medium" if demo else "high"
             if _TLS.search(line.text):
-                out.append(Match(TLS, f, line, confidence))
+                out.append(Match(TLS, f, line, confidence, "low" if demo else TLS.severity))
             if _SQL.search(line.text) and (kind == "migration" or f.path.lower().endswith(".sql")):
-                out.append(Match(DESTRUCTIVE_SQL, f, line, confidence))
+                out.append(Match(DESTRUCTIVE_SQL, f, line, confidence, "low" if demo else DESTRUCTIVE_SQL.severity))
     return out

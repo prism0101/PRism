@@ -14,6 +14,8 @@ _STATUS = {
 }
 _BIDI = set("\u200e\u200f\u061c\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 MAX_INTENT = 600
+MAX_QUOTE = 300
+_COMPLETE = {True: "no known gaps", False: "**no**", None: "not verified"}
 
 
 def _visible(value: str) -> str:
@@ -48,7 +50,7 @@ def to_markdown(r: Review, learn: bool = False) -> str:
         f"**Advisory: {_STATUS[rec.status]}.** The merge decision is yours.", "",
         *_bullets(rec.reasons, ""), "",
         f"Reviewed {code(r.base_sha[:12])} → {code(r.head_sha[:12])}. "
-        f"Diff complete: {'no known gaps' if r.diff_complete else '**no**'}.", "",
+        f"Diff complete: {_COMPLETE[r.diff_complete]}.", "",
         "## Summary", "",
         f"- **Size:** {len(r.files)} file(s), +{sum(f.added for f in r.files)} "
         f"−{sum(f.removed for f in r.files)}",
@@ -76,11 +78,12 @@ def to_markdown(r: Review, learn: bool = False) -> str:
         out.append("None. This is not a guarantee of quality.")
     for x in r.findings:
         e = x.evidence
+        quote = e.quote[:MAX_QUOTE] + "…" if len(e.quote) > MAX_QUOTE else e.quote
         out += [
             f"### {text(x.title)}", "",
             f"{x.severity} severity, {x.confidence} confidence, {text(x.category)}. "
             f"{code(x.id)} from {code(x.source)}", "",
-            f"- **Evidence:** {code(f'{e.path}:{e.line}')} at {code(e.sha[:12])}: {code(e.quote)}",
+            f"- **Evidence:** {code(f'{e.path}:{e.line}')} at {code(e.sha[:12])}: {code(quote)}",
             f"- **Failure scenario:** {text(x.failure_scenario)}",
             f"- **Impact:** {text(x.impact)}",
             f"- **Suggested next step:** {text(x.suggestion)}", "",

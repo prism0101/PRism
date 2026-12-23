@@ -74,7 +74,7 @@ class Review:
     head_sha: str
     title: str
     stated_intent: str | None
-    diff_complete: bool
+    diff_complete: bool | None  # None: no changed-file list to check against
     files: list[FileChange]
     findings: list[Finding]
     learning: list[str]
