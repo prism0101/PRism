@@ -90,7 +90,7 @@ export class Desk extends DurableObject {
   list(owner) {
     const [{ used }] = this.sql('SELECT COUNT(*) AS used FROM requests WHERE counted AND owner = ? AND created >= ?', owner, Date.now() - Date.now() % DAY)
     return {
-      status: 200, explains: provider(this.model())[0] || '', left: Math.max(0, Number(this.env.USER_DAILY) - used),
+      status: 200, explains: provider(this.model())[0] || '', left: Math.max(0, Number(this.env.USER_DAILY) - used), daily: Number(this.env.USER_DAILY),
       reviews: this.sql('SELECT id, url, level, state, title, recommendation, reviews.created FROM reviews JOIN requests ON review = id WHERE owner = ? ORDER BY requests.created DESC LIMIT 20', owner)
     }
   }

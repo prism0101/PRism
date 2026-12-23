@@ -16,6 +16,12 @@
 [data-theme=light-contrast]{--line:#454c54;--soft:#d5dae0;--ink:#010409;--muted:#393f46;--brand:#4527b8;--link:#4527b8;--red:#a0111f;--amber:#6a4700;--green:#024c1a}
 [data-theme=dark-dimmed]{--bg:#212830;--subtle:#262c36;--soft:#323a45;--ink:#d1d7e0;--muted:#a0a9b4;--tint:#2e2b49}
 [data-theme=dark-contrast]{--bg:#010409;--subtle:#0d1117;--line:#b7bdc8;--soft:#30363f;--ink:#fff;--muted:#d0d5dc;--link:#d2c8ff;--red:#ffb1ab;--amber:#f5cf6a;--green:#7ee796}
+[data-accent=coral],[data-accent=coral] [data-theme]{--brand:light-dark(#b4432a,#b4472d);--link:light-dark(#a83c24,#ff9f85);--tint:light-dark(#fcf1ec,#332824);--hit:light-dark(#fbdcd2,#55302a)}
+[data-accent=coral][data-theme=light-contrast],[data-accent=coral] [data-theme=light-contrast]{--brand:#8a2a14;--link:#8a2a14}
+[data-accent=blue],[data-accent=blue] [data-theme]{--brand:light-dark(#1f62d0,#2b66cf);--link:light-dark(#1a5bc4,#85b6ff);--tint:light-dark(#e9f1fe,#172842);--hit:light-dark(#d3e3fd,#213b63)}
+[data-accent=blue][data-theme=light-contrast],[data-accent=blue] [data-theme=light-contrast]{--brand:#0a3f94;--link:#0a3f94}
+[data-accent=green],[data-accent=green] [data-theme]{--brand:light-dark(#0b7350,#0f7a56);--link:light-dark(#0a6b4a,#5fd8a8);--tint:light-dark(#e6f6ef,#15322a);--hit:light-dark(#cdeedd,#1b4a36)}
+[data-accent=green][data-theme=light-contrast],[data-accent=green] [data-theme=light-contrast]{--brand:#064d35;--link:#064d35}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-wrap:break-word}
@@ -36,21 +42,24 @@ a.btn:not(.primary){color:var(--ink)}.btn:hover{background:var(--soft);text-deco
 .bar{position:sticky;top:0;z-index:4;height:56px;padding:0 16px;background:var(--subtle);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;font-weight:600}.brand:hover{text-decoration:none}
 .brand svg{width:24px;height:24px;stroke:none}
-.crumb{color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}.crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand,.bar .btn{flex:none}
+.crumb{color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}.crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand,.bar .btn,.bar>.row:nth-child(2){flex:none}
 aside{position:fixed;top:56px;bottom:0;left:0;width:240px;padding:16px 12px;display:flex;flex-direction:column;overflow:auto;background:var(--bg);border-right:1px solid var(--line);z-index:3}
 aside nav{display:grid;gap:2px;margin-top:16px}
 aside nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--ink);position:relative}
 aside nav a svg{color:var(--muted)}aside nav a:hover{background:var(--subtle);text-decoration:none}
-aside nav a[aria-current]{background:var(--soft);font-weight:600}
+aside nav a[aria-current]{background:var(--tint);color:var(--link);font-weight:600}aside nav a[aria-current] svg{color:inherit}
 aside nav a[aria-current]:before{content:"";position:absolute;left:-8px;top:6px;bottom:6px;width:4px;border-radius:4px;background:var(--brand)}
 .count{margin-left:auto;min-width:20px;padding:0 6px;border-radius:10px;background:var(--soft);font-size:12px;font-weight:500;text-align:center}
 .out{margin-left:auto;width:12px;height:12px}
 .group{margin:20px 10px -10px;font-size:12px;font-weight:600;color:var(--muted)}
 .bottom{margin-top:auto;padding:16px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .face{flex:none;padding:2px;border:0;border-radius:50%;background:none;cursor:pointer}.face:hover{box-shadow:0 0 0 3px var(--soft)}
-#menu{position:fixed;inset:52px 16px auto auto;width:min(288px,calc(100vw - 32px));margin:0;padding:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 12px 32px #0004}
+.pop{position:fixed;inset:52px 16px auto auto;width:min(288px,calc(100vw - 32px));margin:0;padding:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 12px 32px #0004}
 .who{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;overflow-wrap:anywhere}.who strong{color:var(--ink);font-size:14px}
-.quick{padding:12px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}.quick>span{display:block;margin-bottom:8px;font-size:12px;font-weight:600;color:var(--muted)}.quick .seg{display:flex}.quick .seg button{flex:1;min-height:32px}
+#themebox{width:232px}.cap{display:block;font-size:12px;font-weight:600;color:var(--muted)}#themebox .cap{padding:12px 16px 6px}
+#quick button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 16px;border:0;background:none;text-align:left;cursor:pointer}#quick button:hover{background:var(--soft)}#quick [aria-pressed=true]{font-weight:600}#quick button svg{color:var(--muted)}#quick .tick{margin-left:auto;visibility:hidden}#quick [aria-pressed=true] .tick{visibility:visible;color:var(--link)}
+.quick{padding:12px 16px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.accents{display:flex;gap:14px;margin-top:12px}.accents button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--dot);cursor:pointer}.accents button:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--line)}.accents [aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.accents button:focus-visible{outline-offset:6px}
 #menu>a,#menu form button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 16px;border:0;background:none;color:var(--ink);cursor:pointer}#menu>a:hover,#menu form button:hover{background:var(--soft);text-decoration:none}#menu svg{color:var(--muted)}
 
 /* Settings */
@@ -61,8 +70,15 @@ aside nav a[aria-current]:before{content:"";position:absolute;left:-8px;top:6px;
 .shots{display:flex;height:112px}.shot{flex:1;display:grid;grid-template:18px 1fr/26% 1fr;background:var(--bg)}.shot i{display:block;border-radius:3px;height:6px;background:var(--soft)}
 .shot .t{grid-column:1/3;background:var(--subtle);border-bottom:1px solid var(--line)}.shot .n{padding:8px 6px;border-right:1px solid var(--line);display:grid;gap:6px;align-content:start}.shot .m{padding:10px;display:grid;gap:7px;align-content:start}.shot .m i:first-child{background:var(--ink);width:60%}.shot .m .g{background:var(--greenbg);border-left:3px solid var(--green)}.shot .m .r{background:var(--redbg);border-left:3px solid var(--red)}.shot .m .p{background:var(--brand);width:40%;height:10px}.shot .n i:first-child{background:var(--brand)}
 .avatar{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:600;text-transform:uppercase}
-main{margin-left:240px;padding:24px 32px 48px}.closed main{margin-left:0}.closed aside{display:none}
-section{max-width:1280px;margin:auto}#home .ask{border-color:var(--brand);box-shadow:0 0 0 4px var(--tint)}.try{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}.try b{font-weight:500}
+main{margin-left:240px;padding:24px 32px 48px}
+aside nav a>span:not(.count){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#new{flex:none;height:36px}
+#recents a{height:auto;padding:7px 10px;align-items:start}#recents a>i{flex:none;width:8px;height:8px;margin:6px 4px 0;border-radius:50%;background:var(--green)}#recents .amber{background:var(--amber)}#recents .red{background:var(--red)}#recents .busy{background:var(--link);animation:glow 1.6s ease-in-out infinite}
+#recents b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}#recents small{display:block;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis}#recents [aria-current] b{font-weight:600}
+#today{padding:12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}#today p{display:flex;justify-content:space-between;color:var(--ink);font-weight:600}#today .meter{width:100%;margin:8px 0 6px}#today .meter i{background:var(--brand)}
+@media(min-width:801px){body{--side:248px}aside{width:var(--side)}.closed{--side:64px}main{margin-left:var(--side)}
+.closed #recentbox,.closed .bottom,.closed .out,.closed .count{display:none}.closed .group{height:1px;margin:16px 6px 0;overflow:hidden;background:var(--line);color:transparent}.closed aside nav a,.closed #new{justify-content:center;padding:0;gap:0}.closed aside a>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(prefers-reduced-motion:reduce){#recents .busy{animation:none}}
+section{max-width:1280px;margin:auto;scroll-margin-top:200px}#home .ask{border-color:var(--brand);box-shadow:0 0 0 4px var(--tint)}.try{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}.try b{font-weight:500}
 #home h1{font-size:28px;letter-spacing:-.01em}.head{margin-bottom:16px;flex-wrap:wrap}.head p{margin-top:4px}
 
 /* Integrations and the compose dialog */
@@ -156,7 +172,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 @media(max-width:600px){h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{grid-column:2;flex-wrap:wrap}.summary{grid-template-columns:minmax(0,1fr)}.summary div+div{border-left:0;border-top:1px solid var(--line)}
 #generate .row{flex-direction:column}#url{flex:none;height:42px}#level{height:42px}.sides>div+div{border-left:0;border-top:1px solid var(--line)}.tabs svg{display:none}.tabs{gap:0}.tabs button{padding:0 10px}.ln i{width:34px;padding-right:8px}.tool{grid-template-columns:24px minmax(0,1fr)}.tool form,.tool>.muted{grid-column:2}dialog input,dialog select,dialog textarea{font-size:16px}}
 </style>
-<script>{let t='system';try{t=localStorage.getItem('prism-theme')||t}catch{}document.documentElement.dataset.theme=t}</script>
+<script>{let t='system';try{t=localStorage.getItem('prism-theme')||t}catch{}const d=document.documentElement.dataset;d.theme=t;try{d.accent=localStorage.getItem('prism-accent')||'violet'}catch{}}</script>
 </head>
 <body>
 <svg hidden aria-hidden="true">
@@ -173,6 +189,10 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 10v5m0 3v.01"/></symbol>
 <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M3 3h18v18H3Zm5 9 3 3 5-6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/></symbol>
+<symbol id="i-screen" viewBox="0 0 24 24"><path d="M3 4h18v12H3Zm5 16h8m-4-4v4"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
 <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 7V3m6 4V3M6 7h12v5q0 5-6 5t-6-5Zm6 10v4"/></symbol>
@@ -183,28 +203,31 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <div class="row"><button class="btn icon" id="toggle" aria-label="Toggle sidebar"><svg><use href="#i-menu"/></svg></button>
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></svg>PRism</a>
 <span class="crumb">/ <b id="crumb"></b></span></div>
-<button class="face" id="face" popovertarget="menu" aria-label="Your account and theme"><span class="avatar" aria-hidden="true"><!--initial--></span></button>
-<div id="menu" popover><div class="who"><!--account--></div>
-<div class="quick"><span id="quick-for">Theme</span><div class="seg" id="quick" role="group" aria-labelledby="quick-for"></div></div>
+<div class="row"><button class="btn icon" id="look" popovertarget="themebox" aria-label="Change theme" title="Theme"><svg><use href="#i-screen"/></svg></button>
+<button class="face" id="face" popovertarget="menu" aria-label="Your account"><span class="avatar" aria-hidden="true"><!--initial--></span></button></div>
+<div id="themebox" class="pop" popover><b class="cap">Theme</b><div id="quick" role="group" aria-label="Theme"></div></div>
+<div id="menu" class="pop" popover><div class="who"><!--account--></div>
+<div class="quick"><b class="cap">Accent color</b><div class="accents" role="group" aria-label="Accent color"></div></div>
 <a href="#settings"><svg><use href="#i-gear"/></svg>Settings</a>
 <form action="/api/auth?action=logout" method="post"><button><svg><use href="#i-exit"/></svg>Sign out</button></form></div>
 </div>
 <aside>
-<a class="btn primary" href="#home" id="new"><svg><use href="#i-plus"/></svg>New review</a>
+<a title="New review" class="btn primary" href="#home" id="new"><svg><use href="#i-plus"/></svg><span>New review</span></a>
 <nav aria-label="Workspace">
-<a href="#home" data-nav="home"><svg><use href="#i-home"/></svg>Overview</a>
-<a href="#queue" data-nav="queue"><svg><use href="#i-pr"/></svg>Reviews<span class="count" id="total"></span></a>
-<a href="#briefs" data-nav="briefs"><svg><use href="#i-doc"/></svg>Decision briefs</a>
-<a href="#integrations" data-nav="integrations"><svg><use href="#i-link"/></svg>Integrations</a>
+<a title="Overview" href="#home" data-nav="home"><svg><use href="#i-home"/></svg><span>Overview</span></a>
+<a title="Reviews" href="#queue" data-nav="queue"><svg><use href="#i-pr"/></svg><span>Reviews</span><span class="count" id="total"></span></a>
+<a title="Decision briefs" href="#briefs" data-nav="briefs"><svg><use href="#i-doc"/></svg><span>Decision briefs</span></a>
+<a title="Integrations" href="#integrations" data-nav="integrations"><svg><use href="#i-link"/></svg><span>Integrations</span></a>
 </nav>
+<div id="recentbox" hidden><div class="group">Recent reviews</div><nav aria-label="Recent reviews" id="recents"></nav></div>
 <div class="group">Resources</div>
 <nav aria-label="Resources">
-<a href="https://github.com/sredeepak/PRism/blob/main/docs/reviewer-guide.md"><svg><use href="#i-book"/></svg>Reviewer guide<svg class="out"><use href="#i-out"/></svg></a>
-<a href="https://github.com/sredeepak/PRism#before-you-run-prism"><svg><use href="#i-shield"/></svg>Privacy and trust<svg class="out"><use href="#i-out"/></svg></a>
-<a href="https://github.com/sredeepak/PRism#quick-start"><svg><use href="#i-term"/></svg>Install the CLI<svg class="out"><use href="#i-out"/></svg></a>
-<a href="https://github.com/sredeepak/PRism"><svg><use href="#i-code"/></svg>Source code<svg class="out"><use href="#i-out"/></svg></a>
+<a title="Reviewer guide" href="https://github.com/sredeepak/PRism/blob/main/docs/reviewer-guide.md"><svg><use href="#i-book"/></svg><span>Reviewer guide</span><svg class="out"><use href="#i-out"/></svg></a>
+<a title="Privacy and trust" href="https://github.com/sredeepak/PRism#before-you-run-prism"><svg><use href="#i-shield"/></svg><span>Privacy and trust</span><svg class="out"><use href="#i-out"/></svg></a>
+<a title="Install the CLI" href="https://github.com/sredeepak/PRism#quick-start"><svg><use href="#i-term"/></svg><span>Install the CLI</span><svg class="out"><use href="#i-out"/></svg></a>
+<a title="Source code" href="https://github.com/sredeepak/PRism"><svg><use href="#i-code"/></svg><span>Source code</span><svg class="out"><use href="#i-out"/></svg></a>
 </nav>
-<div class="bottom">Open source, Apache 2.0</div>
+<div class="bottom"><div id="today" hidden><p><span>Reviews left today</span><span id="leftof"></span></p><div class="meter"><i></i></div><small>Resets at midnight UTC</small></div>Open source, Apache 2.0</div>
 </aside>
 <main>
 <section id="home" hidden>
@@ -236,6 +259,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <section id="settings" hidden>
 <div class="head"><h1>Settings</h1><p class="muted">Saved in this browser.</p></div>
 <div class="box"><fieldset><legend>Theme</legend><p class="muted">Choose how PRism looks. System follows your computer.</p><div class="themes" id="themes"></div></fieldset></div>
+<div class="box gap"><fieldset><legend>Accent color</legend><p class="muted">Used for buttons, links and highlights.</p><div class="accents" role="group" aria-label="Accent color" style="padding:4px"></div></fieldset></div>
 <div class="box gap"><fieldset><legend>Explain changes for</legend><p class="muted" style="margin-bottom:12px">The reader level used for new reviews. Every level shows the same risks.</p><div class="seg" id="mylevel" role="group" aria-label="Reader level"></div></fieldset></div>
 </section>
 <section id="report" hidden>
@@ -272,6 +296,14 @@ function setTheme(name,keep=true){
   document.documentElement.dataset.theme=name;if(keep)try{localStorage.setItem('prism-theme',name)}catch{}
   for(const r of document.querySelectorAll('#themes input'))r.checked=r.value===name;
   [...$('quick').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.name===name));
+  $('look').innerHTML=icon(glyph(name));
+}
+const glyph=name=>name==='system'?'screen':name.startsWith('dark')?'moon':'sun';
+const ACCENTS=[['coral','Coral','#e07a5f'],['blue','Blue','#3b82f6'],['violet','Violet','#8b8cff'],['green','Green','#10b981']];
+function setAccent(name,keep=true){
+  if(!ACCENTS.some(a=>a[0]===name))name='violet';
+  document.documentElement.dataset.accent=name;if(keep)try{localStorage.setItem('prism-accent',name)}catch{}
+  for(const b of document.querySelectorAll('.accents button'))b.setAttribute('aria-pressed',b.dataset.name===name);
 }
 const LEVELS=['Beginner','Intermediate','Expert'];
 const STEPS=[['Walkthrough','code'],['Risk','warn'],['Learn','book'],['Checklist','check']];
@@ -423,11 +455,16 @@ const verdict=v=>VERDICT[v]||['Reviewed',''];
 const pill=([text,tone])=>'<span class="badge '+tone+'">'+esc(text)+'</span>';
 const short=url=>url.replace(/^https:\/\/git(hub|lab)\.com\//,'').replace('/pull/','#').replace('/-/merge_requests/','!');
 let shown=null,watching=0,seen;
+// Marks the open review in the sidebar.
+function here(){for(const a of $('recents').children)a.hash===location.hash?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 async function mine(){
   let got;try{got=await post('review',{do:'list'})}catch{return}
   $('terms').textContent=got.explains?'Public pull requests only. PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'Public pull requests only. AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
   $('minebox').hidden=!got.reviews.length;$('left').textContent=got.left+' left today';
   own=got.reviews.length;$('total').textContent=own;$('total').hidden=!own;
+  $('today').hidden=!got.daily;if(got.daily){$('leftof').textContent=got.left+' of '+got.daily;$('today').querySelector('i').style.width=100*got.left/got.daily+'%'}
+  $('recentbox').hidden=!own;
+  $('recents').innerHTML=got.reviews.slice(0,4).map(r=>{const [word,tone]=r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':'busy'];return '<a href="#pr/'+esc(r.id)+'" title="'+esc((r.title||short(r.url))+': '+word)+'"><i class="'+tone+'"></i><span><b>'+esc(r.title||short(r.url))+'</b><small>'+esc(r.title?short(r.url):word)+'</small></span></a>'}).join('');here();
   const rows=got.reviews.map(r=>'<div class="item">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+esc(r.title||short(r.url))+'</a>'+pill(r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':''])+'<p class="muted">'+esc(short(r.url))+'</p></div><div class="side"><span class="badge">'+esc(r.level[0].toUpperCase()+r.level.slice(1))+'</span><span>'+new Date(r.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</span></div></div>');
   $('mine').innerHTML=rows.slice(0,5).join('');$('allmine').innerHTML=rows.join('')||'<p class="pad muted">You have no reviews yet. Paste a pull request link on the overview page to start one.</p>';
 }
@@ -524,9 +561,9 @@ async function watch(id){
     catch(e){if(turn!==watching)return;if(++misses>3||/not found|session/.test(e.message)){$('r-body').innerHTML='<p class="told bad">'+esc(e.message)+'</p>';return}}
     if(turn!==watching)return;
     if(job){
-      if(job.state==='done'){draw(job);if(waited)document.title='Ready: '+job.report.title;$('r-do').hidden=false;$('crumb').textContent=job.report.title;return}
+      if(job.state==='done'){draw(job);if(waited){document.title='Ready: '+job.report.title;mine()}$('r-do').hidden=false;$('crumb').textContent=job.report.title;return}
       $('r-title').textContent=short(job.url);
-      if(job.state==='failed'){$('r-meta').innerHTML=pill([STATE.failed,'red']);$('r-body').innerHTML='<p class="told bad">'+esc(job.error)+'</p><a class="btn" href="#home">Back to overview</a>';return}
+      if(job.state==='failed'){if(waited)mine();$('r-meta').innerHTML=pill([STATE.failed,'red']);$('r-body').innerHTML='<p class="told bad">'+esc(job.error)+'</p><a class="btn" href="#home">Back to overview</a>';return}
       waited=true;
       if(held!==job.state+job.stage){held=job.state+job.stage;$('r-meta').innerHTML=pill([STATE[job.state],''])+'<a href="'+esc(job.url)+'">Open on '+(job.url.startsWith('https://gitlab.com/')?'GitLab':'GitHub')+'</a><span>Reader level: '+esc(job.level)+'</span>';$('r-body').innerHTML=progress(job)}
     }
@@ -542,17 +579,20 @@ function route(){
   const page=hosted?'report':found?'view':['queue','briefs','integrations','settings'].includes(name)?name:'home';
   if(found&&found!==current){current=found;step=mode=0}
   if(matchMedia('(max-width:800px)').matches)document.body.classList.remove('closed');
-  $('compose').close();if($('menu').matches(':popover-open'))$('menu').hidePopover();for(const p of ['home','queue','briefs','integrations','settings','view','report'])$(p).hidden=p!==page;
+  $('compose').close();for(const p of document.querySelectorAll('.pop:popover-open'))p.hidePopover();for(const p of ['home','queue','briefs','integrations','settings','view','report'])$(p).hidden=p!==page;
   for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===(hosted||found?'queue':page)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('crumb').textContent=hosted?'Review':found?found.title:{home:'Overview',queue:'Reviews',briefs:'Decision briefs',integrations:'Integrations',settings:'Settings'}[page];document.title=TITLE;
   lists();connections(name==='integrations'?id:'');if(found)render();
-  watching++;shown=null;seen=null;if(hosted)watch(id);else mine();
+  watching++;shown=null;seen=null;if(hosted)watch(id);mine();here();
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);addEventListener('scroll',()=>seen&&seen(),{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(b)brief(reviews.find(r=>r.id===b.dataset.save));const d=e.target.closest('[data-do]');if(d)compose(d.dataset.do)});
 $('save').onclick=()=>brief(current);$('r-save').onclick=()=>brief(shown);
-$('toggle').onclick=()=>document.body.classList.toggle('closed');
+// On a wide screen the button folds the sidebar to icons, and the browser remembers it. On a phone it opens the drawer.
+const small=matchMedia('(max-width:800px)');
+$('toggle').onclick=()=>{const on=document.body.classList.toggle('closed');if(!small.matches)try{localStorage.setItem('prism-sidebar',on?'icons':'full')}catch{}};
+try{if(!small.matches&&localStorage.getItem('prism-sidebar')==='icons')document.body.classList.add('closed')}catch{}
 $('back').onclick=()=>{step--;mode=0;render()};
 $('next').onclick=()=>{if(step===3){step=0;location.hash='briefs'}else{step++;mode=0;render()}};
 for(const b of document.querySelectorAll('[data-try]'))b.onclick=()=>{$('url').value=b.dataset.try;$('response').hidden=true;$('url').focus()};
@@ -560,10 +600,15 @@ $('new').onclick=()=>{$('generate').reset();$('response').hidden=true;setTimeout
 $('url').oninput=()=>$('response').hidden=true;
 $('themes').innerHTML=THEMES.map(([id,name])=>'<label><span class="shots" aria-hidden="true">'+(id==='system'?shot('light')+shot('dark'):shot(id))+'</span><b><input type="radio" name="theme" value="'+id+'">'+name+'</b></label>').join('');
 $('themes').onchange=e=>setTheme(e.target.value);
-$('quick').innerHTML=['system','light','dark'].map(id=>'<button type="button" data-name="'+id+'">'+THEMES.find(t=>t[0]===id)[1]+'</button>').join('');
-$('quick').onclick=e=>e.target.dataset.name&&setTheme(e.target.dataset.name);
+$('quick').innerHTML=THEMES.map(([id,name])=>'<button type="button" data-name="'+id+'">'+icon(glyph(id))+name+'<svg class="tick" aria-hidden="true"><use href="#i-tick"/></svg></button>').join('');
+$('quick').onclick=e=>{const b=e.target.closest('[data-name]');if(b)setTheme(b.dataset.name)};
+for(const box of document.querySelectorAll('.accents')){
+  box.innerHTML=ACCENTS.map(([id,name,dot])=>'<button type="button" data-name="'+id+'" aria-label="'+name+'" title="'+name+'" style="--dot:'+dot+'"></button>').join('');
+  box.onclick=e=>e.target.dataset.name&&setAccent(e.target.dataset.name);
+}
+setAccent(document.documentElement.dataset.accent,false);
 setTheme(document.documentElement.dataset.theme,false);
-addEventListener('storage',e=>e.key==='prism-theme'&&setTheme(e.newValue,false));
+addEventListener('storage',e=>{if(e.key==='prism-theme')setTheme(e.newValue,false);if(e.key==='prism-accent')setAccent(e.newValue,false)});
 choices('mylevel',LEVELS,level,setLevel);
 $('level').append(...LEVELS.map((n,i)=>new Option(n,i,false,i===level)));
 $('level').onchange=()=>setLevel(+$('level').value);
