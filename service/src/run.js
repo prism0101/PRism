@@ -4,7 +4,8 @@ import wasm from '../build/prism.wasm'
 
 const hosts = ['api.github.com', 'gitlab.com', 'api.anthropic.com', 'generativelanguage.googleapis.com']
 
-export async function run(args, env, input = '') {
+// asking is called when the change has been read and the model is about to be asked.
+export async function run(args, env, input = '', asking = () => {}) {
   const output = ['', ''], decoders = [new TextDecoder(), new TextDecoder()]
   let refused = ''
   const write = (fd, bytes) => { output[fd - 1] += decoders[fd - 1].decode(bytes, { stream: true }); return bytes.length }
@@ -24,6 +25,7 @@ export async function run(args, env, input = '') {
   async function fetchFor(url, init) {
     const { host, protocol, pathname } = new URL(url)
     if (protocol !== 'https:' || !hosts.includes(host) || host === 'gitlab.com' && (!pathname.startsWith('/api/v4/projects/') || init.method !== 'GET')) throw Error('host not allowed')
+    if (host !== 'api.github.com' && host !== 'gitlab.com') asking()
     // Redirects go back to the Go client, which only follows them on the same host.
     const reply = await fetch(url, {
       method: init.method, headers: init.headers, body: init.body, redirect: 'manual',

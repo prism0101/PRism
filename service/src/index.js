@@ -84,7 +84,7 @@ export class Desk extends DurableObject {
     const [row] = this.sql('SELECT reviews.* FROM reviews JOIN requests ON review = id WHERE owner = ? AND id = ?', owner, String(id))
     if (!row) return { status: 404, error: 'This review was not found. Reviews are kept for seven days.' }
     const { url, level, state, error, report, created } = row
-    return { status: 200, id: row.id, url, level, state, error, created, explains: provider(row.model)[0] || '', report: report && JSON.parse(report) }
+    return { status: 200, id: row.id, url, level, state, error, created, stage: state === 'running' && this.asked === id ? 'explaining' : '', explains: provider(row.model)[0] || '', report: report && JSON.parse(report) }
   }
 
   list(owner) {
@@ -122,7 +122,7 @@ export class Desk extends DurableObject {
     if (earlier) args.push('--same-risks-as', '-')
     const started = Date.now()
     let result
-    try { result = await run([...args, url], env, earlier?.report) } catch (e) { result = { code: 1, out: '', log: String(e), refused: '' } }
+    try { result = await run([...args, url], env, earlier?.report, () => { this.asked = id }) } catch (e) { result = { code: 1, out: '', log: String(e), refused: '' } }
     const seconds = Math.round((Date.now() - started) / 1000)
     if (result.code === 0) {
       const report = JSON.parse(result.out)
