@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -27,6 +28,12 @@ const (
 
 // Efforts are the accepted effort levels.
 var Efforts = []string{"low", "medium", "high", "xhigh", "max"}
+
+// Provider metadata is shown only in these forms, so a response cannot put its own text in a report.
+var (
+	modelID   = regexp.MustCompile(`^claude-[a-z0-9-]{1,40}$`)
+	requestID = regexp.MustCompile(`^req_[A-Za-z0-9]{1,40}$`)
+)
 
 // Model implements prism.Model.
 type Model struct {
@@ -75,7 +82,11 @@ func (m *Model) Analyze(ctx context.Context, req prism.ModelRequest) (prism.Mode
 	if err := stream.Err(); err != nil {
 		return none, explain(err)
 	}
-	fmt.Fprintf(m.log, "prism-review: %s used %d input and %d output tokens\n", msg.Model, msg.Usage.InputTokens, msg.Usage.OutputTokens)
+	answered := m.name
+	if modelID.MatchString(string(msg.Model)) {
+		answered = string(msg.Model)
+	}
+	fmt.Fprintf(m.log, "prism-review: %s used %d input and %d output tokens\n", answered, msg.Usage.InputTokens, msg.Usage.OutputTokens)
 
 	switch msg.StopReason {
 	case anthropic.BetaStopReasonEndTurn:
@@ -83,8 +94,10 @@ func (m *Model) Analyze(ctx context.Context, req prism.ModelRequest) (prism.Mode
 		return none, fail("the model declined the request")
 	case anthropic.BetaStopReasonMaxTokens:
 		return none, fail("the reply hit the %d token limit", maxOutputTokens)
+	case anthropic.BetaStopReasonSchemaEnforcementFailed:
+		return none, fail("the reply did not match the requested format")
 	default:
-		return none, fail("the reply ended early: %s", msg.StopReason)
+		return none, fail("the reply ended early")
 	}
 	text := ""
 	for _, block := range msg.Content {
@@ -99,7 +112,7 @@ func (m *Model) Analyze(ctx context.Context, req prism.ModelRequest) (prism.Mode
 	}
 	reply["head_sha"] = req.HeadSHA
 	out, err := json.Marshal(reply)
-	return prism.ModelReply{JSON: string(out), Model: string(msg.Model)}, err
+	return prism.ModelReply{JSON: string(out), Model: answered}, err
 }
 
 func fail(format string, args ...any) error {
@@ -123,7 +136,11 @@ func explain(err error) error {
 	case 429:
 		return fail("the Claude API rate limit was reached (HTTP 429)")
 	}
-	return fail("Claude API error (HTTP %d, request %s)", api.StatusCode, cmp.Or(api.RequestID, "unknown"))
+	id := "unknown"
+	if requestID.MatchString(api.RequestID) {
+		id = api.RequestID
+	}
+	return fail("Claude API error (HTTP %d, request %s)", api.StatusCode, id)
 }
 
 const instructions = `You help an engineer understand a pull request before deciding whether to merge it.

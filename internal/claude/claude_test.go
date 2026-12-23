@@ -40,24 +40,28 @@ func server(t *testing.T, status int, stop, text string) (*Model, *map[string]an
 			fmt.Fprint(w, `{"type":"error","error":{"type":"x","message":"private provider text"}}`)
 			return
 		}
-		w.Header().Set("Content-Type", "text/event-stream")
-		send := func(event string, data any) {
-			b, _ := json.Marshal(data)
-			fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, b)
-		}
-		type m = map[string]any
-		send("message_start", m{"type": "message_start", "message": m{"id": "msg_1", "type": "message", "role": "assistant",
-			"model": "claude-answered", "content": []any{}, "usage": m{"input_tokens": 11, "output_tokens": 1}}})
-		send("content_block_start", m{"type": "content_block_start", "index": 0, "content_block": m{"type": "text", "text": ""}})
-		for _, part := range []string{text[:len(text)/2], text[len(text)/2:]} {
-			send("content_block_delta", m{"type": "content_block_delta", "index": 0, "delta": m{"type": "text_delta", "text": part}})
-		}
-		send("content_block_stop", m{"type": "content_block_stop", "index": 0})
-		send("message_delta", m{"type": "message_delta", "delta": m{"stop_reason": stop}, "usage": m{"output_tokens": 22}})
-		send("message_stop", m{"type": "message_stop"})
+		stream(w, "claude-answered", stop, text)
 	}))
 	t.Cleanup(s.Close)
 	return New("claude-asked", "", log, option.WithoutEnvironmentDefaults(), option.WithBaseURL(s.URL), option.WithAPIKey("test"), option.WithMaxRetries(0)), &body, &calls, log
+}
+
+func stream(w http.ResponseWriter, model, stop, text string) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	send := func(event string, data any) {
+		b, _ := json.Marshal(data)
+		fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, b)
+	}
+	type m = map[string]any
+	send("message_start", m{"type": "message_start", "message": m{"id": "msg_1", "type": "message", "role": "assistant",
+		"model": model, "content": []any{}, "usage": m{"input_tokens": 11, "output_tokens": 1}}})
+	send("content_block_start", m{"type": "content_block_start", "index": 0, "content_block": m{"type": "text", "text": ""}})
+	for _, part := range []string{text[:len(text)/2], text[len(text)/2:]} {
+		send("content_block_delta", m{"type": "content_block_delta", "index": 0, "delta": m{"type": "text_delta", "text": part}})
+	}
+	send("content_block_stop", m{"type": "content_block_stop", "index": 0})
+	send("message_delta", m{"type": "message_delta", "delta": m{"stop_reason": stop}, "usage": m{"output_tokens": 22}})
+	send("message_stop", m{"type": "message_stop"})
 }
 
 func TestReviewThroughTheAPI(t *testing.T) {
@@ -103,7 +107,8 @@ func TestFailuresGiveSafeReasons(t *testing.T) {
 		"server error": {500, "", "", "HTTP 500"},
 		"refusal":      {200, "refusal", goodReply, "declined"},
 		"cut short":    {200, "max_tokens", goodReply, "token limit"},
-		"schema":       {200, "schema_enforcement_failed", goodReply, "ended early"},
+		"schema":       {200, "schema_enforcement_failed", goodReply, "did not match the requested format"},
+		"unknown stop": {200, "new_reason", goodReply, "ended early"},
 		"not JSON":     {200, "end_turn", "sorry", "not a JSON object"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -128,5 +133,30 @@ func TestLargeChangesAreNotSentOrCut(t *testing.T) {
 func TestSchemaIsValidJSON(t *testing.T) {
 	if !json.Valid([]byte(responseSchema)) {
 		t.Fatal("invalid schema")
+	}
+}
+
+// TestProviderMetadataIsNotTrusted: a hostile endpoint must not get text into the report or the log.
+func TestProviderMetadataIsNotTrusted(t *testing.T) {
+	const private = "private words ghp_private"
+	for name, reply := range map[string]http.HandlerFunc{
+		"stop reason and model": func(w http.ResponseWriter, _ *http.Request) { stream(w, private, private, goodReply) },
+		"model":                 func(w http.ResponseWriter, _ *http.Request) { stream(w, private, "end_turn", goodReply) },
+		"request ID": func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Request-Id", private)
+			w.WriteHeader(500)
+			fmt.Fprintf(w, `{"type":"error","request_id":%q,"error":{"type":%q,"message":%q}}`, private, private, private)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := httptest.NewServer(reply)
+			defer s.Close()
+			log := &bytes.Buffer{}
+			m := New("claude-asked", "", log, option.WithoutEnvironmentDefaults(), option.WithBaseURL(s.URL), option.WithAPIKey("test"), option.WithMaxRetries(0))
+			out, _ := json.Marshal(prism.Build(context.Background(), pr, m))
+			if strings.Contains(string(out)+log.String(), "private") {
+				t.Errorf("provider text leaked:\n%s\n%s", out, log)
+			}
+		})
 	}
 }
