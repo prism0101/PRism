@@ -23,6 +23,7 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;background:var(--subtle);border:1px solid var(--line);border-radius:6px;font-weight:500;cursor:pointer;white-space:nowrap}
 a.btn:not(.primary){color:var(--ink)}.btn:hover{background:var(--soft);text-decoration:none}.btn:disabled{opacity:.5;cursor:default}
+.link{padding:0;border:0;background:none;color:var(--link);cursor:pointer}.link:hover{text-decoration:underline}
 .primary{background:var(--brand);border-color:transparent;color:#fff}.primary:hover{background:var(--brand);filter:brightness(.9)}
 .icon{width:32px;padding:0;background:none;border-color:transparent}
 .row{display:flex;align-items:center;gap:8px}.spread{justify-content:space-between}
@@ -47,6 +48,14 @@ aside nav a[aria-current]:before{content:"";position:absolute;left:-8px;top:6px;
 main{margin-left:240px;padding:24px 32px 48px}.closed main{margin-left:0}.closed aside{display:none}
 section{max-width:1280px;margin:auto}.head{margin-bottom:16px;flex-wrap:wrap}.head p{margin-top:4px}
 
+/* Integrations and the compose dialog */
+.brandmark{fill:currentColor;stroke:none}.tool{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 16px;padding:16px;align-items:center}.tool+.tool{border-top:1px solid var(--line)}.tool>svg{width:24px;height:24px}
+.told{margin-bottom:16px;padding:10px 14px;border-left:3px solid var(--brand);background:var(--tint)}.told.bad,#said.bad{border-color:var(--red);background:var(--redbg)}
+dialog{width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:0 16px 48px #0006}dialog::backdrop{background:#0008}
+dialog header{padding:12px 16px;border-bottom:1px solid var(--line)}dialog label{display:block;margin-bottom:14px;font-weight:600}
+dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:6px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font:inherit;font-weight:400}dialog textarea{min-height:200px;resize:vertical}
+dialog .pair{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}#said{margin-top:12px;padding:10px 14px;border-left:3px solid var(--brand);background:var(--tint)}#said:empty{display:none}
+
 /* Boxes and review list */
 .box{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
 .box>header{min-height:48px;padding:8px 16px;background:var(--subtle);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -66,6 +75,16 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 .badge svg{width:12px;height:12px}.red{color:var(--red);background:var(--redbg);border-color:transparent}.amber{color:var(--amber);background:var(--amberbg);border-color:transparent}
 .plus{color:var(--green)}.minus{color:var(--red)}
 .meter{width:56px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--green)}
+
+/* Hosted report */
+#level{height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#report h2{margin:28px 0 10px}#report h2:first-child{margin-top:0}.wait{padding:40px 16px;text-align:center}.wait .meter{width:200px;margin:16px auto 0}
+.wait .meter i{width:40%;background:var(--brand);animation:slide 1.6s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(150%)}}
+.step+.step{margin-top:16px}.step .words{padding:14px 16px;border-bottom:1px solid var(--line)}.step .words:last-child{border-bottom:0}.step .words h3{font-size:16px;margin:6px 0 4px}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}.sides>div+div{border-left:1px solid var(--line)}.sides small{display:block;padding:6px 16px;color:var(--muted);border-bottom:1px solid var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}.facts h3{font-size:14px;margin-bottom:4px}.facts p+p{margin-top:6px}
+.plain{margin:0;padding-left:20px}.plain li+li{margin-top:6px}
+@media(prefers-reduced-motion:reduce){.wait .meter i{animation:none}}
 
 /* Review */
 #view .meta{margin-top:8px;flex-wrap:wrap;color:var(--muted)}
@@ -93,7 +112,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 @media(max-width:800px){main{margin:0;padding:16px 16px 40px}aside{display:none;box-shadow:0 8px 24px #0003}.closed aside{display:flex}
 #url{font-size:16px}.btn,.filter button,.seg button{min-height:40px}.icon{width:40px}aside nav a{height:42px}}
 @media(max-width:600px){h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{grid-column:2;flex-wrap:wrap}.summary{grid-template-columns:minmax(0,1fr)}.summary div+div{border-left:0;border-top:1px solid var(--line)}
-#generate .row{flex-direction:column}#url{flex:none;height:42px}.gh span,.tabs svg{display:none}.tabs{gap:0}.tabs button{padding:0 10px}.ln i{width:34px;padding-right:8px}}
+#generate .row{flex-direction:column}#url{flex:none;height:42px}#level{height:42px}.sides>div+div{border-left:0;border-top:1px solid var(--line)}.gh span,.tabs svg{display:none}.tabs{gap:0}.tabs button{padding:0 10px}.ln i{width:34px;padding-right:8px}.tool{grid-template-columns:24px minmax(0,1fr)}.tool form,.tool>.muted{grid-column:2}dialog input,dialog select,dialog textarea{font-size:16px}}
 </style>
 </head>
 <body>
@@ -111,6 +130,9 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 10v5m0 3v.01"/></symbol>
 <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M3 3h18v18H3Zm5 9 3 3 5-6"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M9 7V3m6 4V3M6 7h12v5q0 5-6 5t-6-5Zm6 10v4"/></symbol>
+<symbol id="b-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol>
+<symbol id="b-slack" viewBox="0 0 24 24"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></symbol>
 </svg>
 <div class="bar row spread">
 <div class="row"><button class="btn icon" id="toggle" aria-label="Toggle sidebar"><svg><use href="#i-menu"/></svg></button>
@@ -124,6 +146,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <a href="#home" data-nav="home"><svg><use href="#i-home"/></svg>Overview</a>
 <a href="#queue" data-nav="queue"><svg><use href="#i-pr"/></svg>Reviews<span class="count" id="total"></span></a>
 <a href="#briefs" data-nav="briefs"><svg><use href="#i-doc"/></svg>Decision briefs</a>
+<a href="#integrations" data-nav="integrations"><svg><use href="#i-link"/></svg>Integrations</a>
 </nav>
 <div class="group">Resources</div>
 <nav aria-label="Resources">
@@ -138,9 +161,10 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <div class="head"><h1>Overview</h1><p class="muted">Understand a change, its trade-offs and what to verify before you merge.</p></div>
 <div class="box"><header class="row"><h2>Review a pull request</h2></header>
 <div class="pad"><form id="generate"><label for="url">GitHub pull request URL</label>
-<div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><button class="btn primary">Get CLI command</button></div>
-<p class="muted"><small>PRism runs on your computer. The URL stays in this browser.</small></p></form>
+<div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><select id="level" aria-label="Explain for"></select><button class="btn primary" id="start">Review</button></div>
+<p class="muted"><small><span id="terms">Public pull requests only.</span> For private code, <button type="button" class="link" id="local">run PRism on your computer</button></small></p></form>
 <div id="response" role="status" hidden></div></div></div>
+<div class="box gap" id="minebox" hidden><header class="row spread"><h2>Your reviews</h2><small class="muted" id="left"></small></header><div id="mine"></div></div>
 <div class="box gap"><header class="row spread"><h2>Sample reviews</h2><a href="#queue">View all</a></header><div id="recent"></div></div>
 </section>
 <section id="queue" hidden>
@@ -151,8 +175,18 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <div class="head"><h1>Decision briefs</h1><p class="muted">The customer impact, next step and chosen checks for each review, ready to share.</p></div>
 <div id="cards"></div>
 </section>
+<section id="integrations" hidden>
+<div class="head"><h1>Integrations</h1><p class="muted">Turn a risk you find into a ticket, and let the team know.</p></div>
+<p class="told" id="told" role="status" hidden></p>
+<div class="box" id="toolbox"></div>
+<p class="muted" style="margin-top:12px"><small>PRism sends nothing on its own. You see each ticket and message before it goes. Connections are kept encrypted in this browser and end when you sign out. Jira asks you to reconnect after about an hour, and Slack after eight.</small></p>
+</section>
+<section id="report" hidden>
+<div class="row spread head"><div><h1 id="r-title"></h1><div class="row meta muted" id="r-meta" style="margin-top:8px;flex-wrap:wrap"></div></div><div class="row" id="r-do" style="flex-wrap:wrap"><button class="btn" data-do="jira"><svg class="brandmark"><use href="#b-jira"/></svg>Create ticket</button><button class="btn" data-do="slack"><svg class="brandmark"><use href="#b-slack"/></svg>Notify team</button><button class="btn" id="r-save"><svg><use href="#i-down"/></svg>Download brief</button></div></div>
+<div id="r-body" aria-live="polite"></div>
+</section>
 <section id="view" hidden>
-<div class="row spread head"><div><h1 id="title"></h1><div class="row meta" id="meta"></div></div><button class="btn" id="save"><svg><use href="#i-down"/></svg>Download brief</button></div>
+<div class="row spread head"><div><h1 id="title"></h1><div class="row meta" id="meta"></div></div><div class="row" style="flex-wrap:wrap"><button class="btn" data-do="jira"><svg class="brandmark"><use href="#b-jira"/></svg>Create ticket</button><button class="btn" data-do="slack"><svg class="brandmark"><use href="#b-slack"/></svg>Notify team</button><button class="btn" id="save"><svg><use href="#i-down"/></svg>Download brief</button></div></div>
 <div class="box summary"><div><b>Customer impact</b><span id="impact"></span></div><div><b>Suggested next step</b><span id="advice"></span></div></div>
 <div class="tabs" id="tabs" role="tablist" aria-label="Review sections"></div>
 <div class="split">
@@ -165,10 +199,14 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <div class="row spread" id="ends"><small>Sample review. Explanations are hand-written, and no AI model or test runs here.</small><a id="src">View the full diff</a></div>
 </section>
 </main>
+<dialog id="compose" aria-labelledby="ask"><header class="row spread"><h2 id="ask"></h2><button type="button" class="btn icon" id="shut" aria-label="Close">✕</button></header>
+<form class="pad" id="send"><div id="fields"></div><div class="row spread"><small class="muted" id="goes"></small><button class="btn primary" id="go"></button></div></form><div class="pad" style="padding-top:0"><div id="said" role="status"></div></div></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
 const icon=name=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+// The server fills this in with what is set up and connected for the signed-in person.
+const tools=/*tools*/null||{jira:{},slack:{}};
 const LEVELS=['Beginner','Intermediate','Expert'];
 const STEPS=[['Walkthrough','code'],['Risk','warn'],['Learn','book'],['Checklist','check']];
 // Each note is [heading, explanation, callout title, callout text]. The line it cites and the risk stay the same at every level.
@@ -209,7 +247,7 @@ notes:[[
 ['Non-idempotent POST in a retry loop','A 5xx after the charge commits makes the next attempt a duplicate. order.id is in the body, but nothing shows the gateway deduplicates on it.','Ask the author','What is the gateway’s idempotency contract: which field, what retention, and what happens if the payload differs?'],
 ['Bound the retry by what is known','Retry only responses known to be safe, with a stable key per charge intent. If the outcome is ambiguous, query the charge before sending again.','Also check this line','verify=False allows interception of payment traffic. If a private CA is the reason, pass its bundle instead.']]],
 tasks:['Confirm the gateway deduplicates repeated attempts for one order.','Restore certificate verification and test an invalid certificate.','Check that no deployed reader still depends on legacy_ref before the SQL migration drops it.']}];
-reviews.forEach(r=>r.done=new Set);
+reviews.forEach(r=>{r.done=new Set;r.line=r.lines[1];r.sample=true;r.source='https://github.com/sredeepak/PRism/blob/main/examples/'+r.id+'/change.diff'});
 let current=reviews[0],step=0,mode=0,filter=0,level=1;
 try{level=Math.max(0,LEVELS.indexOf(localStorage.getItem('prism-level')||'Intermediate'))}catch{}
 
@@ -238,10 +276,10 @@ function render(){
   $('meta').innerHTML=badge(r)+'<span>'+r.area+'</span><span aria-hidden="true">·</span><span>'+changes(r)+' in the excerpt below</span>';
   $('impact').textContent=r.impact;$('advice').textContent=r.advice;
   $('path').textContent=r.file;
-  $('src').href='https://github.com/sredeepak/PRism/blob/main/examples/'+r.id+'/change.diff';
+  $('src').href=r.source;
   choices('tabs',STEPS.map(([n,i],k)=>icon(i)+n+(k===3?' <span class="count">'+r.done.size+'/'+r.tasks.length+'</span>':'')),step,i=>{step=i;mode=0;render()},'aria-selected');
   choices('modes',['Diff','Before','After'],mode,i=>{mode=i;render()});
-  choices('levels',LEVELS,level,i=>{level=i;try{localStorage.setItem('prism-level',LEVELS[i])}catch{}render()});
+  choices('levels',LEVELS,level,i=>{level=i;$('level').value=i;try{localStorage.setItem('prism-level',LEVELS[i])}catch{}render()});
   let before=r.start,after=r.start;
   $('code').innerHTML=r.diff.map(line=>{
     const op=line[0],num=op==='-'||mode===1?before:after;
@@ -260,33 +298,151 @@ function render(){
   $('back').disabled=!step;$('next').textContent=step===3?'Finish':'Next: '+STEPS[step+1][0];
 }
 function brief(r){
-  const text=['# '+r.title,'Sample decision brief from PRism. Status: '+r.status+'.','## Customer impact',r.impact,'## Suggested next step',r.advice,'## Checks to request',r.tasks.map((t,i)=>'- ['+(r.done.has(i)?'x':' ')+'] '+t).join('\n'),'A ticked box means the check was chosen, not that it was run.','Diff: https://github.com/sredeepak/PRism/blob/main/examples/'+r.id+'/change.diff'].join('\n\n')+'\n';
+  const text=['# '+r.title,(r.sample?'Sample decision':'Decision')+' brief from PRism. Status: '+r.status+'.','## Customer impact',r.impact,'## Suggested next step',r.advice,'## Checks to request',r.tasks.map((t,i)=>'- ['+(r.done.has(i)?'x':' ')+'] '+t).join('\n'),'A ticked box means the check was chosen, not that it was run.',(r.sample?'Diff: ':'Pull request: ')+r.source].join('\n\n')+'\n';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown'}));a.download=r.id+'-brief.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+const TOOLS={jira:['Jira','Create a ticket from a review, in a project you choose.'],slack:['Slack','Send a review summary to one channel you choose.']};
+function connections(result){
+  const said={jira:'Jira is connected.',slack:'Slack is connected.',cancelled:'Nothing was connected.',failed:'That connection did not complete. Please try again.'}[result];
+  $('told').hidden=!said;$('told').textContent=said||'';$('told').classList.toggle('bad',result==='failed');
+  $('toolbox').innerHTML=Object.entries(TOOLS).map(([k,[name,what]])=>{const t=tools[k];return '<div class="tool"><svg class="brandmark" aria-hidden="true"><use href="#b-'+k+'"/></svg><div><b>'+name+'</b><p class="muted">'+(t.label?'Connected to <span></span>':what)+'</p></div>'+
+    (t.ready?'<form method="post" action="/api/auth?action='+(t.label?'disconnect':'connect')+'&amp;with='+k+'"><button class="btn'+(t.label?'':' primary')+'">'+(t.label?'Disconnect':'Connect')+'</button></form>':'<span class="muted">Not set up on this site yet</span>')+'</div>'}).join('');
+  [...$('toolbox').children].forEach((row,i)=>{const s=row.querySelector('span:not(.muted)');if(s)s.textContent=Object.values(tools)[i].label});
+}
+async function post(action,data){
+  let reply;try{reply=await fetch('/api/auth?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data||{})})}catch{throw Error('No answer from PRism. '+(action==='review'?'Please try again.':'Check '+(action==='notify'?'the channel':'Jira')+' before retrying.'))}
+  const body=await reply.json().catch(()=>({}));if(!reply.ok)throw Error(body.error||'Something went wrong. Please retry.');return body;
+}
+let opened=0;
+function say(text,bad){$('said').textContent=text;$('said').classList.toggle('bad',!!bad)}
+// Text comes from the open review and stays editable. Nothing leaves until the button is pressed.
+async function compose(kind,link){
+  const r=shown||current,t=tools[kind],name=TOOLS[kind][0],turn=++opened,source=r.source,label=r.sample?'Diff: ':'Pull request: ';
+  $('ask').textContent=kind==='jira'?'Create a Jira ticket':'Notify the team on Slack';say('');
+  $('go').hidden=!t.label;$('goes').textContent='';if(!$('compose').open)$('compose').showModal();
+  if(!t.label){$('fields').innerHTML='<p>'+(t.ready?'Connect '+name+' first, then come back to this review.':name+' is not set up on this site yet.')+'</p>'+(t.ready?'<p style="margin-top:12px"><a class="btn" href="#integrations">Open integrations</a></p>':'');return}
+  if(kind==='slack'){
+    $('fields').innerHTML='<label>Message<textarea name="message" maxlength="3000" required></textarea></label>';
+    $('send').message.value=(r.sample?'PRism sample review: ':'PRism review: ')+r.title+' ('+r.status+')\n'+r.question+'\n\nSuggested next step: '+r.advice+'\n'+(link?'Ticket: '+link:label+source);
+    $('goes').textContent='Posts to '+t.label;$('go').textContent='Send message';$('go').disabled=false;return}
+  $('fields').innerHTML='<div class="pair"><label>Project<select name="project" required></select></label><label>Type<select name="type" required></select></label></div><label>Title<input name="title" maxlength="250" required></label><label>Description<textarea name="message" maxlength="8000" required></textarea></label>';
+  const f=$('send');f.elements.title.value=r.title+': '+r.question;
+  f.message.value=(r.sample?'From a PRism sample review. Status: ':'From a PRism review. Status: ')+r.status+'\n\n'+r.impact+(r.file?'\n\nWhere: '+r.file+', line '+r.line:'')+'\nSuggested next step: '+r.advice+'\n\nTo verify:\n'+r.tasks.map(x=>'- '+x).join('\n')+'\n\n'+label+source;
+  $('go').textContent='Create ticket';$('go').disabled=true;$('goes').textContent='Loading projects…';
+  try{
+    const list=await post('projects');if(turn!==opened)return;
+    if(!list.length)throw Error('You cannot create tickets in any project on this Jira site.');
+    f.project.replaceChildren(...list.map((p,i)=>new Option(p.name,i)));
+    f.project.onchange=()=>{const p=list[f.project.value];f.type.replaceChildren(...p.types.map(x=>new Option(x.name,x.id)));const bug=p.types.find(x=>x.name==='Bug');if(bug)f.type.value=bug.id;$('goes').textContent='Creates a real ticket in '+p.name};
+    f.project.onchange();f.list=list;$('go').disabled=false;
+  }catch(e){if(turn===opened){$('goes').textContent='';say(e.message,true)}}
+}
+$('send').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,turn=opened,jira=!!f.elements.project;$('go').disabled=true;say(jira?'Creating the ticket…':'Sending…');
+  try{
+    if(jira){const p=f.list[f.project.value],made=await post('ticket',{site:p.site,project:p.id,type:f.type.value,title:f.elements.title.value,message:f.message.value});
+      if(turn!==opened)return;$('fields').innerHTML='';$('go').hidden=true;$('goes').textContent='';say('Created ');
+      const a=document.createElement('a');a.href=made.url;a.target='_blank';a.rel='noopener';a.textContent=made.key;$('said').append(a,'.');
+      const b=document.createElement('button');b.type='button';b.className='btn';b.style.marginLeft='12px';b.textContent='Notify team on Slack';b.onclick=()=>compose('slack',made.url);$('said').append(b)}
+    else{const done=await post('notify',{message:f.message.value});if(turn!==opened)return;$('fields').innerHTML='';$('go').hidden=true;$('goes').textContent='';say('Sent to '+done.sent+'.')}
+  }catch(e){if(turn===opened){say(e.message,true);$('go').disabled=false}}
+};
+$('shut').onclick=()=>$('compose').close();
+$('compose').onclose=()=>opened++;
+// Everything in a hosted report comes from someone's pull request or a model, so all of it is escaped.
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const VERDICT={no_blocking_concerns_in_reviewed_scope:['No blocking concerns found',''],needs_investigation:['Needs investigation','amber'],changes_recommended:['Changes suggested','red']};
+const STATE={queued:'Waiting',running:'Reviewing',failed:'Not completed'};
+const verdict=v=>VERDICT[v]||['Reviewed',''];
+const pill=([text,tone])=>'<span class="badge '+tone+'">'+esc(text)+'</span>';
+const short=url=>url.replace('https://github.com/','').replace('/pull/','#');
+let shown=null,watching=0;
+async function mine(){
+  let got;try{got=await post('review',{do:'list'})}catch{return}
+  $('terms').textContent=got.explains?'Public pull requests only. PRism sends the change to the Claude API with likely secrets removed, and keeps the report for seven days.':'Public pull requests only. AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
+  $('minebox').hidden=!got.reviews.length;$('left').textContent=got.left+' left today';
+  $('mine').innerHTML=got.reviews.map(r=>'<div class="item">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+esc(r.title||short(r.url))+'</a>'+pill(r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':''])+'<p class="muted">'+esc(short(r.url))+'</p></div><div class="side"><span>'+esc(r.level)+'</span><span>'+new Date(r.created).toLocaleDateString()+'</span></div></div>').join('');
+}
+function side(name,start,lines,kind){
+  return lines.length?'<div><small>'+name+'</small><div class="code">'+lines.map((l,i)=>'<div class="ln '+kind+'"><i>'+(start+i)+'</i><span>'+(esc(l)||' ')+'</span></div>').join('')+'</div></div>':'';
+}
+const at=e=>e&&e.path?'<span class="path muted">'+esc(e.path)+':'+esc(e.line)+'</span>':'';
+const part=(title,html)=>html?'<h2>'+title+'</h2>'+html:'';
+const facts=list=>list.length?'<div class="facts">'+list.map(x=>'<div class="box pad">'+x+'</div>').join('')+'</div>':'';
+const bullets=list=>list.length?'<ul class="plain">'+list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+function draw(job){
+  const p=job.report,[status,tone]=verdict(p.recommendation.status),risk=p.risks[0],worst=p.findings[0],cite=(risk||worst||{}).evidence||{};
+  const tasks=p.checklist.map(c=>c.action),own=p.checklist.find(c=>c.source!=='policy');
+  shown={id:short(job.url).replace(/[^\w.-]+/g,'-'),title:p.title,status,tone,question:(risk||worst||{title:p.recommendation.reasons[0]||''}).title,impact:(risk||worst||{}).impact||p.inferred_summary||p.recommendation.reasons.join('; ')||'No impact was identified.',advice:own?own.action:tasks[0]||'',file:cite.path||'',line:cite.line||0,tasks,done:new Set,source:job.url};
+  $('r-title').textContent=p.title;
+  $('r-meta').innerHTML=pill([status,tone])+'<a href="'+esc(job.url)+'">'+esc(short(job.url))+'</a><span class="path">'+esc(p.head_sha.slice(0,7))+'</span><span>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</span>'+(p.explained_by?'<span>Explained for: '+esc(job.level)+'</span>':'');
+  $('r-body').innerHTML=(p.explained_by?'<div class="box pad"><b>What changed</b><p>'+esc(p.inferred_summary)+'</p></div>':'<p class="told">This review has no AI explanation. It shows the changed code and automatic checks.</p>')+
+    (p.terms.length?part('Words to know','<div class="box pad"><dl class="terms" style="margin:0">'+p.terms.map(t=>'<dt>'+esc(t.term)+'</dt><dd>'+esc(t.meaning)+'</dd>').join('')+'</dl></div>'):'')+
+    part('Walkthrough',p.walkthrough.map((s,i)=>'<div class="box step"><div class="words"><span class="path muted">'+(i+1)+'. '+esc(s.path)+'</span>'+(s.title?'<h3>'+esc(s.title)+'</h3>':'')+(s.explanation?'<p>'+esc(s.explanation)+'</p>':'')+(s.why_it_matters?'<div class="note"><b>Why it matters</b>'+esc(s.why_it_matters)+'</div>':'')+'</div>'+(s.code?'<div class="sides">'+side('Before',s.code.old_start,s.code.before,'del')+side('After',s.code.new_start,s.code.after,'add')+'</div>'+(s.code.truncated?'<div class="foot"><small class="muted">Shortened. Open the pull request for the rest.</small></div>':''):'')+'</div>').join(''))+
+    part('What could go wrong in production',facts(p.risks.map(r=>'<h3>'+esc(r.title)+'</h3><p>'+esc(r.trigger)+'</p><p>'+esc(r.impact)+'</p><p><b>Check:</b> '+esc(r.check)+'</p><p>'+at(r.evidence)+'</p>')))+
+    part('Problems to confirm',facts(p.findings.map(f=>pill([f.severity,['critical','high'].includes(f.severity)?'red':'amber'])+'<h3 style="margin-top:6px">'+esc(f.title)+'</h3><p>'+esc(f.failure_scenario)+'</p><p>'+esc(f.suggestion)+'</p><p>'+at(f.evidence)+'</p>')))+
+    part('Trade-offs',facts(p.trade_offs.map(t=>'<h3>'+esc(t.choice)+'</h3><p><b>Gains:</b> '+esc(t.benefit)+'</p><p><b>Costs:</b> '+esc(t.cost)+'</p><p><b>Alternative:</b> '+esc(t.alternative)+'</p>')))+
+    part('What you can learn',facts(p.inferred_learning.map(c=>'<h3>'+esc(c.concept)+'</h3><p>'+esc(c.explanation)+'</p><p><b>Trade-off:</b> '+esc(c.trade_off)+'</p>')))+
+    part('Before merging','<div class="box pad"><p class="muted">Tick the checks you want in your brief. No tests run here.</p>'+tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'">'+esc(t)+'</label>').join('')+'</div>')+
+    part('Limits of this review','<div class="box pad">'+bullets([...p.verification_gaps,...p.limitations])+'</div>')+
+    '<p class="muted" style="margin-top:16px"><small>'+(p.explained_by?'Explanations were written by '+esc(p.explained_by)+' and can be wrong. The code shown comes from the pull request itself. ':'')+'PRism never approves or merges. That decision is yours.</small></p>';
+  for(const b of $('r-body').querySelectorAll('[data-task]'))b.onchange=()=>b.checked?shown.done.add(+b.dataset.task):shown.done.delete(+b.dataset.task);
+}
+// Opens a hosted review and checks on it until it finishes or the reader leaves the page.
+async function watch(id){
+  const turn=++watching;let misses=0,held='';shown=null;$('r-do').hidden=true;
+  $('r-title').textContent='Review';$('r-meta').innerHTML='';$('r-body').innerHTML='<div class="box wait">Loading…</div>';
+  while(turn===watching){
+    let job;
+    try{job=await post('review',{do:'read',id});misses=0}
+    catch(e){if(turn!==watching)return;if(++misses>3||/not found|session/.test(e.message)){$('r-body').innerHTML='<p class="told bad">'+esc(e.message)+'</p>';return}}
+    if(turn!==watching)return;
+    if(job){
+      if(job.state==='done'){draw(job);$('r-do').hidden=false;$('crumb').textContent=job.report.title;return}
+      $('r-title').textContent=short(job.url);
+      if(job.state==='failed'){$('r-meta').innerHTML=pill([STATE.failed,'red']);$('r-body').innerHTML='<p class="told bad">'+esc(job.error)+'</p><a class="btn" href="#home">Back to overview</a>';return}
+      if(held!==job.state){held=job.state;$('r-meta').innerHTML=pill([STATE[job.state],'']);$('r-body').innerHTML='<div class="box wait"><b>'+(job.state==='queued'?'Waiting for its turn':'Reading the change'+(job.explains?' and writing the explanation':''))+'</b><p class="muted">'+(job.explains?'This can take a few minutes. ':'')+'You can leave this page and come back.</p><div class="meter"><i></i></div></div>'}
+    }
+    await new Promise(r=>setTimeout(r,3000));
+  }
+}
 function route(){
-  const [name,id]=location.hash.slice(1).split('/'),found=name==='review'&&reviews.find(r=>r.id===id);
-  const page=found?'view':['queue','briefs'].includes(name)?name:'home';
+  const [name,id]=location.hash.slice(1).split('/'),hosted=name==='pr'&&id,found=name==='review'&&reviews.find(r=>r.id===id);
+  const page=hosted?'report':found?'view':['queue','briefs','integrations'].includes(name)?name:'home';
   if(found&&found!==current){current=found;step=mode=0}
   if(matchMedia('(max-width:800px)').matches)document.body.classList.remove('closed');
-  for(const p of ['home','queue','briefs','view'])$(p).hidden=p!==page;
-  for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===(found?'queue':page)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  $('crumb').textContent=found?found.title:{home:'Overview',queue:'Reviews',briefs:'Decision briefs'}[page];
-  lists();if(found)render();
+  $('compose').close();for(const p of ['home','queue','briefs','integrations','view','report'])$(p).hidden=p!==page;
+  for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===(hosted?'home':found?'queue':page)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  $('crumb').textContent=hosted?'Review':found?found.title:{home:'Overview',queue:'Reviews',briefs:'Decision briefs',integrations:'Integrations'}[page];
+  lists();connections(name==='integrations'?id:'');if(found)render();
+  watching++;shown=null;if(hosted)watch(id);else if(page==='home')mine();
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(b)brief(reviews.find(r=>r.id===b.dataset.save))});
-$('save').onclick=()=>brief(current);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(b)brief(reviews.find(r=>r.id===b.dataset.save));const d=e.target.closest('[data-do]');if(d)compose(d.dataset.do)});
+$('save').onclick=()=>brief(current);$('r-save').onclick=()=>brief(shown);
 $('toggle').onclick=()=>document.body.classList.toggle('closed');
 $('back').onclick=()=>{step--;mode=0;render()};
 $('next').onclick=()=>{if(step===3){step=0;location.hash='briefs'}else{step++;mode=0;render()}};
 $('new').onclick=()=>{$('generate').reset();$('response').hidden=true;setTimeout(()=>$('url').focus())};
 $('url').oninput=()=>$('response').hidden=true;
-$('generate').onsubmit=e=>{
-  e.preventDefault();const box=$('response');box.hidden=false;
-  const m=$('url').value.trim().match(/^https:\/\/github\.com\/([a-zA-Z0-9-]{1,39})\/([a-zA-Z0-9_.-]{1,100})\/pull\/([1-9][0-9]{0,9})\/?(?:[?#].*)?$/);
-  if(!m||['.','..'].includes(m[2])){box.textContent='Enter a GitHub pull request link, such as https://github.com/sredeepak/PRism/pull/11';return}
-  const cmd='./prism-review --learn https://github.com/'+m[1]+'/'+m[2]+'/pull/'+m[3];
+$('level').append(...LEVELS.map((n,i)=>new Option(n,i,false,i===level)));
+$('level').onchange=()=>{level=+$('level').value;try{localStorage.setItem('prism-level',LEVELS[level])}catch{}};
+function link(){
+  const m=$('url').value.trim().match(/^https:\/\/(?:www\.)?github\.com\/([a-zA-Z0-9-]{1,39})\/([a-zA-Z0-9_.-]{1,100})\/pull\/([1-9][0-9]{0,9})(?:[\/?#].*)?$/);
+  if(m&&!['.','..'].includes(m[2]))return 'https://github.com/'+m[1]+'/'+m[2]+'/pull/'+m[3];
+  $('response').hidden=false;$('response').textContent='Enter a GitHub pull request link, such as https://github.com/sredeepak/PRism/pull/11'+(/gitlab|bitbucket|azure|visualstudio/i.test($('url').value)?'. PRism can only read GitHub links so far.':'');
+}
+$('generate').onsubmit=async e=>{
+  e.preventDefault();const url=link();if(!url)return;
+  $('start').disabled=true;$('response').hidden=true;
+  try{location.hash='pr/'+(await post('review',{do:'submit',url,level:LEVELS[level].toLowerCase()})).id}
+  catch(x){$('response').hidden=false;$('response').textContent=x.message}
+  $('start').disabled=false;
+};
+$('local').onclick=()=>{
+  const url=link();if(!url)return;
+  const cmd='./prism-review --learn '+url,box=$('response');box.hidden=false;
   box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/sredeepak/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts GitHub and uses GH_TOKEN or GITHUB_TOKEN if set. This command does not call an AI provider.</small></p>';
   box.querySelector('code').textContent=cmd;
   const copy=box.querySelector('button');copy.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);copy.textContent='Copied'}catch{copy.textContent='Select the command above'}};

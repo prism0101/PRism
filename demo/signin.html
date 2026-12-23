@@ -15,7 +15,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .wrap{width:min(1320px,100%);margin:auto;padding-inline:clamp(16px,4vw,48px)}
 h2{font-size:clamp(28px,3.4vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:680;text-wrap:balance}
 .lead{font-size:clamp(16px,1.3vw,19px);color:var(--muted);max-width:44em;margin-top:14px;text-wrap:pretty}
-.go button{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border:0;border-radius:8px;background:#fff;color:#1b1340;font-weight:650}.go button:hover{background:#e6e0ff}.go svg{width:20px;height:20px}
+.go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.go button{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border:0;border-radius:8px;background:#fff;color:#1b1340;font-weight:650}.go button:hover{background:#e6e0ff}.go svg{width:20px;height:20px;fill:currentColor}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:550}
 .seg button:hover{border-color:var(--brand)}.seg [aria-pressed=true]{background:light-dark(#5b3fd1,#6e56cf);border-color:transparent;color:#fff}
 
@@ -67,17 +67,17 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
 .still *{animation-play-state:paused!important}
 
 @media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.quote,.facts{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}.quote pre{padding:22px}#says{min-height:0}}
-@media(max-width:600px){.top nav a:not(:last-child){display:none}.go button{width:100%;justify-content:center}.diff{font-size:11px}}
+@media(max-width:600px){.top nav a:not(:last-child){display:none}.go{flex-direction:column}.go button{width:100%;justify-content:center}.diff{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulse{display:none}}
 </style>
 </head>
 <body>
-<svg hidden aria-hidden="true"><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol></svg>
+<svg hidden aria-hidden="true"><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol><symbol id="azure" viewBox="0 0 24 24"><path d="M0 8.877 2.247 5.91l8.405-3.416V.022l7.37 5.393L2.966 8.338v8.225L0 15.707zm24-4.45v14.651l-5.753 4.9-9.303-3.057v3.056l-5.978-7.416 15.057 1.798V5.415z"/></symbol><symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="gitlab" viewBox="0 0 24 24"><path d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"/></symbol><symbol id="bitbucket" viewBox="0 0 24 24"><path d="M.778 1.213a.768.768 0 00-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 00.77-.646l3.27-20.03a.768.768 0 00-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z"/></symbol></svg>
 <div class="hero">
 <div class="wrap">
 <div class="top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#flow">See it work</a><a href="#levels">Reader levels</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav></div>
 <div class="intro"><h1>See what a pull request really does</h1><p>AI agents write code faster than anyone can review it. PRism breaks a change into what a reviewer needs to know before merging.</p>
-<!--message--><div class="go"><!--form--></div><small>Uses your public GitHub identity. No repository permissions requested. Sessions last up to eight hours.</small></div>
+<!--message--><div class="go"><!--form--></div><small>PRism reads your profile, not your repositories. Sessions last up to eight hours.</small></div>
 <div id="stage"><svg id="beams" aria-hidden="true"></svg>
 <div class="pr" id="pr"><header><b>Introduce Redis caching</b><span><span class="open">Open</span>app/products.py</span></header><div class="diff mono" id="diff" role="img" aria-label="Sample diff: get_product now reads from a cache before the database"></div></div>
 <svg id="prism" viewBox="0 0 330 300" aria-hidden="true"><defs>
@@ -99,12 +99,12 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
 
 <section class="band"><div class="wrap"><h2>Built to be checked, not just trusted</h2><div class="facts">
 <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8h32l12 12v36H10ZM18 26h18M18 36h28M18 46h12"/><path d="M42 8v12h12"/></svg><h3>The code shown is your code</h3><p>Explanations cite lines, and PRism copies those lines from the diff itself, never from the model.</p></div>
-<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10h48v34H8ZM22 56h20M32 44v12M17 20l7 7-7 7M30 34h14"/></svg><h3>It runs on your computer</h3><p>The command-line tool only reads from GitHub. Asking Claude for explanations is optional.</p></div>
+<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10h48v34H8ZM22 56h20M32 44v12M17 20l7 7-7 7M30 34h14"/></svg><h3>Private code can stay with you</h3><p>Reviews here are for public pull requests. For private code, run the open source tool on your computer.</p></div>
 <div><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="10"/><path d="M12 56c0-14 9-20 20-20s20 6 20 20M24 50l6 6 12-13"/></svg><h3>You make the decision</h3><p>PRism suggests what to verify. It never approves or merges a pull request.</p></div>
 </div></div></section>
 
 <div class="spec" aria-hidden="true"><i style="--c:var(--c0)"></i><i style="--c:var(--c1)"></i><i style="--c:var(--c2)"></i><i style="--c:var(--c3)"></i></div>
-<section class="band end"><div class="wrap"><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>Your workspace opens with sample reviews. For your own pull requests, it gives you the command to run.</small></div></section>
+<section class="band end"><div class="wrap"><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>Paste a public GitHub pull request, or start with the sample reviews.</small></div></section>
 <footer class="wrap"><span>PRism is open source under Apache 2.0</span><a href="https://github.com/sredeepak/PRism">View the source</a></footer>
 <script>
 {

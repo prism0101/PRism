@@ -32,7 +32,9 @@ Work on core capabilities before adding infrastructure or integrations. See [dec
 ## Product scope and status
 This is an early-stage repository. **Implemented:** most of item 1, a CLI that reviews a GitHub pull request or a local fixture (see [README](README.md) and [decision 0004](docs/decisions/0004-github-adapter.md)). It only reads from GitHub. It can send the redacted change to the Claude API when `--model` is given (see [decision 0003](docs/decisions/0003-live-model.md)). The report has a walkthrough with before-and-after code, trade-offs, concepts, production risks and a pre-merge checklist; without a model it shows the code but does not explain it. Everything else below is a proposed roadmap, not existing functionality.
 
-Next, in this order: explanations adapted to the reader's experience, visual explanations of architectural changes, then questions about a change. The longer roadmap:
+`--level` adapts the explanations to a beginner, intermediate or expert reader (see [decision 0006](docs/decisions/0006-experience-levels.md)). Every level must report the same risks and findings.
+
+Next, in this order: visual explanations of architectural changes, then questions about a change. The longer roadmap:
 1. MVP: accept a PR diff and metadata (local fixture or GitHub adapter); produce a structured, evidence-linked review with change explanation, code-level findings, optional learning, verification gaps and production-risk considerations.
 2. Normalize findings from external reviewers; deduplicate and keep provenance. Add bounded retrieval from repository history, tests and approved documentation.
 3. Extend to additional repository providers/languages, dependency analysis, configurable review policies and authorized deployment/incident feedback.

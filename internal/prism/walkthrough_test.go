@@ -13,26 +13,38 @@ import (
 
 var update = flag.Bool("update", false, "rewrite the sample report")
 
-// TestSampleReport keeps the checked-in report, which shows what PRism is for, true to the code.
+// TestSampleReport keeps the checked-in reports, which show what PRism is for, true to the code. The
+// samples explain one change to three readers, so everything but the wording must be the same.
 func TestSampleReport(t *testing.T) {
 	dir := "../../examples/product-cache"
 	pr, err := FixtureSource{dir}.Load(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := Build(context.Background(), pr, RecordedModel{filepath.Join(dir, "model-response.json")})
-	got, file := Markdown(r, true), filepath.Join(dir, "review.md")
-	if *update {
-		if err := os.WriteFile(file, []byte(got), 0o644); err != nil {
-			t.Fatal(err)
+	var facts []string
+	for level, suffix := range map[string]string{Beginner: ".beginner", Intermediate: "", Expert: ".expert"} {
+		r := Build(context.Background(), pr, RecordedModel{filepath.Join(dir, "model-response"+suffix+".json")}, level)
+		got, file := Markdown(r, level != Expert), filepath.Join(dir, "review"+suffix+".md")
+		if *update {
+			if err := os.WriteFile(file, []byte(got), 0o644); err != nil {
+				t.Fatal(err)
+			}
 		}
+		want, err := os.ReadFile(file)
+		if err != nil || strings.ReplaceAll(string(want), "\r\n", "\n") != got {
+			t.Errorf("%s is out of date (%v); run: go test ./internal/prism -run TestSampleReport -update", file, err)
+		}
+		if hasText(r.Limitations, "discarded") || hasText(r.Limitations, "level") || len(r.Risks) != 3 || r.Level == nil || *r.Level != level {
+			t.Errorf("the %s response is not fully used: %q", level, r.Limitations)
+		}
+		fact := fmt.Sprint(r.Recommendation, len(r.Findings), len(r.Checklist), *r.Walkthrough[0].Code)
+		for _, x := range r.Risks {
+			fact += x.Evidence.location()
+		}
+		facts = append(facts, fact)
 	}
-	want, err := os.ReadFile(file)
-	if err != nil || strings.ReplaceAll(string(want), "\r\n", "\n") != got {
-		t.Errorf("%s is out of date (%v); run: go test ./internal/prism -run TestSampleReport -update", file, err)
-	}
-	if hasText(r.Limitations, "discarded") || len(r.Risks) != 3 {
-		t.Errorf("the sample response is not fully used: %q", r.Limitations)
+	if facts[0] != facts[1] || facts[1] != facts[2] {
+		t.Errorf("the samples disagree on more than wording:\n%s", strings.Join(facts, "\n"))
 	}
 }
 

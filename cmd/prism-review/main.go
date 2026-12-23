@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"slices"
 	"strings"
 
 	"github.com/sredeepak/PRism/internal/claude"
@@ -30,7 +31,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("prism-review", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	format := fs.String("format", "markdown", "output format: markdown or json")
-	learn := fs.Bool("learn", false, "add learning notes to the Markdown report (JSON always has them)")
+	learn := fs.Bool("learn", false, "add learning notes to the Markdown report (on for --level beginner; JSON always has them)")
+	level := fs.String("level", "", "who the model explains to: "+strings.Join(prism.Levels, ", ")+" (default "+prism.Intermediate+"); it does not change the risks it is asked for")
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
 	modelName := fs.String("model", "", "send the redacted change to this Claude `model`")
 	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))
@@ -70,8 +72,16 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return fail(errors.New("use either --model or --model-response, not both"))
 	case *modelName != "" && !strings.HasPrefix(*modelName, "claude-"):
 		return fail(fmt.Errorf("unknown model %q: only Claude models are supported so far", *modelName))
+	case *level != "" && !slices.Contains(prism.Levels, *level):
+		return fail(fmt.Errorf("unknown level %q: use %s", *level, strings.Join(prism.Levels, ", ")))
 	case !claude.ValidEffort(*effort):
 		return fail(fmt.Errorf("unknown effort %q", *effort))
+	}
+
+	if *level == prism.Beginner {
+		chosen := false // an explicit --learn=false still wins
+		fs.Visit(func(f *flag.Flag) { chosen = chosen || f.Name == "learn" })
+		*learn = *learn || !chosen
 	}
 
 	var source prism.Source = prism.FixtureSource{Dir: inputs[0]}
@@ -96,7 +106,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "prism-review: sending the redacted change to the Claude API (%s)\n", *modelName)
 		model = claude.New(*modelName, *effort, stderr)
 	}
-	review := prism.Build(ctx, pr, model)
+	review := prism.Build(ctx, pr, model, *level)
 	if *format == "json" {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")

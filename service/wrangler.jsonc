@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "prism-reviews",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-23",
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": false }],
+  "durable_objects": { "bindings": [{ "name": "DESK", "class_name": "Desk" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desk"] }],
+  // Set in the dashboard: secrets ANTHROPIC_API_KEY and GITHUB_TOKEN, and variables SITE_KEY and MODEL (see README.md).
+  "keep_vars": true,
+  "vars": {
+    // Each review can cost up to about $1, so these two numbers cap the daily bill.
+    "USER_DAILY": "5",
+    "SITE_DAILY": "20"
+  },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
