@@ -13,7 +13,7 @@ const cookie = (key, value, ttl) =>
 function signIn(message, enabled = true) {
   return readFileSync(process.cwd() + '/signin.html', 'utf8')
     .replace('<!--message-->', message ? '<p role="alert">' + message + '</p>' : '')
-    .replace('<!--form-->', enabled ? '<form method="post" action="/api/auth?action=login"><button>Continue with GitHub</button></form>' : '')
+    .replaceAll('<!--form-->', enabled ? '<form method="post" action="/api/auth?action=login"><button>Continue with GitHub</button></form>' : '')
 }
 
 export default async function handle(req, res) {
