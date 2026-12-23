@@ -8,7 +8,7 @@ Status: proposed
 
 - `internal/prompt` holds the instructions, response schema and size limits, so both providers are asked for the same review. Validation in the core is unchanged.
 - The adapter uses the standard library. One request does not justify another SDK.
-- Only an "overloaded" reply is retried, at most twice. Redirects are not followed, because Go would repeat the key header on another host.
+- Only an "overloaded" or "quota reached" reply is retried, at most twice, waiting up to 48 seconds for a quota. On the free tier both come and go within a minute. Redirects are not followed, because Go would repeat the key header on another host.
 - The website names the provider before a review starts, and says that Google may use free-tier input.
 
 ## Limits

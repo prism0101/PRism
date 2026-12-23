@@ -114,7 +114,7 @@ For a finished report, see the [Redis caching example](examples/product-cache/re
 | `intermediate` | are new to this code. This is the default. |
 | `expert` | know the patterns and want only what is easy to miss. |
 
-The level changes how things are explained. PRism asks for the same risks and findings at every level. Levels need a model or a saved response.
+The level changes how things are explained. Separate model runs can still pick different risks, so to give another reader the same ones, save the first review with `--format json` and add `--same-risks-as first.json`. PRism then keeps every risk and finding and only accepts new wording. Hosted reviews do this for you. Levels need a model or a saved response.
 
 ## Review a GitHub pull request
 

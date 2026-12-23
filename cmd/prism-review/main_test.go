@@ -38,6 +38,8 @@ func TestInvalidInputExitsWith2(t *testing.T) {
 		"Usage":                  {},
 		"not both":               {example, "--model", "claude-x", "--model-response", "f"},
 		"only Claude and Gemini": {example, "--model", "other"},
+		"needs --model":          {example, "--same-risks-as", "f"},
+		"not a PRism JSON":       {example, "--model-response", "f", "--same-risks-as", example + "/pr.json"},
 		"unknown level":          {example, "--level", "wizard"},
 		"unknown effort":         {example, "--effort", "huge"},
 		"not defined":            {example, "--nope"},

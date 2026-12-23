@@ -10,6 +10,7 @@
 - Reviews of a GitHub pull request by URL, including its checks.
 - A human-readable report with a before-and-after code walkthrough and a pre-merge checklist. With a model, it also explains each step, trade-offs, concepts and production risks. `--learn` adds learning notes.
 - `--level beginner|intermediate|expert` adapts model explanations to the reader. Beginner reports add a list of terms.
+- `--same-risks-as` rewords an earlier review's risks and findings for another reader without changing which are reported. Hosted reviews do this automatically.
 - Gemini models as a second provider for explanations, with `--model gemini-...` and `GEMINI_API_KEY`.
 - Hosted reviews of public GitHub pull requests on the website, with daily limits.
 - Website sign-in with GitLab, Bitbucket and Azure DevOps, Jira tickets and Slack messages.

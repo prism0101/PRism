@@ -36,6 +36,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	level := fs.String("level", "", "who the model explains to: "+strings.Join(prism.Levels, ", ")+" (default "+prism.Intermediate+"); it does not change the risks it is asked for")
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
 	modelName := fs.String("model", "", "send the redacted change to this Claude or Gemini `model`")
+	same := fs.String("same-risks-as", "", "keep the risks and findings of this earlier JSON review `file` of the same commit, and only reword them; - reads standard input")
 	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))
 	head := fs.String("expect-head", "", "fail if the change is at another head `SHA`")
 	fs.Usage = func() {
@@ -73,6 +74,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return fail(errors.New("use either --model or --model-response, not both"))
 	case *modelName != "" && !strings.HasPrefix(*modelName, "claude-") && !gemini.ValidModel(*modelName):
 		return fail(fmt.Errorf("unknown model %q: only Claude and Gemini models are supported so far", *modelName))
+	case *same != "" && *modelName == "" && *response == "":
+		return fail(errors.New("--same-risks-as needs --model or --model-response"))
 	case *level != "" && !slices.Contains(prism.Levels, *level):
 		return fail(fmt.Errorf("unknown level %q: use %s", *level, strings.Join(prism.Levels, ", ")))
 	case !claude.ValidEffort(*effort):
@@ -83,6 +86,22 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		chosen := false // an explicit --learn=false still wins
 		fs.Visit(func(f *flag.Flag) { chosen = chosen || f.Name == "learn" })
 		*learn = *learn || !chosen
+	}
+
+	var earlier *prism.Review
+	if *same != "" {
+		file := os.Stdin
+		if *same != "-" {
+			var err error
+			if file, err = os.Open(*same); err != nil {
+				return fail(err)
+			}
+			defer file.Close()
+		}
+		var err error
+		if earlier, err = prism.ReadReview(file); err != nil {
+			return fail(err)
+		}
 	}
 
 	var source prism.Source = prism.FixtureSource{Dir: inputs[0]}
@@ -110,7 +129,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "prism-review: sending the redacted change to the Claude API (%s)\n", *modelName)
 		model = claude.New(*modelName, *effort, stderr)
 	}
-	review := prism.Build(ctx, pr, model, *level)
+	review := prism.BuildLike(ctx, pr, model, *level, earlier)
 	if *format == "json" {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")

@@ -4,7 +4,6 @@ package claude
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -58,11 +57,11 @@ func (m *Model) Analyze(ctx context.Context, req prism.ModelRequest) (prism.Mode
 	stream := m.client.Beta.Messages.NewStreaming(ctx, anthropic.BetaMessageNewParams{
 		Model:     m.name,
 		MaxTokens: prompt.MaxOutputTokens,
-		System:    []anthropic.BetaTextBlockParam{{Text: prompt.Instructions(req.Level)}},
+		System:    []anthropic.BetaTextBlockParam{{Text: prompt.Instructions(req)}},
 		Messages:  []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(text))},
 		OutputConfig: anthropic.BetaOutputConfigParam{
 			Effort: anthropic.BetaOutputConfigEffort(m.effort),
-			Format: anthropic.BetaJSONOutputFormatParam{Schema: json.RawMessage(prompt.Schema)},
+			Format: anthropic.BetaJSONOutputFormatParam{Schema: prompt.Schema(req)},
 		},
 		// If a safety check declines the request, the API retries it on another Claude model.
 		Fallbacks: anthropic.BetaFallbacksParamOfDefault(),
