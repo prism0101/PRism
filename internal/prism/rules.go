@@ -16,7 +16,7 @@ type rule struct {
 type match struct {
 	rule                 rule
 	file                 *DiffFile
-	line                 Line
+	line                 *Line // points into file, so later redaction applies to it
 	severity, confidence string
 }
 
@@ -113,6 +113,8 @@ func classify(filePath string) string {
 func isDemo(kind string) bool { return kind == "test" || kind == "example" }
 
 // runRules expects files that are already redacted.
+// runRules reads the original text, so redaction cannot hide a problem from it. Callers must redact
+// files before using the matches: only fixed rule text and the redacted line may leave this package.
 func runRules(files []*DiffFile) []match {
 	var out []match
 	for _, f := range files {
@@ -121,7 +123,8 @@ func runRules(files []*DiffFile) []match {
 			continue
 		}
 		sql := kind == "migration" || strings.HasSuffix(strings.ToLower(f.Path()), ".sql")
-		for _, l := range f.Lines {
+		for i := range f.Lines {
+			l := &f.Lines[i]
 			trimmed := strings.TrimSpace(l.Text)
 			if l.Kind != '+' || slices.ContainsFunc(commentPrefixes, func(c string) bool { return strings.HasPrefix(trimmed, c) }) {
 				continue

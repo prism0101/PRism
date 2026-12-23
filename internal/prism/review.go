@@ -24,20 +24,22 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		}
 	}
 
-	// Redact before any other step so rules, models and output never see the raw value.
+	// Rules run locally on the original text. Everything after redaction, including models and
+	// output, sees only the redacted text.
+	ruled := runRules(files)
 	for i, warning := range incomplete { // warnings name files
 		incomplete[i] = redactText(warning)
 	}
 	hidden := redactPaths(files)
 	var matches []match
 	for _, h := range redactFiles(files) {
-		m := match{rule: secretRule, file: h.file, line: h.line, severity: secretRule.severity, confidence: h.confidence}
+		m := match{rule: secretRule, file: h.file, line: &h.line, severity: secretRule.severity, confidence: h.confidence}
 		if isDemo(classify(h.file.Path())) {
 			m.confidence = "medium" // still high severity: a credential in a test file can be live
 		}
 		matches = append(matches, m)
 	}
-	matches = append(matches, runRules(files)...)
+	matches = append(matches, ruled...)
 	title, body := redactText(pr.Title), ""
 	if strings.TrimSpace(pr.Body) != "" {
 		body = redactText(pr.Body)

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strings"
@@ -396,6 +397,20 @@ func TestMultilineSecretsInText(t *testing.T) {
 	}
 }
 
+func TestKeysInText(t *testing.T) {
+	a, b := strings.Repeat("Ab1/", 16), strings.Repeat("Zy9+", 16)
+	for _, body := range []string{
+		"const secret = \"\\\n-----BEGIN PRIVATE KEY-----\\n\" +\n\"" + a + "\\n\" +\n\"" + b + "\\n\" +\n\"-----END PRIVATE KEY-----\";\nafter",
+		"password: \"-----BEGIN PRIVATE KEY-----\n" + a + "\n" + b + "\n-----END PRIVATE KEY-----\"\nafter",
+	} {
+		pr := testPR(tested)
+		pr.Body = body
+		if got := *build(pr).StatedIntent; strings.Contains(got, a) || strings.Contains(got, b) || !strings.Contains(got, "after") {
+			t.Errorf("%q became %q", body, got)
+		}
+	}
+}
+
 // TestKeysInCode covers ways to embed a key: no chunk may leak, and code beside it must still be checked.
 func TestKeysInCode(t *testing.T) {
 	a, b, short := strings.Repeat("Ab1/", 16), strings.Repeat("Zy9+", 16), "Qw8xYz0="
@@ -404,16 +419,18 @@ func TestKeysInCode(t *testing.T) {
 		lines []string // the first is unchanged context
 		tls   bool
 	}{
-		"plain":              {[]string{begin, a, short, end, code}, true},
-		"chunks then end":    {[]string{`k = ("` + begin + `"`, `"` + a + `" "` + b + `" "` + end + `"); ` + code}, true},
-		"short chunk, end":   {[]string{`k = ("` + begin + `"`, `"` + a + `"`, `"` + short + `" "` + end + `"); ` + code}, true},
-		"two chunks a line":  {[]string{`k = ("` + begin + `"`, `"` + a + `" "` + b + `"`, `"` + b + `" + "` + a + `\n"`, `"` + end + `")`, code}, true},
-		"code before chunk":  {[]string{begin, code + `; k += "` + a + `"`, b, end}, true},
-		"commented end":      {[]string{begin, "# " + end + " " + code}, false},
-		"commented key":      {[]string{"# " + begin, "# " + a, "# " + short + end + " " + code}, false},
-		"slash comment":      {[]string{"// " + begin, "// " + a, "//" + b, "// " + end + " " + code}, false},
-		"stray marker":       {[]string{begin, "value = compute()", code}, true},
-		"go field after end": {[]string{begin, `"` + a + `" + "` + end + `", InsecureSkipVerify: true`}, true},
+		"plain":                {[]string{begin, a, short, end, code}, true},
+		"chunks then end":      {[]string{`k = ("` + begin + `"`, `"` + a + `" "` + b + `" "` + end + `"); ` + code}, true},
+		"short chunk, end":     {[]string{`k = ("` + begin + `"`, `"` + a + `"`, `"` + short + `" "` + end + `"); ` + code}, true},
+		"two chunks a line":    {[]string{`k = ("` + begin + `"`, `"` + a + `" "` + b + `"`, `"` + b + `" + "` + a + `\n"`, `"` + end + `")`, code}, true},
+		"code before chunk":    {[]string{begin, code + `; k += "` + a + `"`, b, end}, true},
+		"commented end":        {[]string{begin, "# " + end + " " + code}, false},
+		"commented key":        {[]string{"# " + begin, "# " + a, "# " + short + end + " " + code}, false},
+		"slash comment":        {[]string{"// " + begin, "// " + a, "//" + b, "// " + end + " " + code}, false},
+		"stray marker":         {[]string{begin, "value = compute()", code}, true},
+		"setting after marker": {[]string{`const marker = "` + begin + `";`, `process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';`}, true},
+		"code beside begin":    {[]string{"x = 1", `k = "` + begin + `"; ` + code, `"` + a + `"`}, true},
+		"go field after end":   {[]string{begin, `"` + a + `" + "` + end + `", InsecureSkipVerify: true`}, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			n := len(tc.lines)
@@ -462,5 +479,85 @@ func TestSecretsInFileNames(t *testing.T) {
 	}
 	if r.Recommendation.Status == NoBlocking || !strings.Contains(strings.Join(r.Limitations, "\n"), "file name") {
 		t.Errorf("the credential must be reported: %+v %q", r.Recommendation, r.Limitations)
+	}
+}
+
+// TestRandomKeyLayouts checks two properties that pull against each other: no part of a key may
+// leak, and unsafe code anywhere near it must still be reported.
+func TestRandomKeyLayouts(t *testing.T) {
+	rnd := rand.New(rand.NewPCG(1, 2))
+	pick := func(from ...string) string { return from[rnd.IntN(len(from))] }
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+	for range 3000 {
+		code := pick("get(u, verify=False)", "process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'")
+		quote, comment := pick(`"`, "'", ""), ""
+		glue := " "
+		if quote != "" {
+			glue = pick(" ", " + ", ", ")
+		} else {
+			comment = pick("", "", "# ", "// ")
+		}
+		wrap := func(s string) string { return quote + s + pick("", `\n`) + quote }
+		var chunks []string
+		for n := 2 + rnd.IntN(4); n > 0; n-- {
+			size := 64
+			if n == 1 {
+				size = 24 + rnd.IntN(40)
+			}
+			b := make([]byte, size)
+			for i := range b {
+				b[i] = alphabet[rnd.IntN(len(alphabet))]
+			}
+			chunks = append(chunks, string(b))
+		}
+		lines := []string{comment + pick("k = (", "", "  ") + wrap("-----BEGIN PRIVATE KEY-----")}
+		if comment != "" {
+			lines[0] = comment + "-----BEGIN PRIVATE KEY-----"
+		}
+		for i := 0; i < len(chunks); i++ {
+			line := wrap(chunks[i])
+			if quote != "" && i+1 < len(chunks) && rnd.IntN(3) == 0 {
+				i++
+				line += glue + wrap(chunks[i])
+			}
+			lines = append(lines, comment+pick("", "  ")+line)
+		}
+		end := wrap("-----END PRIVATE KEY-----")
+		if quote != "" && rnd.IntN(3) == 0 {
+			lines[len(lines)-1] += glue + end
+		} else {
+			lines = append(lines, comment+end)
+		}
+		want := 1
+		// Bare PEM is not code, so nothing executable can share its END line.
+		if quote+comment != "" && rnd.IntN(2) == 0 {
+			lines[len(lines)-1] += "; " + code
+			if comment != "" {
+				want = 0
+			}
+		} else {
+			lines = append(lines, code)
+		}
+
+		pr := testPR(gitDiff("a.py", fmt.Sprintf("@@ -1 +1,%d @@\n %s\n", len(lines), strings.Join(lines, "\n+"))))
+		pr.Body = pick("", "secret = \"\\\n", "password: \"") + strings.Join(lines, "\n")
+		m := &fakeModel{reply: `{}`}
+		r := Build(context.Background(), pr, m)
+		out, tls := toJSON(t, r)+toJSON(t, m.seen), 0
+		for _, f := range r.Findings {
+			if f.Source == "rule:tls-verification-disabled" {
+				tls++
+			}
+		}
+		for _, c := range chunks {
+			for i := 0; i+16 <= len(c); i += 4 {
+				if strings.Contains(out, c[i:i+16]) {
+					t.Fatalf("leaked %q from:\n%s", c[i:i+16], pr.Body)
+				}
+			}
+		}
+		if tls != want {
+			t.Fatalf("TLS findings %d, want %d:\n%s", tls, want, pr.Body)
+		}
 	}
 }

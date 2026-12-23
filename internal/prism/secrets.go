@@ -14,7 +14,7 @@ var (
 	// An unterminated key is redacted to the end of the text.
 	keyBlock = regexp.MustCompile(`(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\z)`)
 	// Lines that can be PEM content, allowing for quoting or comment markers around them (\x60 is a
-	// backtick). Anything else ends the key, so a stray BEGIN cannot hide later code from the rules.
+	// backtick). Anything else ends the key, so a stray BEGIN does not blank out the code after it.
 	keyBody = regexp.MustCompile(`^[\s"'\x60+,;#>|-]*(?:[A-Za-z0-9+/]*={0,2}|(?:Proc-Type|DEK-Info):.*)(?:\\n)?[\s"'\x60+,;)\\]*$`)
 	tokens  = regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b`)
 	// Key text sharing a line with code: whole quoted chunks, and runs longer than rule keywords.
@@ -42,15 +42,18 @@ func redact(text string, config bool) (string, string) {
 	confidence := ""
 	replace := func(re *regexp.Regexp, with, level string) {
 		if re.MatchString(text) {
-			text, confidence = re.ReplaceAllString(text, with), level
+			text = re.ReplaceAllString(text, with)
+			if confidence != "high" {
+				confidence = level
+			}
 		}
 	}
+	replace(keyBlock, redacted, "high") // first, before another pattern can consume its BEGIN marker
 	replace(assigned, `${1}"`+redacted+`"`, "medium")
 	if config {
 		replace(unquoted, `${1}`+redacted, "medium")
 	}
 	replace(tokens, redacted, "high")
-	replace(keyBlock, redacted, "high")
 	return text, confidence
 }
 
@@ -133,7 +136,7 @@ func redactFiles(files []*DiffFile) []secretHit {
 }
 
 // redactKeyLine redacts a line inside a key block but keeps any code or comment marker beside the
-// key, so the rules still see them. It reports whether the line held real key text, and whether
+// key, so a reader still sees them. It reports whether the line held real key text, and whether
 // the block goes on after it.
 func redactKeyLine(text string) (out string, material, goesOn bool) {
 	key, rest := text, ""
