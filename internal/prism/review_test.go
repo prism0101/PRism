@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -582,5 +583,30 @@ func TestRandomKeyLayouts(t *testing.T) {
 		if tls != want {
 			t.Fatalf("TLS findings %d, want %d:\n%s", tls, want, pr.Body)
 		}
+	}
+}
+
+func TestRenamedFilesKeepTheirType(t *testing.T) {
+	other := "ghp_" + strings.Repeat("Z", 36)
+	diff := ""
+	for _, name := range []string{token, other} {
+		diff += gitDiff(name+".yaml", "@@ -1 +1 @@\n-a\n+password: plainsecret456\n")
+		diff += gitDiff("db/"+name+".sql", "@@ -1 +1 @@\n-a\n+DROP TABLE users;\n")
+	}
+	m := &fakeModel{reply: `{}`}
+	r := Build(context.Background(), testPR(diff), m)
+	if strings.Contains(toJSON(t, r)+toJSON(t, m.seen), "plainsecret456") {
+		t.Error("an unquoted config secret leaked")
+	}
+	kinds := map[string]string{}
+	for _, f := range r.Files {
+		if kinds[path.Ext(f.Path)] == "" {
+			kinds[path.Ext(f.Path)] = f.Kind
+		} else if kinds[path.Ext(f.Path)] != f.Kind {
+			t.Errorf("%s is %s", f.Path, f.Kind)
+		}
+	}
+	if len(kinds) != 2 || len(r.Findings) != 4 {
+		t.Errorf("kinds %v, %d findings", kinds, len(r.Findings))
 	}
 }

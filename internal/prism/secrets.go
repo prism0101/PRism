@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"regexp"
+	"strings"
 )
 
 const redacted = "[REDACTED]"
@@ -77,7 +78,7 @@ func redactPaths(files []*DiffFile) int {
 		if aliases[path] == "" {
 			name := safe
 			for n := 2; taken[name]; n++ {
-				name = fmt.Sprintf("%s (%d)", safe, n)
+				name = strings.Replace(safe, redacted, fmt.Sprintf("[REDACTED-%d]", n), 1) // keeps the file extension
 			}
 			taken[name], aliases[path] = true, name
 		}
