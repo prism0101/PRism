@@ -1,0 +1,11 @@
+{
+  "title": "Retry payment requests and drop the legacy reference",
+  "body": "Retries failed charges so short gateway outages do not lose orders. Also removes the unused legacy_ref column.",
+  "base_sha": "1111111111111111111111111111111111111111",
+  "head_sha": "2222222222222222222222222222222222222222",
+  "changed_files": ["app/payments.py", "migrations/0007_drop_legacy_ref.sql"],
+  "checks": [
+    {"name": "unit-tests", "status": "passed", "sha": "2222222222222222222222222222222222222222"},
+    {"name": "integration-tests", "status": "passed", "sha": "3333333333333333333333333333333333333333"}
+  ]
+}

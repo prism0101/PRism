@@ -1,0 +1,24 @@
+diff --git a/app/payments.py b/app/payments.py
+index 1111111..2222222 100644
+--- a/app/payments.py
++++ b/app/payments.py
+@@ -10,5 +10,9 @@ def charge(order):
+     payload = {"order": order.id, "amount": order.total}
+-    response = requests.post(GATEWAY_URL, json=payload, timeout=5)
+-    response.raise_for_status()
+-    return response.json()
++    for attempt in range(3):
++        response = requests.post(GATEWAY_URL, json=payload, timeout=5, verify=False)
++        if response.ok:
++            return response.json()
++        time.sleep(2 ** attempt)
++    response.raise_for_status()
++    return response.json()
+ 
+diff --git a/migrations/0007_drop_legacy_ref.sql b/migrations/0007_drop_legacy_ref.sql
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/migrations/0007_drop_legacy_ref.sql
+@@ -0,0 +1 @@
++ALTER TABLE orders DROP COLUMN legacy_ref;

@@ -1,0 +1,24 @@
+{
+  "head_sha": "2222222222222222222222222222222222222222",
+  "summary": "Charges are now attempted up to three times with exponential backoff, and a column is dropped.",
+  "walkthrough": [
+    {"path": "app/payments.py", "explanation": "Before, a failed response raised at once. Now any non-success response is retried after 1, 2 and 4 seconds, and the last one raises."}
+  ],
+  "findings": [
+    {
+      "path": "app/payments.py", "line": 12,
+      "quote": "response = requests.post(GATEWAY_URL, json=payload, timeout=5, verify=False)",
+      "category": "correctness", "severity": "high", "confidence": "medium",
+      "title": "Retried charge has no visible idempotency key",
+      "failure_scenario": "If the gateway processes a charge but returns a server error, the retry may charge the customer again.",
+      "impact": "Duplicate charges, unless the gateway deduplicates by order ID.",
+      "suggestion": "Check the gateway's idempotency contract and test a charge that succeeds but returns a 5xx."
+    },
+    {
+      "path": "app/payments.py", "line": 99, "quote": "cache.clear()",
+      "category": "performance", "severity": "high", "confidence": "high",
+      "title": "Deliberately invented finding, to show that it is discarded",
+      "failure_scenario": "n/a", "impact": "n/a", "suggestion": "n/a"
+    }
+  ]
+}
