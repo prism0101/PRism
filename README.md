@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://prism-review-demo.vercel.app/"><strong>Try the interactive demo</strong></a> ·
   <a href="#before-you-run-prism">Privacy &amp; trust</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
