@@ -30,7 +30,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("prism-review", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	format := fs.String("format", "markdown", "output format: markdown or json")
-	learn := fs.Bool("learn", false, "add learning notes (JSON always has them)")
+	learn := fs.Bool("learn", false, "show selected before/after excerpts and learning notes in Markdown (JSON always has learning notes)")
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
 	modelName := fs.String("model", "", "send the redacted change to this Claude `model`")
 	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))

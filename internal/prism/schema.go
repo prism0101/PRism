@@ -93,6 +93,9 @@ type Review struct {
 	VerificationGaps []string       `json:"verification_gaps"`
 	Limitations      []string       `json:"limitations"`
 	Recommendation   Recommendation `json:"recommendation"`
+
+	// Presentation-only redacted excerpts; not part of the versioned JSON schema.
+	changeExamples []changeExample
 }
 
 // findingID is stable while the flagged line is unchanged, even if it moves within the file.

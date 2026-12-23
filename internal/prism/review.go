@@ -39,6 +39,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		matches = append(matches, m)
 	}
 	hidden := redactPaths(files) // last, because the steps above need the real file type
+	previews := changeExamples(files)
 	matches = append(matches, ruled...)
 	title, body := redactText(pr.Title), ""
 	if strings.TrimSpace(pr.Body) != "" {
@@ -98,7 +99,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	}
 	gaps := verificationGaps(pr, changes)
 	return Review{
-		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title,
+		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title, changeExamples: previews,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
 		Files: changes, Findings: findings, Learning: dedupe(learning), InferredLearning: dedupe(res.learning), Reliability: dedupe(reliability),
 		Checks: pr.Checks, VerificationGaps: gaps, Limitations: limitations,
