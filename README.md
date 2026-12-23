@@ -87,4 +87,10 @@ The repository also includes entry-point instructions for Copilot and Cursor.
 
 ## Contributing
 
-Start with a small scoped proposal and reproducible test cases. Keep findings evidence-backed, protect private code and credentials, and document limitations. Avoid committing employer/client source or sensitive data. License selection and contribution governance are pending.
+Try the [first contribution walkthrough](CONTRIBUTING.md), read the [code of conduct](CODE_OF_CONDUCT.md), or [suggest a review improvement](https://github.com/sredeepak/PRism/issues/new/choose). Please follow the [security policy](SECURITY.md) for sensitive reports.
+
+See the [architecture](docs/architecture.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md). Human maintainers decide which changes to merge and release.
+
+## License
+
+PRism is licensed under the [Apache License, Version 2.0](LICENSE).
