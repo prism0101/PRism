@@ -1,0 +1,51 @@
+{
+  "head_sha": "2222222222222222222222222222222222222222",
+  "summary": "Product data is now read from a cache first. The database is queried only when the cache has no entry, and the result is then stored for the next reader.",
+  "walkthrough": [
+    {
+      "path": "app/products.py", "start_line": 6, "end_line": 12,
+      "title": "Product lookups try the cache first",
+      "explanation": "Before, every call queried the database. Now a call returns the cached product if there is one. Otherwise it loads the product from the database, stores it in the cache and returns it.",
+      "why_it_matters": "The function no longer always returns the latest data. Anyone who changes a product must now think about the cached copy too."
+    }
+  ],
+  "trade_offs": [
+    {
+      "choice": "Entries are stored without an expiry time",
+      "benefit": "The highest possible hit rate and the simplest code.",
+      "cost": "In the code shown, nothing removes an outdated entry, so it could be served indefinitely.",
+      "alternative": "Set a time to live. That suits data that may be slightly old, and it limits how long any mistake lasts."
+    }
+  ],
+  "learning": [
+    {
+      "concept": "Cache-aside",
+      "explanation": "The application, not the cache, decides what to load. It looks in the cache, falls back to the database on a miss, and fills the cache itself, as get_product now does.",
+      "trade_off": "It cuts repeated database reads, but every write path has to keep the cache correct."
+    }
+  ],
+  "risks": [
+    {
+      "path": "app/products.py", "line": 15, "quote": "def update_price(product_id, price):",
+      "title": "Stale product data",
+      "trigger": "A price is updated while the product is already cached.",
+      "impact": "Customers may keep seeing the old price, because this change does not make price updates clear the cached copy.",
+      "check": "Test that reading a product after a price update returns the new price."
+    },
+    {
+      "path": "app/products.py", "line": 6, "quote": "product = cache.get(product_id)",
+      "title": "Cache unavailable",
+      "trigger": "Redis is down or slow.",
+      "impact": "Product lookups may fail even though the database is healthy, unless the cache wrapper handles errors.",
+      "check": "Stop Redis in a test environment and confirm that lookups fall back to the database."
+    },
+    {
+      "path": "app/products.py", "line": 9, "quote": "product = db.get_product(product_id)",
+      "title": "Many simultaneous cache misses",
+      "trigger": "A popular product is not cached, for example after a Redis restart, and many requests arrive at once.",
+      "impact": "Each request queries the database, which can overload it at the worst moment.",
+      "check": "Load test with an empty cache and concurrent requests for one product."
+    }
+  ],
+  "findings": []
+}

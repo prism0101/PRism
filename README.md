@@ -23,6 +23,12 @@
 
 PRism turns a pull request diff into a review you can check against the code. See what changed, follow the evidence behind a finding, and decide what to test before merging. It works with changes written by people or AI.
 
+<p align="center">
+  <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer-poster.jpg" width="720" alt="Watch the PRism explainer video (1 minute 13 seconds, narrated with captions)"></a>
+</p>
+
+The video's sample explanations are hand-written, and its narration is AI-generated.
+
 ## Before you run PRism
 
 **Start without giving PRism access to your repository.** Read the [synthetic payment diff](examples/payment-client/change.diff) and [example review](#example-review) in your browser. The [quick start](#quick-start) uses that same public example and requires no credentials.
@@ -90,6 +96,8 @@ This is an illustrative walkthrough. To see the full report with the [hand-writt
 
 The rules-only run flags patterns such as `verify=False`. The duplicate-charge scenario comes from the recorded response. The distinction matters when deciding which claims to verify.
 
+For a finished report, see the [Redis caching example](examples/product-cache/review.md). It covers the code before and after, the trade-offs, the concept behind the change, what could go wrong in production, and what to check before merging. Its explanations are also hand-written, not real model output.
+
 ## Review a GitHub pull request
 
 ```bash
@@ -156,18 +164,20 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 |---|---|
 | Local fixture to Markdown or JSON review | Implemented |
 | Read a pull request and its checks from github.com | Implemented |
+| Before-and-after code and a pre-merge checklist | Implemented, with or without a model |
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
 | Verification gaps, stale checks, truncated diffs | Implemented |
 | Model boundary that discards findings whose cited line does not match | Implemented |
-| Live explanations, learning notes and findings from Claude | Implemented, tested against a fake server only |
+| Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub | Not implemented |
+| Explanations by experience level, diagrams, questions about a change | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 
 ### Limitations
 
 - Rules match text patterns line by line, so they miss things and can be wrong. In test and example files, TLS and SQL matches are rated low severity. Effectiveness has not been measured.
-- Without a model, the walkthrough describes what changed structurally, not what it means.
-- A valid citation proves that a model quoted a real line, not that its claim is right.
+- Without a model, the walkthrough shows the first five changed sections and does not explain them.
+- Code excerpts and cited lines always come from the diff. What a model says about them can still be wrong.
 - Secret redaction is best effort. Do not rely on it to make private code safe to share.
 - JSON output is redacted but not escaped for Markdown; anything displaying it must treat it as untrusted.
 

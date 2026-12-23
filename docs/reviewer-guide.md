@@ -143,11 +143,11 @@ This sends the PR title, description and diff to the provider after best-effort 
 | Report section | What you should do |
 | --- | --- |
 | Advisory recommendation | Use it to prioritize review, not as an approval or policy gate. |
-| Summary and walkthrough | Compare stated intent with actual behavior. Trace the changed paths and symbols in the source. Model explanations are inference, not proof. |
+| What changed and code walkthrough | Compare stated intent with actual behavior. Trace the changed paths and symbols in the source. Model explanations are inference, not proof. |
 | Findings | For each finding, check the quoted line and SHA in the PR, reproduce the failure scenario if appropriate, assess impact, and decide whether the suggested next step is justified. |
-| Reliability | Investigate affected callers, contracts, dependencies, rollout/rollback, data compatibility and failure modes as applicable. PRism does not inspect those systems itself. |
-| Verification | Check CI on the reviewed head, missing tests, and gaps. Do not substitute the report for security scans or appropriate testing. |
-| Learning | Understand why a pattern matters, trade-offs and alternatives. Keep optional learning separate from required changes. |
+| What could go wrong in production | These are scenarios to check, not confirmed defects, and they do not change the recommendation. Investigate affected callers, contracts, dependencies, rollout/rollback, data compatibility and failure modes as applicable. PRism does not inspect those systems itself. |
+| Before merging and verification | Work through the checklist. Check CI on the reviewed head, missing tests, and gaps. Do not substitute the report for security scans or appropriate testing. |
+| What you can learn | Shown with `--learn`. Understand why a pattern matters, trade-offs and alternatives. Keep optional learning separate from required changes. |
 | Limitations | Inspect omitted files, binary content, incomplete diff or model failure. Review any unexamined code manually. |
 
 The CLI's fixed recommendation policy can produce:
@@ -189,7 +189,7 @@ Run `./prism-review --help` for the flags supported by your build. Supply exactl
 
 | Flag | Behavior |
 | --- | --- |
-| `--learn` | Include selected code excerpts and learning notes in Markdown. JSON includes learning notes by default. |
+| `--learn` | Add learning notes to Markdown. Before-and-after code always shows. JSON includes both by default. |
 | `--format markdown` or `--format json` | Choose human-readable Markdown (default) or versioned JSON. Treat strings as untrusted when displaying them. |
 | `--expect-head SHA` | Compare the supplied SHA with the metadata before reviewing. |
 | `--model-response FILE` | Replay a local response. Try [the synthetic example](../README.md#example-review). |

@@ -16,7 +16,7 @@ flowchart TD
 1. **Read the change.** The [CLI](../cmd/prism-review) accepts a github.com pull request URL or a fixture directory. The metadata describes the PR and checks. The diff supplies the actual lines. Use `--expect-head` when you know the revision you intend to review.
 2. **Collect evidence.** The [Go core](../internal/prism) parses the diff, tracks file and line locations, applies text rules and identifies verification gaps. Missing context limits what a reviewer can conclude.
 3. **Optionally add explanations.** The default review uses local rules. A recorded response exercises the model boundary offline. The live provider receives redacted review data only when selected with `--model`. See [the provider decision](decisions/0003-live-model.md). Redaction is best effort.
-4. **Validate and present.** Model findings with mismatched line evidence are discarded. A matching citation still needs human judgment. Markdown provides a checklist and optional learning excerpts. JSON consumers must safely render untrusted strings.
+4. **Validate and present.** Walkthrough steps cite line ranges, and PRism copies the code before and after from the redacted diff. Steps, risks and findings with mismatched evidence are discarded. A matching citation still needs human judgment. Markdown adds a checklist and optional learning notes. JSON consumers must safely render untrusted strings.
 
 ## What to verify
 
