@@ -18,13 +18,13 @@ PRism complements existing code review tools (including AI reviewers), rather th
 - Self-hostable, privacy-conscious, accessible, extensible and reproducible. Never require one paid model or a specific vendor.
 
 ## Product scope and status
-This is an early-stage repository. The following is a proposed roadmap, not existing functionality.
+This is an early-stage repository. **Implemented:** the offline part of item 1, a CLI that reviews a local PR fixture (see [README](README.md)). It has no GitHub adapter and no live model provider. Everything else below is a proposed roadmap, not existing functionality.
 1. MVP: accept a PR diff and metadata (local fixture or GitHub adapter); produce a structured, evidence-linked review with change explanation, code-level findings, optional learning, verification gaps and production-risk considerations.
 2. Normalize findings from external reviewers; deduplicate and keep provenance. Add bounded retrieval from repository history, tests and approved documentation.
 3. Extend to additional repository providers/languages, dependency analysis, configurable review policies and authorized deployment/incident feedback.
 4. Validate via reproducible public benchmarks, developer comprehension and production-outcome studies; scale with bounded retrieval and incremental indexing, not whole-history prompts.
 
-Do not build a large orchestration platform, dashboard, vector database or autonomous agents unless justified by a concrete use case. Start small and modular. Technology choices are not yet binding; document trade-offs and decisions before introducing heavyweight dependencies.
+Do not build a large orchestration platform, dashboard, vector database or autonomous agents unless justified by a concrete use case. Start small and modular. The core is written in Go (see [decision 0002](docs/decisions/0002-go.md)); other technology choices are not yet binding; document trade-offs and decisions before introducing heavyweight dependencies.
 
 ## Review contract
 For each PR: identify the base/head revisions and changed files; retrieve the minimum relevant authorized context; explain intent separately from inferred behavior; summarize important code changes; identify credible risks and counterexamples; report verification evidence and missing checks; suggest proportionate next steps, with a clear advisory merge recommendation.
@@ -55,6 +55,12 @@ Both tools are equal contributors: either can plan, implement, test or independe
 - Use least-privilege, repository-scoped access; validate webhook signatures, event IDs and repository identity before processing. Enforce tenant isolation and retention boundaries.
 - Never expose secrets, private source, personal data or internal incidents in logs, public PRs or model requests. Send repository content to external providers only with explicit configured authorization.
 - Validate/sanitize model output before publishing. Do not grant model output direct tool authority or allow it to modify merge policies.
+
+## Commands
+Go 1.24+, standard library only. Run from the repository root:
+- Test: `go vet ./... && go test ./...`
+- Fuzz after changing parsing or redaction: `go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 30s`
+- Try it: `go run ./cmd/prism-review --learn examples/payment-client`
 
 ## Definition of done
 A change is small, understandable, tested, documented, secure by default, compatible with the current architecture, and faithful to the human-understanding/learning/reliability mission. New features have explicit acceptance criteria and known limitations. Proposed capabilities are clearly distinguished from implemented ones.

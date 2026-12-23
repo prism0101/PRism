@@ -8,17 +8,44 @@ PRism is an early-stage open-source project exploring human-centric pull request
 
 More code reviews do not necessarily mean more human understanding. PRism aims to complement existing review systems by making engineering intent, implementation trade-offs, historical context, verification gaps and possible production impact understandable to people.
 
-## Planned MVP
+## Try it
 
-- Analyze a PR diff and metadata with a local fixture or GitHub integration.
-- Provide concise explanations with optional code-level learning.
-- Present actionable, evidence-linked findings and uncertainty.
-- Identify verification gaps and plausible production failure modes.
-- Keep merge decisions human-controlled.
+Requires Go 1.24 or later. It uses only the standard library and makes no network calls.
+
+```bash
+go build -o prism-review ./cmd/prism-review
+```
+
+```bash
+./prism-review --learn --model-response examples/payment-client/model-response.json examples/payment-client
+```
+
+The example is synthetic, and its model response is a hand-written file, not real model output. Leave out `--model-response` for rules only, or add `--format json` for the versioned schema.
+
+To review your own change, make a directory with `change.diff` (from `git diff BASE...HEAD`) and `pr.json`, using [the example](examples/payment-client/pr.json) as a template.
+
+The exit code is 0 whenever a review is produced, whatever it recommends, and 2 for invalid input. Use `--expect-head SHA` to reject a stale fixture.
 
 ## Project status
 
-Bootstrap phase: repository instructions and agent skills only. No functional review engine or validated effectiveness claims yet. The project aims to be language-, model-, host- and coding-agent agnostic; integrations will be added incrementally.
+| Capability | Status |
+|---|---|
+| Local fixture to Markdown or JSON review | Implemented |
+| Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
+| Verification gaps, stale checks, truncated diffs | Implemented |
+| Model boundary that discards findings whose cited line does not match | Implemented, replay only |
+| Live model provider, GitHub adapter | Not implemented |
+| History retrieval, external review bots, benchmarks | Not implemented |
+
+Known limitations:
+
+- Rules match text patterns line by line, so they miss things and can be wrong. In test and example files, TLS and SQL matches are rated low severity. Effectiveness has not been measured.
+- Without a model, the walkthrough describes what changed structurally, not what it means.
+- A valid citation proves that a model quoted a real line, not that its claim is right.
+- Secret redaction is best effort. Do not rely on it to make private code safe to share.
+- JSON output is redacted but not escaped for Markdown; anything displaying it must treat it as untrusted.
+
+Design choices are recorded in [docs/decisions](docs/decisions/0001-offline-mvp.md).
 
 ## Working with AI
 
