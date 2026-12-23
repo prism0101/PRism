@@ -10,7 +10,7 @@ More code reviews do not necessarily mean more human understanding. PRism aims t
 
 ## Try it
 
-Requires Go 1.25 or later. It makes no network calls unless you pass `--model`.
+Requires Go 1.25 or later. It uses the network only when you give it a GitHub URL or pass `--model`.
 
 ```bash
 go build -o prism-review ./cmd/prism-review
@@ -21,6 +21,22 @@ go build -o prism-review ./cmd/prism-review
 ```
 
 The example is synthetic, and its model response is a hand-written file, not real model output. Leave out `--model-response` for rules only, or add `--format json` for the versioned schema.
+
+### Review a GitHub pull request
+
+```bash
+./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
+```
+
+This only reads: PRism never comments, approves or merges. Public repositories need no token, but GitHub limits anonymous use. For private ones, set `GH_TOKEN`. The simplest source is the `gh` CLI:
+
+```bash
+GH_TOKEN=$(gh auth token) ./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
+```
+
+A fine-grained token with read access to pull requests, contents and commit statuses is narrower, but GitHub does not let it read check runs in private repositories, so the review reports them as a gap.
+
+Only github.com is supported. If GitHub says a diff is too large, use a local directory as described below.
 
 ### Use a live model
 
@@ -40,20 +56,21 @@ If the call fails, you still get the rules-based review, with the reason under i
 
 ### Review your own change
 
-To review your own change, make a directory with `change.diff` (from `git diff BASE...HEAD`) and `pr.json`, using [the example](examples/payment-client/pr.json) as a template.
+To review a change that is not on GitHub, make a directory with `change.diff` (from `git diff BASE...HEAD`) and `pr.json`, using [the example](examples/payment-client/pr.json) as a template.
 
-The exit code is 0 whenever a review is produced, whatever it recommends, and 2 for invalid input. Use `--expect-head SHA` to reject a stale fixture.
+The exit code is 0 whenever a review is produced, whatever it recommends, and 2 for invalid input. Use `--expect-head SHA` to reject any other revision.
 
 ## Project status
 
 | Capability | Status |
 |---|---|
 | Local fixture to Markdown or JSON review | Implemented |
+| Read a pull request and its checks from github.com | Implemented |
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
 | Verification gaps, stale checks, truncated diffs | Implemented |
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Live explanations, learning notes and findings from Claude | Implemented, tested against a fake server only |
-| Other model providers, GitHub adapter | Not implemented |
+| Other model providers and code hosts, posting to GitHub | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 
 Known limitations:

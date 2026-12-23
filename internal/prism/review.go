@@ -45,6 +45,11 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		body = redactText(pr.Body)
 	}
 
+	pr.Checks = append([]Check{}, pr.Checks...) // copied, so the caller's slice is not changed
+	for i := range pr.Checks {
+		pr.Checks[i].Name = redactText(pr.Checks[i].Name) // hosts let anyone with write access name a check
+	}
+
 	var res modelResult
 	if model != nil {
 		res = runModel(ctx, model, ModelRequest{pr.BaseSHA, pr.HeadSHA, title, body, files})
@@ -96,7 +101,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
 		Files: changes, Findings: findings, Learning: dedupe(learning), InferredLearning: dedupe(res.learning), Reliability: dedupe(reliability),
-		Checks: append([]Check{}, pr.Checks...), VerificationGaps: gaps, Limitations: limitations,
+		Checks: pr.Checks, VerificationGaps: gaps, Limitations: limitations,
 		Recommendation: recommend(pr, findings, gaps, unreviewed),
 	}
 }
