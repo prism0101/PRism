@@ -192,6 +192,7 @@ Run `./prism-review --help` for the flags supported by your build. Supply exactl
 | --- | --- |
 | `--learn` | Add learning notes to Markdown. Before-and-after code always shows. JSON includes both by default. |
 | `--level LEVEL` | Who a live model explains to: `beginner`, `intermediate` (default) or `expert`. `beginner` also turns on `--learn`. It changes how things are explained; PRism asks for the same risks and findings at every level. A saved response keeps the level it was written for. |
+| `--same-risks-as FILE` | Keep the risks and findings of an earlier `--format json` review of the same commit, and only reword them for this `--level`. Needs a model. `-` reads standard input. |
 | `--format markdown` or `--format json` | Choose human-readable Markdown (default) or versioned JSON. Treat strings as untrusted when displaying them. |
 | `--expect-head SHA` | Compare the supplied SHA with the metadata before reviewing. |
 | `--model-response FILE` | Replay a local response. Try [the synthetic example](../README.md#example-review). |

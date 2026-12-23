@@ -11,6 +11,12 @@ import (
 // Build parses, redacts, analyzes and validates a pull request. model may be nil. level is one of
 // Levels, or empty for the default.
 func Build(ctx context.Context, pr PullRequest, model Model, level string) Review {
+	return BuildLike(ctx, pr, model, level, nil)
+}
+
+// BuildLike is Build for another reader of an earlier review. The model's risks and findings are the
+// earlier ones, reworded for this level; every run would otherwise pick its own. earlier may be nil.
+func BuildLike(ctx context.Context, pr PullRequest, model Model, level string, earlier *Review) Review {
 	files, incomplete := parseDiff(pr.Diff)
 	if pr.ChangedFiles != nil {
 		var missing []string
@@ -53,7 +59,13 @@ func Build(ctx context.Context, pr PullRequest, model Model, level string) Revie
 
 	res := newModelResult()
 	if model != nil {
-		res = runModel(ctx, model, ModelRequest{pr.BaseSHA, pr.HeadSHA, title, body, files, cmp.Or(level, Intermediate)})
+		req := ModelRequest{BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title, Body: body, Files: files, Level: cmp.Or(level, Intermediate)}
+		var problems []string
+		if earlier != nil {
+			problems = req.reuse(earlier)
+		}
+		res = runModel(ctx, model, req)
+		res.problems = append(problems, res.problems...)
 	}
 
 	findings := buildFindings(pr.HeadSHA, matches, res.findings, res.name)
@@ -149,7 +161,7 @@ func buildFindings(sha string, matches []match, fromModel []modelFinding, modelN
 		}
 		seen[k] = true
 		out = append(out, Finding{
-			Source: "model:" + modelName, Category: f.Category, Severity: f.Severity, Confidence: f.Confidence, Title: f.Title,
+			Source: cmp.Or(f.source, "model:"+modelName), Category: f.Category, Severity: f.Severity, Confidence: f.Confidence, Title: f.Title,
 			Evidence:        Evidence{f.Path, f.Line, "head", sha, strings.TrimSpace(f.Quote)},
 			FailureScenario: f.FailureScenario, Impact: f.Impact, Suggestion: f.Suggestion,
 		})

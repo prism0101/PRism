@@ -70,12 +70,12 @@ func (m *Model) Analyze(ctx context.Context, req prism.ModelRequest) (prism.Mode
 		return none, err
 	}
 	body, err := json.Marshal(map[string]any{
-		"systemInstruction": content{Parts: []part{{Text: prompt.Instructions(req.Level)}}},
+		"systemInstruction": content{Parts: []part{{Text: prompt.Instructions(req)}}},
 		"contents":          []content{{Role: "user", Parts: []part{{Text: text}}}},
 		"generationConfig": map[string]any{
 			"maxOutputTokens":    prompt.MaxOutputTokens,
 			"responseMimeType":   "application/json",
-			"responseJsonSchema": json.RawMessage(prompt.Schema),
+			"responseJsonSchema": prompt.Schema(req),
 			"thinkingConfig":     map[string]any{"thinkingLevel": m.level},
 		},
 	})

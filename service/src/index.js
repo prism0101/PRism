@@ -108,9 +108,13 @@ export class Desk extends DurableObject {
     const args = ['--format', 'json', '--level', level], env = {}
     if (this.env.GITHUB_TOKEN) env.GH_TOKEN = this.env.GITHUB_TOKEN
     if (model) { args.push('--model', model); env[provider(model)[1]] = this.env[provider(model)[1]] }
+    // Every reader gets the same warnings: a second level rewords the risks of the first instead of looking again.
+    const [earlier] = model ? this.sql(`SELECT report FROM reviews WHERE url = ? COLLATE NOCASE AND model = ? AND state = 'done' AND explained
+      ORDER BY finished DESC LIMIT 1`, url, model) : []
+    if (earlier) args.push('--same-risks-as', '-')
     const started = Date.now()
     let result
-    try { result = await run([...args, url], env) } catch (e) { result = { code: 1, out: '', log: String(e), refused: '' } }
+    try { result = await run([...args, url], env, earlier?.report) } catch (e) { result = { code: 1, out: '', log: String(e), refused: '' } }
     const seconds = Math.round((Date.now() - started) / 1000)
     if (result.code === 0) {
       const report = JSON.parse(result.out)

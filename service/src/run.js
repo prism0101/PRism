@@ -1,18 +1,24 @@
-// Runs the prism-review command once, in its own small world: no files, three allowed hosts.
+// Runs the prism-review command once, in its own small world: no files, three allowed hosts and an optional text to read as input.
 import '../build/wasm_exec.js'
 import wasm from '../build/prism.wasm'
 
 const hosts = ['api.github.com', 'api.anthropic.com', 'generativelanguage.googleapis.com']
 
-export async function run(args, env) {
+export async function run(args, env, input = '') {
   const output = ['', ''], decoders = [new TextDecoder(), new TextDecoder()]
   let refused = ''
   const write = (fd, bytes) => { output[fd - 1] += decoders[fd - 1].decode(bytes, { stream: true }); return bytes.length }
+  let unread = new TextEncoder().encode(input)
   const missing = (...rest) => rest.pop()(Object.assign(Error('not available'), { code: 'ENOSYS' }))
   const fs = new Proxy({
     constants: { O_WRONLY: -1, O_RDWR: -1, O_CREAT: -1, O_TRUNC: -1, O_APPEND: -1, O_EXCL: -1, O_DIRECTORY: -1 },
     writeSync: write,
-    write: (fd, buffer, offset, length, position, done) => done(null, write(fd, buffer.subarray(offset, offset + length)))
+    write: (fd, buffer, offset, length, position, done) => done(null, write(fd, buffer.subarray(offset, offset + length))),
+    read: (fd, buffer, offset, length, position, done) => {
+      if (fd !== 0) return missing(done)
+      const part = unread.subarray(0, length)
+      buffer.set(part, offset); unread = unread.subarray(part.length); done(null, part.length)
+    }
   }, { get: (target, name) => target[name] ?? missing })
 
   async function fetchFor(url, init) {

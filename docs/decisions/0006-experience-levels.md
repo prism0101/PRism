@@ -12,15 +12,23 @@ The same explanation cannot serve someone meeting a pattern for the first time a
 
 See one change at each level: [beginner](../../examples/product-cache/review.beginner.md), [intermediate](../../examples/product-cache/review.md), [expert](../../examples/product-cache/review.expert.md).
 
-- **The level changes how things are explained, not what is reported.** The model is told to give every reader the same risks, findings, severity and confidence. The recommendation policy never sees the level.
+- **The level changes how things are explained, not what is reported.** The model is told to give every reader the same risks, findings, severity and confidence. The recommendation policy never sees the level. The next section makes this hold across runs.
 - **The reader chooses.** PRism does not guess experience from an account, commit history or job title.
 - **The report names the level it was written for.** A saved response records its own level. If that differs from the one requested, the report says so.
 - **Levels need a model.** Without one there is nothing to adapt, and the report says so.
 - **The instructions are fixed text per level** in the Claude adapter. Neither PR text nor free-form reader descriptions reach the system prompt.
 - **JSON schema 0.5** adds `level` and `terms`. Saved responses without a level still work and count as intermediate.
 
+## The same risks for every reader
+
+Live runs at three levels on one pull request reported five, three and three risks, with only two in common. Instructions cannot fix that, because each run is free to choose again.
+
+`--same-risks-as` takes an earlier JSON review of the same commit. The model receives its risks and findings as a numbered list and may only return new wording. PRism keeps the number of items, cited lines, severity and confidence, and an item that comes back missing or incomplete keeps its earlier wording. If the commit differs, nothing is reused and the report says so. Hosted reviews always reuse the latest explained review of a pull request.
+
+This guarantees the same items, not that the new wording is faithful. It also means that a risk the first review missed stays missed until the pull request changes or, on the website, seven days pass.
+
 ## Limits
 
-- Tested with hand-written responses and a fake server only. Whether a live model keeps the levels distinct, or the risks the same, has not been measured. Two live runs can differ even at one level.
+- Two live runs can differ even at one level, unless the second uses `--same-risks-as`.
 - One level applies to the whole report. Someone can be an expert in Go and a beginner in databases.
 - Changing the level means another model call, and its cost.

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"slices"
 	"strings"
 	"time"
@@ -27,6 +28,11 @@ type ModelRequest struct {
 	BaseSHA, HeadSHA, Title, Body string
 	Files                         []*DiffFile
 	Level                         string // one of Levels
+	// Reuse means that Risks and Findings, from an earlier review of this revision, are settled: the
+	// model may only reword them, as {"n": position from 1, and the texts}. It cannot add or drop any.
+	Reuse    bool
+	Risks    []Risk
+	Findings []Finding
 }
 
 // Model is the provider boundary. Its output is untrusted: it is kept only where it matches the
@@ -79,6 +85,7 @@ type modelFinding struct {
 	FailureScenario string `json:"failure_scenario"`
 	Impact          string `json:"impact"`
 	Suggestion      string `json:"suggestion"`
+	source          string // who reported it, if not the model of this run
 }
 
 type modelResult struct {
@@ -109,6 +116,10 @@ type location struct {
 func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 	res := newModelResult()
 	res.name = model.Name()
+	res.risks = append(res.risks, req.Risks...)
+	for _, f := range req.Findings {
+		res.findings = append(res.findings, modelFinding{f.Evidence.Path, f.Evidence.Line, f.Evidence.Quote, f.Category, f.Severity, f.Confidence, f.Title, f.FailureScenario, f.Impact, f.Suggestion, f.Source})
+	}
 	problem := func(format string, args ...any) { res.problems = append(res.problems, fmt.Sprintf(format, args...)) }
 
 	ctx, cancel := context.WithTimeout(ctx, modelTimeout)
@@ -122,7 +133,11 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 		} else if errors.Is(err, context.DeadlineExceeded) {
 			reason = "timeout"
 		}
-		problem("Model analysis unavailable (%s); deterministic results only.", reason)
+		if req.Reuse {
+			problem("Model analysis unavailable (%s); risks and findings are as the earlier review worded them.", reason)
+		} else {
+			problem("Model analysis unavailable (%s); deterministic results only.", reason)
+		}
 		return res
 	}
 	res.name = cmp.Or(reply.Model, res.name)
@@ -173,15 +188,10 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 	section("summary", &summary)
 	res.summary = cleanModelText(summary)
 
-	headLines := map[location]string{}
+	headLines := linesOf(req.Files)
 	byPath := map[string]*DiffFile{}
 	for _, f := range req.Files {
 		byPath[f.Path()] = f
-		for _, l := range f.Lines {
-			if l.Kind != '-' {
-				headLines[location{f.Path(), l.New}] = l.Text
-			}
-		}
 	}
 	each("terms", "term(s)", maxModelTerms, func(raw json.RawMessage) bool {
 		var t Term
@@ -226,6 +236,20 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 		res.learning = append(res.learning, c)
 		return true
 	})
+	if req.Reuse {
+		same := reword(parts["risks"], len(res.risks), func(i int, title, a, b, c string) {
+			r := &res.risks[i]
+			r.Title, r.Trigger, r.Impact, r.Check = title, a, b, c
+		}, "trigger", "impact", "check")
+		same += reword(parts["findings"], len(res.findings), func(i int, title, a, b, c string) {
+			f := &res.findings[i]
+			f.Title, f.FailureScenario, f.Impact, f.Suggestion = title, a, b, c
+		}, "failure_scenario", "impact", "suggestion")
+		if same > 0 {
+			problem("%d risk(s) or finding(s) keep the wording of the earlier review.", same)
+		}
+		return res
+	}
 	each("risks", "risk(s)", maxModelRisks, func(raw json.RawMessage) bool {
 		var r struct {
 			Path, Quote, Title, Trigger, Impact, Check string
@@ -246,6 +270,85 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 		return ok
 	})
 	return res
+}
+
+// reword gives set the new texts of each numbered item and returns how many of the total got none.
+func reword(raw json.RawMessage, total int, set func(i int, title, a, b, c string), a, b, c string) int {
+	var items []map[string]any
+	_ = json.Unmarshal(raw, &items) // whatever cannot be read keeps its wording
+	done := map[int]bool{}
+	for _, item := range items {
+		n, _ := item["n"].(float64)
+		i := int(n) - 1
+		var texts [4]string
+		for k, name := range []string{"title", a, b, c} {
+			texts[k], _ = item[name].(string)
+		}
+		if i < 0 || i >= total || done[i] || !cleanAll(&texts[0], &texts[1], &texts[2], &texts[3]) {
+			continue
+		}
+		done[i] = true
+		set(i, texts[0], texts[1], texts[2], texts[3])
+	}
+	return total - len(done)
+}
+
+// ReadReview reads a JSON review, as printed by the command, for BuildLike.
+func ReadReview(from io.Reader) (*Review, error) {
+	var r Review
+	if err := json.NewDecoder(io.LimitReader(from, MaxBytes)).Decode(&r); err != nil || r.SchemaVersion == "" {
+		return nil, errors.New("the earlier review is not a PRism JSON report")
+	}
+	return &r, nil
+}
+
+// reuse fills in the settled risks and findings, or says why it cannot. The file may have been
+// edited, so each item is checked against the diff again.
+func (req *ModelRequest) reuse(earlier *Review) (problems []string) {
+	if earlier.HeadSHA != req.HeadSHA {
+		return []string{"The earlier review is of a different commit, so its risks were not reused."}
+	}
+	if earlier.ExplainedBy == nil {
+		return []string{"The earlier review has no model explanations, so there were no risks to reuse."}
+	}
+	req.Reuse = true
+	lines, dropped := linesOf(req.Files), 0
+	for _, r := range earlier.Risks {
+		if !strings.HasPrefix(r.Source, "model:") || !cited(lines, r.Evidence.Path, r.Evidence.Line, r.Evidence.Quote) || !cleanAll(&r.Source, &r.Title, &r.Trigger, &r.Impact, &r.Check) || len(req.Risks) == maxModelRisks {
+			dropped++
+			continue
+		}
+		r.Evidence.Side, r.Evidence.SHA = "head", req.HeadSHA
+		req.Risks = append(req.Risks, r)
+	}
+	for _, f := range earlier.Findings {
+		if strings.HasPrefix(f.Source, "rule:") {
+			continue // rules run again
+		}
+		if !strings.HasPrefix(f.Source, "model:") || !cited(lines, f.Evidence.Path, f.Evidence.Line, f.Evidence.Quote) || !slices.Contains(severities, f.Severity) || !slices.Contains(confidences, f.Confidence) ||
+			!cleanAll(&f.Source, &f.Category, &f.Title, &f.FailureScenario, &f.Impact, &f.Suggestion) || len(req.Findings) == maxModelFindings {
+			dropped++
+			continue
+		}
+		req.Findings = append(req.Findings, f)
+	}
+	if dropped > 0 {
+		problems = append(problems, fmt.Sprintf("%d item(s) of the earlier review were discarded: incomplete, or the cited code does not match the diff.", dropped))
+	}
+	return problems
+}
+
+// linesOf indexes the head revision's lines that the diff shows.
+func linesOf(files []*DiffFile) map[location]string {
+	lines := map[location]string{}
+	for _, f := range files {
+		for _, l := range f.Lines {
+			if l.Kind != '-' {
+				lines[location{f.Path(), l.New}] = l.Text
+			}
+		}
+	}
+	return lines
 }
 
 // cleanAll cleans every text in place and reports whether all of them still say something.
