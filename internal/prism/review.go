@@ -30,7 +30,6 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	for i, warning := range incomplete { // warnings name files
 		incomplete[i] = redactText(warning)
 	}
-	hidden := redactPaths(files)
 	var matches []match
 	for _, h := range redactFiles(files) {
 		m := match{rule: secretRule, file: h.file, line: &h.line, severity: secretRule.severity, confidence: h.confidence}
@@ -39,6 +38,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		}
 		matches = append(matches, m)
 	}
+	hidden := redactPaths(files) // last, because the steps above need the real file type
 	matches = append(matches, ruled...)
 	title, body := redactText(pr.Title), ""
 	if strings.TrimSpace(pr.Body) != "" {
