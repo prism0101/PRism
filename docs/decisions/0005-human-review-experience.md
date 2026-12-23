@@ -36,7 +36,7 @@ The second example uses a synthetic recorded response, not a live model. Redacti
 
 ## Next increments
 
-1. Judge live explanations on real changes, then offer experience-level and role-specific views rather than generic tutorials.
+1. Judge live explanations on real changes. Experience levels are in [decision 0006](0006-experience-levels.md); role-specific views are not started.
 2. Add architecture diagrams when actual dependency evidence supports them, along with relevant historical engineering decisions.
 3. Answer questions about a change.
 4. Evaluate reviewer comprehension, false positives, review time and subsequent defects on reproducible examples. Do not claim fewer production incidents without evidence.

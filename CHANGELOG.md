@@ -9,8 +9,10 @@
 - Optional recorded responses and opt-in Claude explanations with citation checks.
 - Reviews of a GitHub pull request by URL, including its checks.
 - A human-readable report with a before-and-after code walkthrough and a pre-merge checklist. With a model, it also explains each step, trade-offs, concepts and production risks. `--learn` adds learning notes.
+- `--level beginner|intermediate|expert` adapts model explanations to the reader. Beginner reports add a list of terms.
 - Contributor and security guidance, community templates and dependency update configuration.
 
 ### Changed
 
+- JSON schema 0.5 adds `level` and `terms`. Existing saved model responses still work.
 - JSON schema 0.4: walkthrough steps replace per-file explanations, learning notes from a model are objects, checks can be `skipped` or `neutral`, and trade-offs, risks and the checklist are included. Saved model responses need the new format.

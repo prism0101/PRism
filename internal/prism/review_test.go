@@ -33,7 +33,7 @@ func testPR(diff string) PullRequest {
 	return PullRequest{BaseSHA: baseSHA, HeadSHA: headSHA, Title: "T", Body: "B", Diff: diff, Checks: []Check{check("passed", headSHA)}}
 }
 
-func build(pr PullRequest) Review { return Build(context.Background(), pr, nil) }
+func build(pr PullRequest) Review { return Build(context.Background(), pr, nil, "") }
 
 type fakeModel struct {
 	reply string
@@ -48,7 +48,7 @@ func (m *fakeModel) Analyze(_ context.Context, req ModelRequest) (ModelReply, er
 }
 
 func buildWith(diff, reply string) Review {
-	return Build(context.Background(), testPR(diff), &fakeModel{reply: reply})
+	return Build(context.Background(), testPR(diff), &fakeModel{reply: reply}, "")
 }
 
 // modelItem is a valid finding for the "tested" diff, with overrides.
@@ -84,7 +84,7 @@ func TestExampleEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := Build(context.Background(), pr, RecordedModel{filepath.Join(example, "model-response.json")})
+	r := Build(context.Background(), pr, RecordedModel{filepath.Join(example, "model-response.json")}, "")
 	var sources []string
 	for _, f := range r.Findings {
 		sources = append(sources, f.Source)
@@ -186,7 +186,7 @@ func TestSecretsNeverLeaveTheParser(t *testing.T) {
 		"-----BEGIN PRIVATE KEY-----", "c2VjcmV0Ym9keQ", "-----END PRIVATE KEY-----", "ok = 1"))
 	pr.Title, pr.Body = "use "+token, "see "+token
 	m := &fakeModel{reply: `{"head_sha":"` + headSHA + `","summary":"found ` + token + `"}`}
-	r := Build(context.Background(), pr, m)
+	r := Build(context.Background(), pr, m, "")
 	for name, out := range map[string]string{"model": toJSON(t, m.seen), "json": toJSON(t, r), "markdown": Markdown(r, true)} {
 		for _, secret := range []string{token, "hunter2hunter2", "c2VjcmV0Ym9keQ"} {
 			if strings.Contains(out, secret) {
@@ -233,7 +233,7 @@ func TestModelFailureDegrades(t *testing.T) {
 		"stale":     {reply: reply(baseSHA, modelItem(nil))},
 	} {
 		t.Run(name, func(t *testing.T) {
-			r := Build(context.Background(), testPR(tested), m)
+			r := Build(context.Background(), testPR(tested), m, "")
 			out := Markdown(r, false)
 			if len(r.Findings) != 0 || !strings.Contains(out, "- Model ") || strings.Contains(out, "private detail") {
 				t.Fatal(out)
@@ -474,7 +474,7 @@ func TestKeysInCode(t *testing.T) {
 func TestModelLearningAndProvenance(t *testing.T) {
 	note := func(name string) string { return `{"concept":"` + name + `","explanation":"e","trade_off":"t"}` }
 	m := answeredBy{fakeModel{reply: `{"head_sha":"` + headSHA + `","learning":[` + note("one "+token) + `,2,` + note("two") + `,` + note("three") + `],"findings":[` + toJSON(t, modelItem(nil)) + `]}`}}
-	r := Build(context.Background(), testPR(tested), &m)
+	r := Build(context.Background(), testPR(tested), &m, "")
 	if got := r.InferredLearning; len(got) != 2 || got[0].Name != "one [REDACTED]" || got[1].Name != "two" {
 		t.Error("learning:", got)
 	}
@@ -505,7 +505,7 @@ func TestSecretsInFileNames(t *testing.T) {
 	missing := []string{"gone/" + token + ".txt"}
 	pr.ChangedFiles = &missing
 	m := &fakeModel{reply: `{"head_sha":"` + headSHA + `"}`}
-	r := Build(context.Background(), pr, m)
+	r := Build(context.Background(), pr, m, "")
 	sent := toJSON(t, m.seen)
 	for name, text := range map[string]string{"report": toJSON(t, r) + Markdown(r, true), "model request": sent} {
 		if strings.Contains(text, token) || strings.Contains(text, other) {
@@ -600,7 +600,7 @@ func TestRandomKeyLayouts(t *testing.T) {
 		pr := testPR(gitDiff("a.py", fmt.Sprintf("@@ -1 +1,%d @@\n %s\n", len(lines), strings.Join(lines, "\n+"))))
 		pr.Body = pick("", "secret = \"\\\n", "password: \"") + strings.Join(lines, "\n")
 		m := &fakeModel{reply: `{}`}
-		r := Build(context.Background(), pr, m)
+		r := Build(context.Background(), pr, m, "")
 		out, tls := toJSON(t, r)+toJSON(t, m.seen), 0
 		for _, f := range r.Findings {
 			if f.Source == "rule:tls-verification-disabled" {
@@ -635,7 +635,7 @@ func TestTokensInsideNames(t *testing.T) {
 func TestStrayMarkerKeepsCodeReadable(t *testing.T) {
 	m := &fakeModel{reply: `{}`}
 	code := []string{"if ready {", "return", "}", `mode = "fast"`}
-	Build(context.Background(), testPR(added("a.go", append([]string{`marker := "-----BEGIN PRIVATE KEY-----"`, "x := compute(1)"}, code...)...)), m)
+	Build(context.Background(), testPR(added("a.go", append([]string{`marker := "-----BEGIN PRIVATE KEY-----"`, "x := compute(1)"}, code...)...)), m, "")
 	for i, want := range code {
 		if got := m.seen.Files[0].Lines[i+2].Text; got != want {
 			t.Errorf("%q became %q", want, got)
@@ -651,7 +651,7 @@ func TestRenamedFilesKeepTheirType(t *testing.T) {
 		diff += gitDiff("db/"+name+".sql", "@@ -1 +1 @@\n-a\n+DROP TABLE users;\n")
 	}
 	m := &fakeModel{reply: `{}`}
-	r := Build(context.Background(), testPR(diff), m)
+	r := Build(context.Background(), testPR(diff), m, "")
 	if strings.Contains(toJSON(t, r)+toJSON(t, m.seen), "plainsecret456") {
 		t.Error("an unquoted config secret leaked")
 	}
@@ -672,7 +672,7 @@ func TestSecretsInCheckNames(t *testing.T) {
 	pr := testPR(added("a.go", "x := 1"))
 	sha := pr.HeadSHA
 	pr.Checks = []Check{{"deploy " + token, "unavailable", &sha}}
-	r := Build(context.Background(), pr, nil)
+	r := Build(context.Background(), pr, nil, "")
 	if strings.Contains(toJSON(t, r)+Markdown(r, true), token) {
 		t.Error("a credential in a check name leaked")
 	}

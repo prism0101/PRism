@@ -8,8 +8,9 @@ import (
 	"strings"
 )
 
-// Build parses, redacts, analyzes and validates a pull request. model may be nil.
-func Build(ctx context.Context, pr PullRequest, model Model) Review {
+// Build parses, redacts, analyzes and validates a pull request. model may be nil. level is one of
+// Levels, or empty for the default.
+func Build(ctx context.Context, pr PullRequest, model Model, level string) Review {
 	files, incomplete := parseDiff(pr.Diff)
 	if pr.ChangedFiles != nil {
 		var missing []string
@@ -52,7 +53,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 
 	res := newModelResult()
 	if model != nil {
-		res = runModel(ctx, model, ModelRequest{pr.BaseSHA, pr.HeadSHA, title, body, files})
+		res = runModel(ctx, model, ModelRequest{pr.BaseSHA, pr.HeadSHA, title, body, files, cmp.Or(level, Intermediate)})
 	}
 
 	findings := buildFindings(pr.HeadSHA, matches, res.findings, res.name)
@@ -91,6 +92,9 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	}
 	if model == nil {
 		limitations = append(limitations, "No model was used: the walkthrough shows the changed code but does not explain it.")
+		if level != "" {
+			limitations = append(limitations, fmt.Sprintf("The %s level had no effect on explanations, because only a model writes them.", level))
+		}
 	}
 	limitations = append(limitations, "Only diff text was analyzed; callers, runtime behavior and repository history were not.")
 
@@ -107,7 +111,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	return Review{
 		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
-		ExplainedBy: optional(res.answeredBy), Files: changes, Walkthrough: steps, TradeOffs: res.tradeOffs, Risks: res.risks,
+		ExplainedBy: optional(res.answeredBy), Level: optional(res.level), Terms: res.terms, Files: changes, Walkthrough: steps, TradeOffs: res.tradeOffs, Risks: res.risks,
 		Checklist: checklist(pr, findings, res.risks, gaps, dedupe(reliability), complete),
 		Findings:  findings, Learning: dedupe(learning), InferredLearning: res.learning, Reliability: dedupe(reliability),
 		Checks: pr.Checks, VerificationGaps: gaps, Limitations: limitations,

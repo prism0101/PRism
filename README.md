@@ -99,6 +99,22 @@ The rules-only run flags patterns such as `verify=False`. The duplicate-charge s
 
 For a finished report, see the [Redis caching example](examples/product-cache/review.md). It covers the code before and after, the trade-offs, the concept behind the change, what could go wrong in production, and what to check before merging. Its explanations are also hand-written, not real model output.
 
+### Choose how much is explained
+
+`--level` sets who the explanations are for. Compare the same change written for a [beginner](examples/product-cache/review.beginner.md), [intermediate](examples/product-cache/review.md) and [expert](examples/product-cache/review.expert.md) reader:
+
+```bash
+./prism-review --level beginner --model-response examples/product-cache/model-response.beginner.json examples/product-cache
+```
+
+| Level | Best if you |
+| --- | --- |
+| `beginner` | are new to this kind of system. Adds a list of terms and turns on learning notes. |
+| `intermediate` | are new to this code. This is the default. |
+| `expert` | know the patterns and want only what is easy to miss. |
+
+The level changes how things are explained. PRism asks for the same risks and findings at every level. Levels need a model or a saved response.
+
 ## Review a GitHub pull request
 
 ```bash
@@ -150,7 +166,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 Replace `MODEL_NAME` with an ID from the [model list](https://platform.claude.com/docs/en/about-claude/models/overview). `--effort` trades cost for depth.
 
 ```bash
-./prism-review --learn --model MODEL_NAME examples/payment-client
+./prism-review --learn --level intermediate --model MODEL_NAME examples/payment-client
 ```
 
 If the call fails, you still get the rules-based review, with the reason under its limitations.
@@ -171,7 +187,8 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub | Not implemented |
-| Explanations by experience level, diagrams, questions about a change | Not implemented |
+| Explanations for beginner, intermediate and expert readers | Implemented, tested against a fake server only |
+| Diagrams, questions about a change | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 
 ### Limitations

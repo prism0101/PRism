@@ -38,11 +38,30 @@ func TestInvalidInputExitsWith2(t *testing.T) {
 		"Usage":          {},
 		"not both":       {example, "--model", "claude-x", "--model-response", "f"},
 		"only Claude":    {example, "--model", "other"},
+		"unknown level":  {example, "--level", "wizard"},
 		"unknown effort": {example, "--effort", "huge"},
 		"not defined":    {example, "--nope"},
 	} {
 		if code, out, errOut := cli(args...); code != 2 || out != "" || !strings.Contains(errOut, want) {
 			t.Errorf("%v: exit %d, stderr %q", args, code, errOut)
+		}
+	}
+}
+
+func TestBeginnersGetLearningNotesUnlessTurnedOff(t *testing.T) {
+	const heading = "## What you can learn"
+	for _, tc := range []struct {
+		args []string
+		want bool
+	}{
+		{nil, false},
+		{[]string{"--level", "beginner"}, true},
+		{[]string{"--level", "beginner", "--learn=false"}, false},
+		{[]string{"--level", "expert"}, false},
+		{[]string{"--level", "expert", "--learn"}, true},
+	} {
+		if code, out, errOut := cli(append(tc.args, example)...); code != 0 || strings.Contains(out, heading) != tc.want {
+			t.Errorf("%v: exit %d, %s", tc.args, code, errOut)
 		}
 	}
 }
