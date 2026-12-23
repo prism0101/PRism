@@ -1,6 +1,9 @@
 package prism
 
-import "regexp"
+import (
+	"cmp"
+	"regexp"
+)
 
 const redacted = "[REDACTED]"
 
@@ -13,11 +16,15 @@ var (
 	// backtick). Anything else ends the key, so a stray BEGIN cannot hide later code from the rules.
 	keyBody = regexp.MustCompile(`^[\s"'\x60+,;#>|-]*(?:[A-Za-z0-9+/]*={0,2}|(?:Proc-Type|DEK-Info):.*)(?:\\n)?[\s"'\x60+,;)\\]*$`)
 	tokens  = regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b`)
+	// Key text sharing a line with code: whole quoted chunks, and runs longer than rule keywords.
+	keyChunk = regexp.MustCompile(`"[A-Za-z0-9+/]+={0,2}(?:\\n)?"|'[A-Za-z0-9+/]+={0,2}(?:\\n)?'|[A-Za-z0-9][A-Za-z0-9+/]{19,}={0,2}`)
+	// Any key text on a line that holds nothing else, leaving comment markers and quotes in place.
+	keyRun = regexp.MustCompile(`[A-Za-z0-9][A-Za-z0-9+/]*={0,2}`)
 	// Enough encoded text to be a key rather than an ordinary identifier.
 	keyMaterial = regexp.MustCompile(`[A-Za-z0-9+/]{40,}`)
 	// name = "value" in code or config. Escaped quotes stay inside the value, and a value with no
 	// closing quote is redacted to the end of its line.
-	assigned = regexp.MustCompile(`(?im)((?:password|passwd|secret|token|api_?key|access_?key)[\w-]{0,40}["']?\s{0,20}(?:=>|:=|[:=])\s{0,20})(?:"(?:[^"\\\n]|\\.){8,}(?:"|\\?$)|'(?:[^'\\\n]|\\.){8,}(?:'|\\?$))`)
+	assigned = regexp.MustCompile(`(?im)((?:password|passwd|secret|token|api_?key|access_?key)[\w-]{0,40}["']?\s{0,20}(?:=>|:=|[:=])\s{0,20})(?:"(?:[^"\\]|\\(?s:.)){8,}"|'(?:[^'\\]|\\(?s:.)){8,}'|"(?:[^"\\\n]|\\.){8,}\\?$|'(?:[^'\\\n]|\\.){8,}\\?$)`)
 	// Config files often leave values unquoted. References such as ${VAR} are not secrets.
 	unquoted   = regexp.MustCompile(`(?i)^(\s*(?:export\s+|-\s+)?[\w.-]{0,60}(?:password|passwd|secret|token|api_?key|access_?key)\s*[:=]\s*)[^\s$<{!&*"'\[|]\S{7,}`)
 	configName = regexp.MustCompile(`(?i)(?:^|/)\.env[^/]*$|\.(?:env|ya?ml|properties|ini|cfg|conf)$`)
@@ -64,51 +71,54 @@ func redactFiles(files []*DiffFile) []secretHit {
 		for i := range f.Lines {
 			l := &f.Lines[i]
 			onOld, onNew := l.Kind != '+', l.Kind != '-'
-			inKey := onOld && inOld || onNew && inNew
-			hit := func(confidence string) { hits = append(hits, secretHit{f, *l, confidence}) }
-
-			if inKey && !keyEnd.MatchString(l.Text) && keyBody.MatchString(l.Text) {
-				material := keyMaterial.MatchString(l.Text)
-				l.Text = redacted
-				// The BEGIN line may be unchanged context, so new key material counts on its own.
-				if material && l.Kind == '+' && !reported {
-					hit("high")
-					reported = true
+			confidence := ""
+			body := false // the line continues the key block
+			if onOld && inOld || onNew && inNew {
+				var material bool
+				l.Text, material, body = redactKeyLine(l.Text)
+				if material && !reported {
+					confidence = "high" // the BEGIN line may be unchanged, so new key text counts on its own
 				}
-				continue
 			}
-			if inKey {
-				l.Text = redactKeyTail(l.Text)
+			if !body {
+				begins := keyBegin.MatchString(l.Text) && !keyEnd.MatchString(l.Text)
+				if onOld {
+					inOld = begins
+				}
+				if onNew {
+					inNew = begins
+				}
+				if begins {
+					reported = false
+				}
 			}
-			begins := keyBegin.MatchString(l.Text) && !keyEnd.MatchString(l.Text)
-			if onOld {
-				inOld = begins
-			}
-			if onNew {
-				inNew = begins
-			}
-			var confidence string
-			l.Text, confidence = redact(l.Text, config)
+			var found string
+			l.Text, found = redact(l.Text, config)
+			confidence = cmp.Or(confidence, found)
 			if confidence != "" && l.Kind == '+' {
-				hit(confidence)
-			}
-			if begins {
-				reported = confidence != "" && l.Kind == '+'
+				hits = append(hits, secretHit{f, *l, confidence})
+				reported = true
 			}
 		}
 	}
 	return hits
 }
 
-// redactKeyTail removes the end of a key block but keeps any code beside it for the rules.
-func redactKeyTail(text string) string {
+// redactKeyLine redacts a line inside a key block but keeps any code or comment marker beside the
+// key, so the rules still see them. It reports whether the line held real key text, and whether
+// the block goes on after it.
+func redactKeyLine(text string) (out string, material, goesOn bool) {
+	key, rest := text, ""
 	end := keyEnd.FindStringIndex(text)
+	if end != nil {
+		key, rest = text[:end[0]], redacted+text[end[1]:]
+	}
+	material = keyMaterial.MatchString(key)
+	if !keyBody.MatchString(key) {
+		return keyChunk.ReplaceAllString(key, redacted) + rest, material, material && end == nil
+	}
 	if end == nil {
-		return text
+		return redacted, material, true
 	}
-	before := text[:end[0]]
-	if keyBody.MatchString(before) {
-		before = ""
-	}
-	return before + redacted + text[end[1]:]
+	return keyRun.ReplaceAllString(key, redacted) + rest, material, false
 }

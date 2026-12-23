@@ -385,3 +385,59 @@ func TestMalformedModelSectionsAreReported(t *testing.T) {
 		})
 	}
 }
+
+func TestMultilineSecretsInText(t *testing.T) {
+	for _, body := range []string{"password: \"abcdefgh\n  tailsecret\"\nafter", "password: \"abc\n  tailsecret\"\nafter", "password = \"abcdefgh tailsecret\nafter"} {
+		pr := testPR(tested)
+		pr.Body = body
+		if got := *build(pr).StatedIntent; strings.Contains(got, "tailsecret") || !strings.Contains(got, "after") {
+			t.Errorf("%q became %q", body, got)
+		}
+	}
+}
+
+// TestKeysInCode covers ways to embed a key: no chunk may leak, and code beside it must still be checked.
+func TestKeysInCode(t *testing.T) {
+	a, b, short := strings.Repeat("Ab1/", 16), strings.Repeat("Zy9+", 16), "Qw8xYz0="
+	const begin, end, code = "-----BEGIN PRIVATE KEY-----", "-----END PRIVATE KEY-----", "get(u, verify=False)"
+	for name, tc := range map[string]struct {
+		lines []string // the first is unchanged context
+		tls   bool
+	}{
+		"plain":              {[]string{begin, a, short, end, code}, true},
+		"chunks then end":    {[]string{`k = ("` + begin + `"`, `"` + a + `" "` + b + `" "` + end + `"); ` + code}, true},
+		"short chunk, end":   {[]string{`k = ("` + begin + `"`, `"` + a + `"`, `"` + short + `" "` + end + `"); ` + code}, true},
+		"two chunks a line":  {[]string{`k = ("` + begin + `"`, `"` + a + `" "` + b + `"`, `"` + b + `" + "` + a + `\n"`, `"` + end + `")`, code}, true},
+		"code before chunk":  {[]string{begin, code + `; k += "` + a + `"`, b, end}, true},
+		"commented end":      {[]string{begin, "# " + end + " " + code}, false},
+		"commented key":      {[]string{"# " + begin, "# " + a, "# " + short + end + " " + code}, false},
+		"slash comment":      {[]string{"// " + begin, "// " + a, "//" + b, "// " + end + " " + code}, false},
+		"stray marker":       {[]string{begin, "value = compute()", code}, true},
+		"go field after end": {[]string{begin, `"` + a + `" + "` + end + `", InsecureSkipVerify: true`}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			n := len(tc.lines)
+			r := build(testPR(gitDiff("a.py", fmt.Sprintf("@@ -1 +1,%d @@\n %s\n", n, strings.Join(tc.lines, "\n+")))))
+			out, tls, keys := toJSON(t, r), 0, 0
+			for _, f := range r.Findings {
+				if f.Source == "rule:tls-verification-disabled" {
+					tls++
+				} else {
+					keys++
+				}
+			}
+			for _, secret := range []string{a, b, short} {
+				if strings.Contains(out, secret) {
+					t.Errorf("leaked %s", secret)
+				}
+			}
+			if (tls == 1) != tc.tls {
+				t.Errorf("TLS findings: %d", tls)
+			}
+			hasKey := strings.Contains(strings.Join(tc.lines[1:], ""), a)
+			if hasKey != (keys == 1) {
+				t.Errorf("key findings: %d", keys)
+			}
+		})
+	}
+}
