@@ -40,6 +40,8 @@ If the call fails, you still get the rules-based review, with the reason under i
 
 ### Review your own change
 
+For a real GitHub PR, follow the **[step-by-step reviewer guide](docs/reviewer-guide.md)**: install PRism, fetch the PR head without checking it out, create the fixture, generate a report, validate findings, and submit a human review.
+
 To review your own change, make a directory with `change.diff` (from `git diff BASE...HEAD`) and `pr.json`, using [the example](examples/payment-client/pr.json) as a template.
 
 The exit code is 0 whenever a review is produced, whatever it recommends, and 2 for invalid input. Use `--expect-head SHA` to reject a stale fixture.
