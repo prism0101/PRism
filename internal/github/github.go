@@ -18,9 +18,10 @@ import (
 )
 
 const (
-	timeout  = time.Minute // for all requests together
-	perPage  = 100
-	maxPages = 30 // GitHub lists at most 3,000 files
+	timeout       = time.Minute      // for the change itself, all requests together
+	checksTimeout = 20 * time.Second // for its checks, so slow ones cannot use up the time above
+	perPage       = 100
+	maxPages      = 30 // GitHub lists at most 3,000 files
 )
 
 // The host is fixed, so a pasted URL cannot send the token anywhere else.
@@ -31,6 +32,7 @@ type Source struct {
 	api, repo, number, token string
 	client                   *http.Client
 	log                      io.Writer
+	checksTimeout            time.Duration
 }
 
 // New accepts a pull request URL. token may be empty for public repositories.
@@ -40,7 +42,7 @@ func New(url, token string, log io.Writer) (*Source, error) {
 		return nil, errors.New("not a GitHub pull request URL; expected https://github.com/OWNER/REPO/pull/NUMBER")
 	}
 	return &Source{
-		api: "https://api.github.com", repo: m[1] + "/" + m[2], number: m[3], token: token, log: log,
+		api: "https://api.github.com", repo: m[1] + "/" + m[2], number: m[3], token: token, log: log, checksTimeout: checksTimeout,
 		client: &http.Client{CheckRedirect: sameHost},
 	}, nil
 }
@@ -61,8 +63,8 @@ type pull struct {
 }
 
 // Load fetches the pull request. It fails rather than mix two revisions or review part of a diff.
-func (s *Source) Load(ctx context.Context) (prism.PullRequest, error) {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
+func (s *Source) Load(parent context.Context) (prism.PullRequest, error) {
+	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 	var none prism.PullRequest
 	path := "/pulls/" + s.number
@@ -97,8 +99,10 @@ func (s *Source) Load(ctx context.Context) (prism.PullRequest, error) {
 	if err := pr.Validate(); err != nil {
 		return none, fmt.Errorf("unexpected GitHub response: %w", err)
 	}
-	pr.Checks = s.checks(ctx, pr.HeadSHA)
-	if err := ctx.Err(); err != nil {
+	checksCtx, cancelChecks := context.WithTimeout(parent, s.checksTimeout)
+	defer cancelChecks()
+	pr.Checks = s.checks(checksCtx, pr.HeadSHA)
+	if err := parent.Err(); err != nil { // the caller gave up; a checks timeout alone is only a gap
 		return none, fmt.Errorf("reading from GitHub: %w", err)
 	}
 	return pr, pr.Validate()
@@ -127,6 +131,14 @@ type checkRun struct {
 	Status     string
 	Conclusion string
 	App        struct{ Slug string }
+	CheckSuite struct{ ID int64 } `json:"check_suite"`
+}
+
+// workflow identifies what started a GitHub Actions run. Equal values mean a re-run.
+type workflow struct {
+	ID     int64  `json:"workflow_id"`
+	Event  string `json:"event"`
+	Branch string `json:"head_branch"`
 }
 
 // checks returns check runs and commit statuses for the head commit. Results that cannot be read
@@ -156,12 +168,6 @@ func (s *Source) checks(ctx context.Context, sha string) []prism.Check {
 			break
 		}
 	}
-	for _, r := range runs {
-		if !superseded(r, runs) {
-			add(r.Name, runStatus(r))
-		}
-	}
-
 	for page := 1; ; page++ {
 		var batch struct {
 			Statuses []struct{ Context, State string }
@@ -180,18 +186,70 @@ func (s *Source) checks(ctx context.Context, sha string) []prism.Check {
 			break
 		}
 	}
+
+	var workflows map[int64]workflow
+	if slices.ContainsFunc(runs, func(r checkRun) bool { return slices.ContainsFunc(runs, r.mayBeRerunAs) }) {
+		var err error
+		if workflows, err = s.workflows(ctx, sha); err != nil {
+			fmt.Fprintf(s.log, "prism-review: could not tell re-runs apart, so older failures are kept: %v\n", err)
+		}
+	}
+	for _, r := range runs {
+		if !superseded(r, runs, workflows) {
+			add(r.Name, runStatus(r))
+		}
+	}
 	slices.SortStableFunc(checks, func(a, b prism.Check) int {
 		return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.Status, b.Status))
 	})
 	return checks
 }
 
-// superseded reports whether r was cancelled and a newer run of the same check exists, which is
-// what concurrency limits leave behind. Any other repeat is kept: two workflows can share a job
-// name, and dropping one could hide a failure.
-func superseded(r checkRun, runs []checkRun) bool {
-	return r.Conclusion == "cancelled" && slices.ContainsFunc(runs, func(o checkRun) bool {
-		return o.ID > r.ID && o.Name == r.Name && o.App == r.App && o.Conclusion != "cancelled"
+// workflows maps check suites to the workflow that made them. One page is enough: a suite missing
+// from it only means that its failures are kept.
+func (s *Source) workflows(ctx context.Context, sha string) (map[int64]workflow, error) {
+	var batch struct {
+		Runs []struct {
+			workflow
+			Suite        int64      `json:"check_suite_id"`
+			PullRequests []struct{} `json:"pull_requests"`
+		} `json:"workflow_runs"`
+	}
+	if err := s.getJSON(ctx, fmt.Sprintf("/actions/runs?head_sha=%s&per_page=%d", sha, perPage), &batch); err != nil {
+		return nil, err
+	}
+	found := map[int64]workflow{}
+	for _, r := range batch.Runs {
+		// With several pull requests on one commit, a run may have tested another one's merge.
+		if r.Suite != 0 && r.ID != 0 && len(r.PullRequests) < 2 {
+			found[r.Suite] = r.workflow
+		}
+	}
+	return found, nil
+}
+
+func (r checkRun) sameCheck(newer checkRun) bool {
+	return newer.ID > r.ID && newer.Name == r.Name && newer.App == r.App
+}
+
+// mayBeRerunAs reports whether r failed and newer looks like a finished re-run of it. Only the
+// workflow can settle it, because two workflows can share a job name.
+func (r checkRun) mayBeRerunAs(newer checkRun) bool {
+	status := runStatus(newer)
+	return r.sameCheck(newer) && r.App.Slug == "github-actions" && r.CheckSuite != newer.CheckSuite &&
+		runStatus(r) == "failed" && (status == "passed" || status == "failed")
+}
+
+// superseded reports whether a newer run replaces r: either r was cancelled, which is what
+// concurrency limits leave behind, or r failed and the same workflow ran again. Any other repeat is
+// kept, because dropping it could hide a failure.
+func superseded(r checkRun, runs []checkRun, workflows map[int64]workflow) bool {
+	return slices.ContainsFunc(runs, func(o checkRun) bool {
+		if r.Conclusion == "cancelled" {
+			return r.sameCheck(o) && o.Conclusion != "cancelled"
+		}
+		was, known := workflows[r.CheckSuite.ID]
+		return known && r.mayBeRerunAs(o) && workflows[o.CheckSuite.ID] == was
 	})
 }
 
@@ -201,10 +259,10 @@ func runStatus(r checkRun) string {
 		return "passed"
 	case "failure", "timed_out", "startup_failure":
 		return "failed"
-	case "skipped":
-		return "not_run"
+	case "skipped", "neutral":
+		return r.Conclusion
 	}
-	return "unavailable" // still running, cancelled, neutral, stale or waiting for someone
+	return "unavailable" // still running, cancelled, stale or waiting for someone
 }
 
 func commitStatus(state string) string {

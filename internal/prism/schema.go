@@ -10,7 +10,7 @@ import (
 )
 
 // SchemaVersion must change whenever the JSON output changes shape.
-const SchemaVersion = "0.2"
+const SchemaVersion = "0.3"
 
 // Recommendation statuses.
 const (
@@ -20,9 +20,10 @@ const (
 )
 
 var (
-	severities    = []string{"critical", "high", "medium", "low", "info"} // most severe first
-	confidences   = []string{"high", "medium", "low"}
-	checkStatuses = []string{"passed", "failed", "unavailable", "not_run"}
+	severities  = []string{"critical", "high", "medium", "low", "info"} // most severe first
+	confidences = []string{"high", "medium", "low"}
+	// "skipped" and "neutral" are deliberate outcomes. "not_run" and "unavailable" are missing evidence.
+	checkStatuses = []string{"passed", "failed", "skipped", "neutral", "unavailable", "not_run"}
 )
 
 // Evidence is one line of the reviewed head revision.

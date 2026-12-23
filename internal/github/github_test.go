@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sredeepak/PRism/internal/prism"
 )
@@ -150,10 +151,98 @@ func TestChecks(t *testing.T) {
 		}
 	}
 	want := []string{"ci/a=passed", "ci/b=failed", "ci/c=unavailable", "dup=passed", "late-cancel=passed", "late-cancel=unavailable",
-		"new-kind=unavailable", "other-app=passed", "other-app=unavailable", "running=unavailable", "same-name=failed", "same-name=passed", "skip=not_run", "slow=failed"}
+		"new-kind=unavailable", "other-app=passed", "other-app=unavailable", "running=unavailable", "same-name=failed", "same-name=passed", "skip=skipped", "slow=failed"}
 	if !slices.Equal(got, want) || log.Len() != 0 {
 		t.Errorf("got  %v\nwant %v\nlog %q", got, want, log)
 	}
+}
+
+func TestReruns(t *testing.T) {
+	const workflows = "/actions/runs"
+	run := func(id, suite int, conclusion string) string {
+		return fmt.Sprintf(`{"id":%d,"name":"lint","conclusion":%q,"app":{"slug":"github-actions"},"check_suite":{"id":%d}}`, id, conclusion, suite)
+	}
+	origin := func(suite, workflow int, event, branch, prs string) string {
+		return fmt.Sprintf(`{"check_suite_id":%d,"workflow_id":%d,"event":%q,"head_branch":%q,"pull_requests":[%s]}`, suite, workflow, event, branch, prs)
+	}
+	first := origin(1, 5, "pull_request", "b", "{}")
+	failPass := run(1, 1, "failure") + "," + run(2, 2, "success")
+	for name, tc := range map[string]struct {
+		runs, origins, want string
+		lookups             int
+	}{
+		"re-run passed":         {failPass, first + "," + origin(2, 5, "pull_request", "b", "{}"), "passed", 1},
+		"re-run failed":         {run(1, 1, "success") + "," + run(2, 2, "failure"), "", "failed passed", 0},
+		"re-run skipped":        {run(1, 1, "failure") + "," + run(2, 2, "skipped"), "", "failed skipped", 0},
+		"same run":              {run(1, 1, "failure") + "," + run(2, 1, "success"), "", "failed passed", 0},
+		"other workflow":        {failPass, first + "," + origin(2, 6, "pull_request", "b", "{}"), "failed passed", 1},
+		"other event":           {failPass, first + "," + origin(2, 5, "push", "b", "{}"), "failed passed", 1},
+		"other branch":          {failPass, first + "," + origin(2, 5, "pull_request", "c", "{}"), "failed passed", 1},
+		"several pull requests": {failPass, origin(1, 5, "pull_request", "b", "{},{}") + "," + origin(2, 5, "pull_request", "b", "{},{}"), "failed passed", 1},
+		"unknown workflow":      {failPass, "", "failed passed", 1},
+	} {
+		s, _, seen := fake(t, map[string]string{
+			"/commits/HEAD/check-runs": `{"check_runs":[` + tc.runs + `]}`, workflows: `{"workflow_runs":[` + tc.origins + `]}`,
+		})
+		pr, err := s.Load(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, c := range pr.Checks {
+			got = append(got, c.Status)
+		}
+		lookups := 0
+		for _, r := range *seen {
+			if strings.HasSuffix(r.URL.Path, workflows) {
+				lookups++
+				if r.URL.Query().Get("head_sha") != head {
+					t.Errorf("%s: looked up %s", name, r.URL)
+				}
+			}
+		}
+		if strings.Join(got, " ") != tc.want || lookups != tc.lookups {
+			t.Errorf("%s: got %v with %d lookups", name, got, lookups)
+		}
+	}
+
+	s, log, _ := fake(t, map[string]string{"/commits/HEAD/check-runs": `{"check_runs":[` + failPass + `]}`, workflows: "403"})
+	pr, err := s.Load(context.Background())
+	if err != nil || len(pr.Checks) != 2 || !strings.Contains(log.String(), "older failures are kept") {
+		t.Errorf("failed lookup: %v, %v, log %q", err, pr.Checks, log)
+	}
+}
+
+// TestSlowChecksAreAGap: the change was read, so slow checks must not discard the review.
+func TestSlowChecksAreAGap(t *testing.T) {
+	s, log, _ := fake(t, nil)
+	s.checksTimeout = 50 * time.Millisecond
+	s.client.Transport = slowChecks{}
+	pr, err := s.Load(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := prism.Build(context.Background(), pr, nil)
+	if len(r.VerificationGaps) == 0 || r.Recommendation.Status == prism.NoBlocking || !strings.Contains(log.String(), "deadline exceeded") {
+		t.Errorf("gaps %q, %s, log %q", r.VerificationGaps, r.Recommendation.Status, log)
+	}
+
+	s.checksTimeout = time.Minute
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	if _, err := s.Load(ctx); err == nil {
+		t.Error("a read the caller stopped during checks succeeded")
+	}
+}
+
+type slowChecks struct{}
+
+func (slowChecks) RoundTrip(r *http.Request) (*http.Response, error) {
+	if strings.Contains(r.URL.Path, "/commits/") {
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	}
+	return http.DefaultTransport.RoundTrip(r)
 }
 
 // TestUnreadableChecksAreAGap: a token without access to checks must not make a PR look clean.

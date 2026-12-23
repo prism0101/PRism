@@ -163,6 +163,8 @@ func verificationGaps(pr PullRequest, changes []FileChange) []string {
 	gaps := []string{}
 	if len(pr.Checks) == 0 {
 		gaps = append(gaps, "No check results were supplied, so test status is unknown.")
+	} else if !slices.ContainsFunc(pr.Checks, func(c Check) bool { return c.Status != "skipped" && c.Status != "neutral" }) {
+		gaps = append(gaps, "Every supplied check was skipped or neutral, so test status is unknown.")
 	}
 	for _, c := range pr.Checks {
 		if !current(c, pr.HeadSHA) {
@@ -224,7 +226,7 @@ func recommend(pr PullRequest, findings []Finding, gaps []string, unreviewed boo
 		status = Investigate
 	}
 	if len(reasons) == 0 {
-		reasons = append(reasons, "No rule matched and supplied checks passed; this is not proof of safety")
+		reasons = append(reasons, "No rule matched and no supplied check failed; this is not proof of safety")
 	}
 	return Recommendation{Status: status, Reasons: reasons, Advisory: true}
 }
