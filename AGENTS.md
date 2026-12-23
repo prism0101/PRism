@@ -24,7 +24,7 @@ This is an early-stage repository. **Implemented:** the offline part of item 1, 
 3. Extend to additional repository providers/languages, dependency analysis, configurable review policies and authorized deployment/incident feedback.
 4. Validate via reproducible public benchmarks, developer comprehension and production-outcome studies; scale with bounded retrieval and incremental indexing, not whole-history prompts.
 
-Do not build a large orchestration platform, dashboard, vector database or autonomous agents unless justified by a concrete use case. Start small and modular. Technology choices are not yet binding; document trade-offs and decisions before introducing heavyweight dependencies.
+Do not build a large orchestration platform, dashboard, vector database or autonomous agents unless justified by a concrete use case. Start small and modular. The core is written in Go (see [decision 0002](docs/decisions/0002-go.md)); other technology choices are not yet binding; document trade-offs and decisions before introducing heavyweight dependencies.
 
 ## Review contract
 For each PR: identify the base/head revisions and changed files; retrieve the minimum relevant authorized context; explain intent separately from inferred behavior; summarize important code changes; identify credible risks and counterexamples; report verification evidence and missing checks; suggest proportionate next steps, with a clear advisory merge recommendation.
@@ -48,10 +48,10 @@ See [development skill](.agents/skills/prism-development/SKILL.md).
 - Validate/sanitize model output before publishing. Do not grant model output direct tool authority or allow it to modify merge policies.
 
 ## Commands
-Python 3.11+; no runtime dependencies. Run from the repository root:
-- Set up: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`
-- Test: `.venv/bin/python -m pytest`
-- Try it: `.venv/bin/prism-review examples/payment-client --learn`
+Go 1.24+, standard library only. Run from the repository root:
+- Test: `go vet ./... && go test ./...`
+- Fuzz after changing parsing or redaction: `go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 30s`
+- Try it: `go run ./cmd/prism-review --learn examples/payment-client`
 
 ## Definition of done
 A change is small, understandable, tested, documented, secure by default, compatible with the current architecture, and faithful to the human-understanding/learning/reliability mission. New features have explicit acceptance criteria and known limitations. Proposed capabilities are clearly distinguished from implemented ones.

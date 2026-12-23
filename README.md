@@ -10,14 +10,14 @@ More code reviews do not necessarily mean more human understanding. PRism aims t
 
 ## Try it
 
-Requires Python 3.11 or later. There are no runtime dependencies, and it makes no network calls.
+Requires Go 1.24 or later. It uses only the standard library and makes no network calls.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
+go build -o prism-review ./cmd/prism-review
 ```
 
 ```bash
-.venv/bin/prism-review examples/payment-client --learn --model-response examples/payment-client/model-response.json
+./prism-review --learn --model-response examples/payment-client/model-response.json examples/payment-client
 ```
 
 The example is synthetic, and its model response is a hand-written file, not real model output. Leave out `--model-response` for rules only, or add `--format json` for the versioned schema.
@@ -43,7 +43,7 @@ Known limitations:
 - Without a model, the walkthrough describes what changed structurally, not what it means.
 - A valid citation proves that a model quoted a real line, not that its claim is right.
 - Secret redaction is best effort. Do not rely on it to make private code safe to share.
-- JSON output is redacted but not escaped; anything displaying it must treat it as untrusted.
+- JSON output is redacted but not escaped for Markdown; anything displaying it must treat it as untrusted.
 
 Design choices are recorded in [docs/decisions](docs/decisions/0001-offline-mvp.md).
 

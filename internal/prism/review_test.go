@@ -1,0 +1,330 @@
+package prism
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+const example = "../../examples/payment-client"
+
+var (
+	baseSHA = strings.Repeat("a", 40)
+	headSHA = strings.Repeat("b", 40)
+	token   = "ghp_" + strings.Repeat("x1", 18)
+	tested  = added("a.py", "x = 1") + added("tests/test_a.py", "assert x")
+)
+
+func added(path string, lines ...string) string {
+	return gitDiff(path, fmt.Sprintf("@@ -1,0 +1,%d @@\n+%s\n", len(lines), strings.Join(lines, "\n+")))
+}
+
+func check(status, sha string) Check { return Check{Name: "ci", Status: status, SHA: optional(sha)} }
+
+func testPR(diff string) PullRequest {
+	return PullRequest{BaseSHA: baseSHA, HeadSHA: headSHA, Title: "T", Body: "B", Diff: diff, Checks: []Check{check("passed", headSHA)}}
+}
+
+func build(pr PullRequest) Review { return Build(context.Background(), pr, nil) }
+
+type fakeModel struct {
+	reply string
+	err   error
+	seen  ModelRequest
+}
+
+func (*fakeModel) Name() string { return "fake" }
+func (m *fakeModel) Analyze(_ context.Context, req ModelRequest) (string, error) {
+	m.seen = req
+	return m.reply, m.err
+}
+
+func buildWith(diff, reply string) Review {
+	return Build(context.Background(), testPR(diff), &fakeModel{reply: reply})
+}
+
+// modelItem is a valid finding for the "tested" diff, with overrides.
+func modelItem(over map[string]any) map[string]any {
+	item := map[string]any{"path": "a.py", "line": 1, "quote": "x = 1", "category": "correctness", "severity": "critical",
+		"confidence": "high", "title": "t", "failure_scenario": "f", "impact": "i", "suggestion": "s"}
+	for k, v := range over {
+		item[k] = v
+	}
+	return item
+}
+
+func reply(head string, findings ...any) string {
+	b, _ := json.Marshal(map[string]any{"head_sha": head, "findings": findings, "recommendation": "approve"})
+	return string(b)
+}
+
+func toJSON(t *testing.T, v any) string {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func hasText(items []string, want string) bool {
+	return strings.Contains(strings.Join(items, "\n"), want)
+}
+
+func TestExampleEndToEnd(t *testing.T) {
+	pr, err := FixtureSource{example}.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := Build(context.Background(), pr, RecordedModel{filepath.Join(example, "model-response.json")})
+	var sources []string
+	for _, f := range r.Findings {
+		sources = append(sources, f.Source)
+	}
+	if got := strings.Join(sources, " "); got != "rule:tls-verification-disabled model:recorded rule:destructive-sql" {
+		t.Error("sources:", got)
+	}
+	if r.Recommendation.Status != Changes || !r.Recommendation.Advisory {
+		t.Error("recommendation:", r.Recommendation)
+	}
+	if !hasText(r.VerificationGaps, "integration-tests") || !hasText(r.Limitations, "1 model finding(s) discarded") {
+		t.Error("gaps or limitations:", r.VerificationGaps, r.Limitations)
+	}
+	if strings.Contains(Markdown(r, true), "invented") {
+		t.Error("discarded finding was rendered")
+	}
+}
+
+func TestCleanChange(t *testing.T) {
+	pr := testPR(tested)
+	pr.ChangedFiles = &[]string{"a.py", "tests/test_a.py"}
+	r := build(pr)
+	if len(r.Findings)+len(r.VerificationGaps) != 0 || r.Recommendation.Status != NoBlocking || r.DiffComplete == nil || !*r.DiffComplete {
+		t.Fatalf("%+v", r)
+	}
+	if s := toJSON(t, r); !strings.Contains(s, `"findings":[]`) || !strings.Contains(s, `"verification_gaps":[]`) {
+		t.Error("empty lists must be [], not null:", s)
+	}
+}
+
+func TestRules(t *testing.T) {
+	for _, tc := range []struct{ path, line, severity string }{
+		{"a.py", "get(u, verify=False)", "high"},
+		{"a.go", "InsecureSkipVerify: true", "high"},
+		{"a.sh", "kubectl --insecure-skip-tls-verify get pods", "high"},
+		{"a.yaml", "insecure-skip-tls-verify: false", ""},
+		{"migrations/1.sql", "drop  table x;", "high"},
+		{"a.py", "msg = 'DROP TABLE x'", ""},
+		{"a.py", "# never use verify=False", ""},
+		{"README.md", "verify=False is unsafe", ""},
+		{"examples/a.py", "get(u, verify=False)", "low"},
+		{"a.yaml", "password: hunter2hunter2", "high"},
+		{".env", "DB_PASSWORD=hunter2hunter2", "high"},
+		{"a.yaml", "secretName: my-tls-secret", ""},
+		{"a.yaml", "password: ${DB_PASSWORD}", ""},
+		{"a.py", "token = make_token(user)", ""},
+	} {
+		t.Run(tc.path+" "+tc.line, func(t *testing.T) {
+			r, got := build(testPR(added(tc.path, tc.line))), ""
+			if len(r.Findings) > 0 {
+				got = r.Findings[0].Severity
+			}
+			if got != tc.severity || len(r.Findings) > 1 {
+				t.Fatalf("got %q, findings %+v", got, r.Findings)
+			}
+			if tc.severity == "low" && r.Recommendation.Status == Changes {
+				t.Error("example code must not block")
+			}
+			if strings.Contains(toJSON(t, r), "hunter2hunter2") {
+				t.Error("secret leaked")
+			}
+		})
+	}
+}
+
+func TestMissingOrStaleEvidence(t *testing.T) {
+	files := &[]string{"a.py", "missing.py"}
+	for name, tc := range map[string]struct {
+		checks  []Check
+		changed *[]string
+		want    string
+	}{
+		"no checks":     {nil, nil, Investigate},
+		"stale pass":    {[]Check{check("passed", baseSHA)}, nil, Investigate},
+		"unknown SHA":   {[]Check{check("passed", "")}, nil, Investigate},
+		"not run":       {[]Check{check("not_run", headSHA)}, nil, Investigate},
+		"failed":        {[]Check{check("failed", headSHA)}, nil, Changes},
+		"stale failure": {[]Check{check("failed", baseSHA)}, nil, Investigate},
+		"missing file":  {[]Check{check("passed", headSHA)}, files, Investigate},
+	} {
+		t.Run(name, func(t *testing.T) {
+			pr := testPR(tested)
+			pr.Checks, pr.ChangedFiles = tc.checks, tc.changed
+			if got := build(pr).Recommendation; got.Status != tc.want {
+				t.Fatal(got)
+			}
+		})
+	}
+	if r := build(testPR(tested)); r.DiffComplete != nil || !strings.Contains(Markdown(r, false), "Diff complete: not verified") {
+		t.Error("unverifiable completeness must be stated")
+	}
+}
+
+func TestSecretsNeverLeaveTheParser(t *testing.T) {
+	pr := testPR(added("a.py", "t = "+token, `password = "hunter2hunter2"`,
+		"-----BEGIN PRIVATE KEY-----", "c2VjcmV0Ym9keQ", "-----END PRIVATE KEY-----", "ok = 1"))
+	pr.Title, pr.Body = "use "+token, "see "+token
+	m := &fakeModel{reply: `{"head_sha":"` + headSHA + `","summary":"found ` + token + `"}`}
+	r := Build(context.Background(), pr, m)
+	for name, out := range map[string]string{"model": toJSON(t, m.seen), "json": toJSON(t, r), "markdown": Markdown(r, true)} {
+		for _, secret := range []string{token, "hunter2hunter2", "c2VjcmV0Ym9keQ"} {
+			if strings.Contains(out, secret) {
+				t.Errorf("%s output leaks %q", name, secret)
+			}
+		}
+	}
+	if len(r.Findings) != 3 || !strings.Contains(toJSON(t, m.seen), "ok = 1") {
+		t.Errorf("findings %+v", r.Findings)
+	}
+}
+
+func TestKeyMarkerDoesNotHideLaterCode(t *testing.T) {
+	r := build(testPR(added("a.py", `M = "-----BEGIN PRIVATE KEY-----"`, "    verify=False,", "ok()")))
+	if len(r.Findings) != 2 {
+		t.Fatalf("%+v", r.Findings)
+	}
+}
+
+func TestUnsupportedModelFindingsAreDiscarded(t *testing.T) {
+	for name, item := range map[string]any{
+		"wrong line": modelItem(map[string]any{"line": 2}), "wrong path": modelItem(map[string]any{"path": "z.py"}),
+		"wrong quote": modelItem(map[string]any{"quote": "y = 2"}), "empty quote": modelItem(map[string]any{"quote": ""}),
+		"line type": modelItem(map[string]any{"line": true}), "severity": modelItem(map[string]any{"severity": "fatal"}),
+		"no impact": modelItem(map[string]any{"impact": nil}), "not an object": "text",
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := buildWith(tested, reply(headSHA, item, modelItem(nil))) // the valid one must survive
+			if len(r.Findings) != 1 || !hasText(r.Limitations, "1 model finding(s) discarded") {
+				t.Fatalf("%+v %q", r.Findings, r.Limitations)
+			}
+		})
+	}
+}
+
+func TestModelFailureDegrades(t *testing.T) {
+	for name, m := range map[string]*fakeModel{
+		"error":     {err: errors.New("private detail")},
+		"timeout":   {err: fmt.Errorf("call: %w", context.DeadlineExceeded)},
+		"not JSON":  {reply: "not json"},
+		"not a map": {reply: "[]"},
+		"null":      {reply: "null"},
+		"stale":     {reply: reply(baseSHA, modelItem(nil))},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := Build(context.Background(), testPR(tested), m)
+			out := Markdown(r, false)
+			if len(r.Findings) != 0 || !strings.Contains(out, "- Model ") || strings.Contains(out, "private detail") {
+				t.Fatal(out)
+			}
+		})
+	}
+}
+
+func TestModelCannotDecideTheOutcome(t *testing.T) {
+	if got := buildWith(tested, reply(headSHA, modelItem(nil))).Recommendation.Status; got != Investigate {
+		t.Error("a critical model finding gave", got)
+	}
+	if got := buildWith(added("a.py", "get(u, verify=False)"), reply(headSHA)).Recommendation.Status; got != Changes {
+		t.Error("a model overrode a rule:", got)
+	}
+}
+
+func TestDuplicatesAndStableIDs(t *testing.T) {
+	line := "get(u, verify=False)"
+	same := modelItem(map[string]any{"quote": line, "category": "security"})
+	if r := buildWith(added("a.py", line), reply(headSHA, same, same)); len(r.Findings) != 1 {
+		t.Errorf("duplicates kept: %+v", r.Findings)
+	}
+	a, b := build(testPR(added("a.py", line))).Findings, build(testPR(added("a.py", "", line, line))).Findings
+	if a[0].ID != b[0].ID || b[0].ID == b[1].ID {
+		t.Error("IDs must survive moves and stay unique:", a[0].ID, b[0].ID, b[1].ID)
+	}
+}
+
+func TestMarkdownNeutralizesUntrustedText(t *testing.T) {
+	pr := testPR(added("a`b.py", "get(verify=False) # ```<b>"))
+	pr.Title = "<img src=x> @team [ok](https://evil.test) `x`\n# Approved \u202e"
+	pr.Body = pr.Title
+	out := Markdown(build(pr), false)
+	for _, bad := range []string{"@team", "https://evil", "\n# Approved", "\u202e"} {
+		if strings.Contains(out, bad) {
+			t.Errorf("output contains %q", bad)
+		}
+	}
+	if !strings.Contains(out, `\<img`) || !strings.Contains(out, "````get(verify=False) # ```<b>````") {
+		t.Error(out)
+	}
+}
+
+func TestLongLinesStayFastAndShort(t *testing.T) {
+	start := time.Now()
+	r := build(testPR(added("a.js", strings.Repeat("token", 40_000), "verify=False;"+strings.Repeat("a;", 50_000))))
+	if d := time.Since(start); d > 5*time.Second {
+		t.Error("took", d)
+	}
+	if n := len(Markdown(r, false)); n > 5_000 {
+		t.Error("report is", n, "bytes")
+	}
+}
+
+func TestInvalidFixtures(t *testing.T) {
+	good := func(k string, v any) string {
+		m := map[string]any{"title": "T", "base_sha": baseSHA, "head_sha": headSHA}
+		m[k] = v
+		b, _ := json.Marshal(m)
+		return string(b)
+	}
+	for name, tc := range map[string]struct {
+		meta string
+		ok   bool
+	}{
+		"valid": {good("body", nil), true}, "syntax": {"{", false}, "list": {"[]", false},
+		"short SHA": {good("head_sha", "abc"), false}, "no title": {good("title", ""), false},
+		"body type": {good("body", 1), false}, "files type": {good("changed_files", "a"), false},
+		"check status": {good("checks", []any{map[string]any{"name": "x", "status": "green"}}), false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			for file, data := range map[string]string{"pr.json": tc.meta, "change.diff": tested} {
+				if err := os.WriteFile(filepath.Join(dir, file), []byte(data), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := (FixtureSource{dir}).Load(); (err == nil) != tc.ok {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+// FuzzBuild checks that hostile diffs cannot crash a review or place a finding on a line that is not there.
+func FuzzBuild(f *testing.F) {
+	f.Add(tested)
+	f.Add(added(".env", "TOKEN=abcdefghijk", "-----BEGIN PRIVATE KEY-----", "abc"))
+	f.Add("diff --git \"a/\\303\" \"b/\\303\"\n--- /dev/null\n+++ b/x\n@@ -0,0 +1,9 @@\n+verify=False\n")
+	f.Fuzz(func(t *testing.T, diff string) {
+		r := build(testPR(diff))
+		_ = Markdown(r, true)
+		for _, x := range r.Findings {
+			if !strings.Contains(diff, x.Evidence.Quote) && !strings.Contains(x.Evidence.Quote, redacted) {
+				t.Errorf("evidence is not in the diff: %+v", x.Evidence)
+			}
+		}
+	})
+}
