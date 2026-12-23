@@ -385,7 +385,7 @@ function draw(job){
     part('What you can learn',facts(p.inferred_learning.map(c=>'<h3>'+esc(c.concept)+'</h3><p>'+esc(c.explanation)+'</p><p><b>Trade-off:</b> '+esc(c.trade_off)+'</p>')))+
     part('Before merging','<div class="box pad"><p class="muted">Tick the checks you want in your brief. No tests run here.</p>'+tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'">'+esc(t)+'</label>').join('')+'</div>')+
     part('Limits of this review','<div class="box pad">'+bullets([...p.verification_gaps,...p.limitations])+'</div>')+
-    '<p class="muted" style="margin-top:16px"><small>'+(p.explained_by?'Explanations were written by '+esc(p.explained_by)+' and can be wrong. The code shown comes from the pull request itself. ':'')+'PRism never approves or merges. That decision is yours.</small></p>';
+    '<p class="muted" style="margin-top:16px"><small>'+(p.explained_by?'The code shown comes from the pull request itself. ':'')+'PRism never approves or merges. That decision is yours.</small></p>';
   for(const b of $('r-body').querySelectorAll('[data-task]'))b.onchange=()=>b.checked?shown.done.add(+b.dataset.task):shown.done.delete(+b.dataset.task);
 }
 // Opens a hosted review and checks on it until it finishes or the reader leaves the page.
