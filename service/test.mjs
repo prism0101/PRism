@@ -123,7 +123,8 @@ try {
   for (const repo of ['moved', 'gone']) assert.match((await finish(call, 'github:1', (await call('submit', 'github:1', pr(1, repo))).id)).error, /could not read/)
   assert.equal(calls(), 1)
   assert.ok(!seen.some(r => r.host === 'evil.example'))
-  assert.equal((await call('list', 'github:1')).left, 2)
+  const listed = await call('list', 'github:1')
+  assert.deepEqual([listed.left, listed.daily], [2, 3])
 
   // A provider error still gives the code walkthrough, says why, and is not reused.
   claude = 401
