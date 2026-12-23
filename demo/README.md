@@ -1,6 +1,6 @@
 # PRism review workspace
 
-Deploy this directory as a Vercel Node project with the included vercel.json. Only public/ is a static output directory. Keep workspace.html outside public/. The server checks a signed-in session before serving the workspace. The open-source example code remains public.
+Deploy this directory as a Vercel Node project with the included vercel.json. Only public/ is a static output directory. Keep workspace.html and signin.html outside public/. The server checks a signed-in session before serving the workspace. The open-source example code remains public.
 
 ## Setup
 
