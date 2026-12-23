@@ -23,10 +23,10 @@
 PRism turns a pull request diff into a review you can check against the code. See what changed, follow the evidence behind a finding, and decide what to test before merging. It works with changes written by people or AI.
 
 <p align="center">
-  <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer-poster.jpg" width="720" alt="Watch the PRism explainer video (1 minute 13 seconds, narrated with captions)"></a>
+  <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer.gif" width="800" alt="Captioned walkthrough of a PRism review: code before and after, the concept behind it, production risks and a pre-merge checklist"></a>
 </p>
 
-The video's sample explanations are hand-written, and its narration is AI-generated.
+**[Watch with sound (1:13)](docs/assets/prism-explainer.mp4)**. The sample explanations are hand-written, and the narration is AI-generated.
 
 ## Quick start
 
