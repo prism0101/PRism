@@ -1,6 +1,7 @@
 package prism
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,7 +13,8 @@ import (
 	"strings"
 )
 
-const maxBytes = 5_000_000
+// MaxBytes limits each input, whether read from disk or from a host.
+const MaxBytes = 5_000_000
 
 var fullSHA = regexp.MustCompile(`^[0-9a-f]{40}(?:[0-9a-f]{24})?$`)
 
@@ -25,16 +27,37 @@ type PullRequest struct {
 	ChangedFiles     *[]string // the host's own list, used to detect a truncated diff; nil if unknown
 }
 
-// Source loads a pull request. Host adapters implement it; only FixtureSource exists today.
+// Source loads a pull request. Host adapters implement it.
 type Source interface {
-	Load() (PullRequest, error)
+	Load(context.Context) (PullRequest, error)
+}
+
+// Validate checks what the review relies on. Every Source must call it.
+func (pr PullRequest) Validate() error {
+	switch {
+	case strings.TrimSpace(pr.Title) == "":
+		return errors.New("title must be a non-empty string")
+	case !fullSHA.MatchString(pr.BaseSHA):
+		return errors.New("base_sha must be a full lowercase commit SHA")
+	case !fullSHA.MatchString(pr.HeadSHA):
+		return errors.New("head_sha must be a full lowercase commit SHA")
+	}
+	for _, c := range pr.Checks {
+		if c.Name == "" {
+			return errors.New("each check needs a name")
+		}
+		if !slices.Contains(checkStatuses, c.Status) {
+			return fmt.Errorf("check status must be one of %s", strings.Join(checkStatuses, ", "))
+		}
+	}
+	return nil
 }
 
 // FixtureSource is a directory holding pr.json (metadata) and change.diff (git unified diff).
 type FixtureSource struct{ Dir string }
 
 // Load reads and validates the fixture.
-func (s FixtureSource) Load() (PullRequest, error) {
+func (s FixtureSource) Load(context.Context) (PullRequest, error) {
 	var none PullRequest
 	raw, err := readLimited(filepath.Join(s.Dir, "pr.json"))
 	if err != nil {
@@ -51,30 +74,18 @@ func (s FixtureSource) Load() (PullRequest, error) {
 	if err := json.Unmarshal([]byte(raw), &meta); err != nil {
 		return none, fmt.Errorf("pr.json is invalid: %w", err)
 	}
-	switch {
-	case strings.TrimSpace(meta.Title) == "":
-		return none, errors.New("title must be a non-empty string")
-	case !fullSHA.MatchString(meta.BaseSHA):
-		return none, errors.New("base_sha must be a full lowercase commit SHA")
-	case !fullSHA.MatchString(meta.HeadSHA):
-		return none, errors.New("head_sha must be a full lowercase commit SHA")
-	}
-	for _, c := range meta.Checks {
-		if c.Name == "" {
-			return none, errors.New("each check needs a name")
-		}
-		if !slices.Contains(checkStatuses, c.Status) {
-			return none, fmt.Errorf("check status must be one of %s", strings.Join(checkStatuses, ", "))
-		}
-	}
 	diff, err := readLimited(filepath.Join(s.Dir, "change.diff"))
 	if err != nil {
 		return none, err
 	}
-	return PullRequest{
+	pr := PullRequest{
 		BaseSHA: meta.BaseSHA, HeadSHA: meta.HeadSHA, Title: meta.Title, Body: meta.Body,
 		Diff: diff, Checks: meta.Checks, ChangedFiles: meta.ChangedFiles,
-	}, nil
+	}
+	if err := pr.Validate(); err != nil {
+		return none, err
+	}
+	return pr, nil
 }
 
 func readLimited(path string) (string, error) {
@@ -83,12 +94,12 @@ func readLimited(path string) (string, error) {
 		return "", err
 	}
 	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
+	data, err := io.ReadAll(io.LimitReader(f, MaxBytes+1))
 	if err != nil {
 		return "", err
 	}
-	if len(data) > maxBytes {
-		return "", fmt.Errorf("%s is larger than the %d byte limit", path, maxBytes)
+	if len(data) > MaxBytes {
+		return "", fmt.Errorf("%s is larger than the %d byte limit", path, MaxBytes)
 	}
 	return strings.ToValidUTF8(string(data), "\uFFFD"), nil
 }

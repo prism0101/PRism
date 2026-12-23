@@ -13,7 +13,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
-  <a href="#review-your-own-change">Review a PR</a> ·
+  <a href="#review-a-github-pull-request">Review a PR</a> ·
   <a href="docs/reviewer-guide.md#troubleshooting">Troubleshooting</a> ·
   <a href="docs/architecture.md">Architecture</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
@@ -59,11 +59,27 @@ This is an illustrative walkthrough. To see the full report with the [hand-writt
 
 The rules-only run flags patterns such as `verify=False`. The duplicate-charge scenario comes from the recorded response. The distinction matters when deciding which claims to verify.
 
-## Review your own change
+## Review a GitHub pull request
 
-**[Follow the GitHub PR walkthrough →](docs/reviewer-guide.md#prepare)**
+```bash
+./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
+```
 
-PRism currently reads a local directory. A GitHub PR URL alone will not work. Keep the terminal open in the PRism directory after the quick start.
+This only reads: PRism never comments, approves or merges. Public repositories need no token, but GitHub limits anonymous use. For private ones, set `GH_TOKEN`. The simplest source is the `gh` CLI:
+
+```bash
+GH_TOKEN=$(gh auth token) ./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
+```
+
+A fine-grained token with read access to pull requests, contents and commit statuses is narrower, but GitHub does not let it read check runs in private repositories, so the review reports them as a gap.
+
+Only github.com is supported. If GitHub says a diff is too large, use a local directory as described below.
+
+## Review a local change
+
+**[Follow the local walkthrough →](docs/reviewer-guide.md#prepare)**
+
+Use this when the change is not on github.com, or its diff is too large for GitHub to return. Keep the terminal open in the PRism directory after the quick start.
 
 1. **Prepare the inputs.** Use the [copyable Bash block](docs/reviewer-guide.md#prepare) with a trusted local clone of the target repository, PR number and target branch. It uses Git and Python 3 to create `change.diff` and [`pr.json`](examples/payment-client/pr.json) without checking out the proposed code.
 2. **Check the evidence.** Compare the printed head SHA and paths with GitHub. Add the actual title, description and any verified check results to `pr.json`.
@@ -108,11 +124,12 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Capability | Status |
 |---|---|
 | Local fixture to Markdown or JSON review | Implemented |
+| Read a pull request and its checks from github.com | Implemented |
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
 | Verification gaps, stale checks, truncated diffs | Implemented |
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Live explanations, learning notes and findings from Claude | Implemented, tested against a fake server only |
-| Other model providers, GitHub adapter | Not implemented |
+| Other model providers and code hosts, posting to GitHub | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 
 ### Limitations

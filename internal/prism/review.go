@@ -46,6 +46,11 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		body = redactText(pr.Body)
 	}
 
+	pr.Checks = append([]Check{}, pr.Checks...) // copied, so the caller's slice is not changed
+	for i := range pr.Checks {
+		pr.Checks[i].Name = redactText(pr.Checks[i].Name) // hosts let anyone with write access name a check
+	}
+
 	var res modelResult
 	if model != nil {
 		res = runModel(ctx, model, ModelRequest{pr.BaseSHA, pr.HeadSHA, title, body, files})
@@ -97,7 +102,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title, changeExamples: previews,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
 		Files: changes, Findings: findings, Learning: dedupe(learning), InferredLearning: dedupe(res.learning), Reliability: dedupe(reliability),
-		Checks: append([]Check{}, pr.Checks...), VerificationGaps: gaps, Limitations: limitations,
+		Checks: pr.Checks, VerificationGaps: gaps, Limitations: limitations,
 		Recommendation: recommend(pr, findings, gaps, unreviewed),
 	}
 }
@@ -159,6 +164,8 @@ func verificationGaps(pr PullRequest, changes []FileChange) []string {
 	gaps := []string{}
 	if len(pr.Checks) == 0 {
 		gaps = append(gaps, "No check results were supplied, so test status is unknown.")
+	} else if !slices.ContainsFunc(pr.Checks, func(c Check) bool { return c.Status != "skipped" && c.Status != "neutral" }) {
+		gaps = append(gaps, "Every supplied check was skipped or neutral, so test status is unknown.")
 	}
 	for _, c := range pr.Checks {
 		if !current(c, pr.HeadSHA) {
@@ -220,7 +227,7 @@ func recommend(pr PullRequest, findings []Finding, gaps []string, unreviewed boo
 		status = Investigate
 	}
 	if len(reasons) == 0 {
-		reasons = append(reasons, "No rule matched and supplied checks passed; this is not proof of safety")
+		reasons = append(reasons, "No rule matched and no supplied check failed; this is not proof of safety")
 	}
 	return Recommendation{Status: status, Reasons: reasons, Advisory: true}
 }

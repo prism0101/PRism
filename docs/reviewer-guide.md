@@ -2,7 +2,7 @@
 
 PRism helps you understand a change, learn relevant engineering concepts, identify plausible defects and production risks, and decide what to verify before merging. It is a **second opinion**, not an automatic approval or a replacement for code owners and CI.
 
-Today, PRism is a local Go CLI. It reads a directory containing `pr.json` and `change.diff`; it does not install a GitHub App, accept a PR URL directly, post comments, run the PR's tests, or merge it. You control all of those steps. This guide works for human- and AI-authored PRs in any language that can be represented as a Git diff.
+Today, PRism is a local Go CLI. It reads a github.com pull request URL, or a directory containing `pr.json` and `change.diff`; it does not install a GitHub App, post comments, run the PR's tests, or merge it. You control all of those steps. This guide works for human- and AI-authored PRs in any language that can be represented as a Git diff.
 
 [Setup](#setup) → [Prepare](#prepare) → [Run](#run) → [Interpret](#interpret) → [Respond](#respond)
 
@@ -37,6 +37,14 @@ go build -o prism-review ./cmd/prism-review
 The example needs no credentials. Look for the TLS change in `app/payments.py`. Compare it with [the diff](../examples/payment-client/change.diff) and inspect the integration check SHA in [the metadata](../examples/payment-client/pr.json).
 
 ## Prepare
+
+**Is the PR on github.com?** Pass its URL and skip to [Interpret](#interpret). PRism reads the description, diff and check results for you. See the [README](../README.md#review-a-github-pull-request) for private repositories and tokens.
+
+```bash
+./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER > review.md
+```
+
+Prepare the files by hand, as below, for other hosts or when GitHub says the diff is too large.
 
 Have a local clone of the PR's **base repository** with `origin` pointing to that repository (use your authorized Git credentials for private repositories). In GitHub, open the PR and note its number, target branch, title, description, changed files and check results. Do not run code from an untrusted PR. You can fetch its commits and inspect the diff without checking out or building its code.
 
@@ -100,7 +108,7 @@ Open `$REVIEW_DIR/pr.json` in a text editor:
 
 - Replace the placeholder title with the actual PR title and copy the author's description into `body` (use proper JSON escaping).
 - Compare the generated `changed_files` list with the host's changed-file list; include the host's complete list if it differs and investigate why. A list generated from the same local diff cannot independently prove the host diff is complete. Binary files are not reviewed.
-- Add only observed CI/test results. For example, a check entry has the fields `name`, `status`, and `sha`: `{"name":"unit-tests","status":"passed","sha":"ACTUAL_FULL_CHECK_COMMIT_SHA"}`. Replace the placeholder with the real commit tested. Supported statuses: `passed`, `failed`, `unavailable`, `not_run`. Set `sha` to JSON `null` if unknown. Use an empty `checks` array if there is no evidence. Do not treat a successful check on another commit (including a merge-test commit) as successful on the reviewed head.
+- Add only observed CI/test results. For example, a check entry has the fields `name`, `status`, and `sha`: `{"name":"unit-tests","status":"passed","sha":"ACTUAL_FULL_CHECK_COMMIT_SHA"}`. Replace the placeholder with the real commit tested. Supported statuses: `passed`, `failed`, `skipped`, `neutral`, `unavailable`, `not_run`. Set `sha` to JSON `null` if unknown. Use an empty `checks` array if there is no evidence. Do not treat a successful check on another commit (including a merge-test commit) as successful on the reviewed head.
 
 Each input file has a 5,000,000-byte limit. For larger PRs, review separately scoped diffs, clearly disclose partial coverage, and never treat one section as approval for the complete change.
 
@@ -118,7 +126,7 @@ Open `review.md` in a text editor. For structured integrations or your own analy
 "$PRISM" --format json --expect-head "$HEAD_SHA" "$REVIEW_DIR" > "$REVIEW_DIR/review.json"
 ```
 
-`--expect-head` rejects a fixture whose metadata head does not match the expected full SHA. It does not independently fetch GitHub or verify the diff's provenance. Exit code 0 means a report was produced, **not** that the PR is safe; exit code 2 means invalid input or another command error. Inspect the report, not just the process exit code.
+`--expect-head` rejects a fixture whose metadata head does not match the expected full SHA. For a local directory, it does not check GitHub or verify the diff's provenance. Exit code 0 means a report was produced, **not** that the PR is safe; exit code 2 means invalid input or another command error. Inspect the report, not just the process exit code.
 
 ### Optional AI explanations
 
@@ -177,7 +185,7 @@ Suggested prompt:
 
 ## CLI reference
 
-Run `./prism-review --help` for the flags supported by your build. Supply exactly one input directory.
+Run `./prism-review --help` for the flags supported by your build. Supply exactly one input: a github.com pull request URL or a directory.
 
 | Flag | Behavior |
 | --- | --- |
@@ -201,7 +209,7 @@ Run `./prism-review --help` for the flags supported by your build. Supply exactl
 
 ## FAQ
 
-**Can I paste a URL or run this automatically on GitHub?** This version uses local files. Fetching the PR needs Git access. The CLI itself reads the two files and writes a report to standard output.
+**Can I paste a URL or run this automatically on GitHub?** You can pass a github.com PR URL. PRism only reads from GitHub and writes a report to standard output. It does not run by itself on new PRs or post results.
 
 **Do I need an API key?** Local rules and recorded responses work without one. Live Claude requests use your provider credentials and can incur charges.
 

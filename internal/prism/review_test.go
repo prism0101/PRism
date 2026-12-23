@@ -80,7 +80,7 @@ func hasText(items []string, want string) bool {
 }
 
 func TestExampleEndToEnd(t *testing.T) {
-	pr, err := FixtureSource{example}.Load()
+	pr, err := FixtureSource{example}.Load(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,6 +161,9 @@ func TestMissingOrStaleEvidence(t *testing.T) {
 		"stale pass":    {[]Check{check("passed", baseSHA)}, nil, Investigate},
 		"unknown SHA":   {[]Check{check("passed", "")}, nil, Investigate},
 		"not run":       {[]Check{check("not_run", headSHA)}, nil, Investigate},
+		"some skipped":  {[]Check{check("passed", headSHA), check("skipped", headSHA), check("neutral", headSHA)}, nil, NoBlocking},
+		"all skipped":   {[]Check{check("skipped", headSHA), check("neutral", headSHA)}, nil, Investigate},
+		"stale skipped": {[]Check{check("passed", headSHA), check("skipped", baseSHA)}, nil, Investigate},
 		"failed":        {[]Check{check("failed", headSHA)}, nil, Changes},
 		"stale failure": {[]Check{check("failed", baseSHA)}, nil, Investigate},
 		"missing file":  {[]Check{check("passed", headSHA)}, files, Investigate},
@@ -309,7 +312,7 @@ func TestInvalidFixtures(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if _, err := (FixtureSource{dir}).Load(); (err == nil) != tc.ok {
+			if _, err := (FixtureSource{dir}).Load(context.Background()); (err == nil) != tc.ok {
 				t.Fatal(err)
 			}
 		})
@@ -651,5 +654,18 @@ func TestRenamedFilesKeepTheirType(t *testing.T) {
 	}
 	if len(kinds) != 2 || len(r.Findings) != 4 {
 		t.Errorf("kinds %v, %d findings", kinds, len(r.Findings))
+	}
+}
+
+func TestSecretsInCheckNames(t *testing.T) {
+	pr := testPR(added("a.go", "x := 1"))
+	sha := pr.HeadSHA
+	pr.Checks = []Check{{"deploy " + token, "unavailable", &sha}}
+	r := Build(context.Background(), pr, nil)
+	if strings.Contains(toJSON(t, r)+Markdown(r, true), token) {
+		t.Error("a credential in a check name leaked")
+	}
+	if !strings.Contains(pr.Checks[0].Name, token) {
+		t.Error("the caller's checks were changed")
 	}
 }

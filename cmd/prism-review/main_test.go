@@ -33,6 +33,7 @@ func TestInvalidInputExitsWith2(t *testing.T) {
 	for want, args := range map[string][]string{
 		"stale input":    {example, "--expect-head", strings.Repeat("f", 40)},
 		"no such file":   {"missing-dir"},
+		"not a GitHub":   {"https://example.com/o/r/pull/1"},
 		"unknown format": {example, "--format", "xml"},
 		"Usage":          {},
 		"not both":       {example, "--model", "claude-x", "--model-response", "f"},

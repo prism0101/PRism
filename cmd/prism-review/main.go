@@ -1,8 +1,9 @@
-// Command prism-review reviews a local PR fixture. It is read-only: it never posts, approves or merges.
-// It uses the network only when --model is given.
+// Command prism-review reviews a GitHub pull request or a local fixture. It is read-only: it never
+// posts, approves or merges. It uses the network only for a GitHub URL or when --model is given.
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/sredeepak/PRism/internal/claude"
+	"github.com/sredeepak/PRism/internal/github"
 	"github.com/sredeepak/PRism/internal/prism"
 )
 
@@ -32,14 +34,14 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
 	modelName := fs.String("model", "", "send the redacted change to this Claude `model`")
 	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))
-	head := fs.String("expect-head", "", "fail if the fixture is for another head `SHA`")
+	head := fs.String("expect-head", "", "fail if the change is at another head `SHA`")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: prism-review [options] DIR\n\nDIR holds pr.json and change.diff.")
+		fmt.Fprintln(stderr, "Usage: prism-review [options] URL|DIR\n\nURL is https://github.com/OWNER/REPO/pull/NUMBER. DIR holds pr.json and change.diff.")
 		fs.PrintDefaults()
 	}
 
 	// The flag package stops at the first positional argument; keep going so order does not matter.
-	var dirs []string
+	var inputs []string
 	for rest := args; ; {
 		if err := fs.Parse(rest); errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -49,13 +51,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		if fs.NArg() == 0 {
 			break
 		}
-		dirs, rest = append(dirs, fs.Arg(0)), fs.Args()[1:]
+		inputs, rest = append(inputs, fs.Arg(0)), fs.Args()[1:]
 	}
 	fail := func(err error) int {
 		fmt.Fprintln(stderr, "prism-review:", err)
 		return 2
 	}
-	if len(dirs) != 1 {
+	if len(inputs) != 1 {
 		fs.Usage()
 		return 2
 	}
@@ -72,12 +74,20 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return fail(fmt.Errorf("unknown effort %q", *effort))
 	}
 
-	pr, err := prism.FixtureSource{Dir: dirs[0]}.Load()
+	var source prism.Source = prism.FixtureSource{Dir: inputs[0]}
+	if strings.Contains(inputs[0], "://") {
+		var err error
+		token := cmp.Or(os.Getenv("GH_TOKEN"), os.Getenv("GITHUB_TOKEN")) // same order as the gh CLI
+		if source, err = github.New(inputs[0], token, stderr); err != nil {
+			return fail(err)
+		}
+	}
+	pr, err := source.Load(ctx)
 	if err != nil {
 		return fail(err)
 	}
 	if *head != "" && *head != pr.HeadSHA {
-		return fail(fmt.Errorf("stale input: fixture head is %s, expected %s", pr.HeadSHA, *head))
+		return fail(fmt.Errorf("stale input: head is %s, expected %s", pr.HeadSHA, *head))
 	}
 	var model prism.Model
 	if *response != "" {
