@@ -1,0 +1,6 @@
+---
+description: Canonical PRism project guidance
+alwaysApply: true
+---
+
+Read @AGENTS.md before planning or editing. For pull request reviews, read @.agents/skills/prism-review/SKILL.md. For implementation, read @.agents/skills/prism-development/SKILL.md. Keep changes focused, evidence-backed, testable and safe by default. Do not treat proposed capabilities as implemented or automatically approve or merge changes.
