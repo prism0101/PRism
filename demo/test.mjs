@@ -5,9 +5,9 @@ import { sealData } from 'iron-session'
 const host = 'prism.deepak.live', origin = 'https://' + host
 const password = randomBytes(32).toString('hex')
 Object.assign(process.env, { SESSION_SECRET: password, GITHUB_CLIENT_ID: 'test', GITHUB_CLIENT_SECRET: 'fixture' })
-async function call(url = '/', cookie = '', method = 'GET', from = origin) {
+async function call(url = '/', cookie = '', method = 'GET', from = origin, body) {
   const res = { setHeader(k,v){ this[k]=v }, end(v){ this.body=v } }
-  await handler({ url, method, headers:{host,cookie,origin:from} }, res)
+  await handler({ url, method, body, headers:{host,cookie,origin:from} }, res)
   assert.equal(res['Cache-Control'],'private, no-store')
   // With no-referrer, browsers send "Origin: null" and sign-in and sign-out are rejected.
   assert.equal(res['Referrer-Policy'],'same-origin')
@@ -36,8 +36,85 @@ assert.doesNotMatch((await call('/',session.slice(0,30))).body,/Sample reviews/)
 const expired=await sealData({id:1,login:'test'},{password,ttl:-300})
 assert.doesNotMatch((await call('/','__Host-prism='+expired)).body,/Sample reviews/)
 assert.match((await call('/api/auth?action=logout',session,'POST'))['Set-Cookie'][0],/Max-Age=0/)
+
+// Other services. Only configured ones are offered, and each asks for no more than a profile.
+assert.doesNotMatch((await call()).body,/Continue with GitLab/)
+assert.equal((await call('/api/auth?action=login&with=gitlab','','POST')).statusCode,400)
+assert.equal((await call('/api/auth?action=login&with=constructor','','POST')).statusCode,400)
+for (const k of ['GITLAB','BITBUCKET','JIRA','SLACK']) Object.assign(process.env,{[k+'_CLIENT_ID']:'test',[k+'_CLIENT_SECRET']:'fixture'})
+const jar = r => [r['Set-Cookie']].flat().map(c=>c.split(';')[0]).filter(c=>!c.endsWith('=')).join('; ')
+async function visit(action, key, replies, cookie='') {
+  const go = await call(`/api/auth?action=${action}&with=${key}`,cookie,'POST'), to = new URL(go.Location)
+  const sent = []
+  global.fetch = async (url, options) => { sent.push([url, options]); const hit = Object.keys(replies).find(k=>url.startsWith(k)); assert.ok(hit,url); return Response.json(replies[hit]) }
+  const back = await call('/api/auth?code=c&state='+to.searchParams.get('state'),jar(go)+'; '+cookie)
+  return { to, back, sent }
+}
+const gitlab = await visit('login','gitlab',{'https://gitlab.com/oauth/token':{access_token:'t',scope:'read_user'},'https://gitlab.com/api/v4/user':{id:7,username:'lab.dev_1'}})
+assert.equal(gitlab.to.host,'gitlab.com'); assert.equal(gitlab.to.searchParams.get('scope'),'read_user')
+assert.match((await call('/',jar(gitlab.back))).body,/@lab\.dev_1<\/strong><br>GitLab/)
+const broad = await visit('login','gitlab',{'https://gitlab.com/oauth/token':{access_token:'t',scope:'api'}})
+assert.equal(broad.back.statusCode,502)
+const bucket = await visit('login','bitbucket',{'https://bitbucket.org/site/oauth2/access_token':{access_token:'t'},'https://api.bitbucket.org/2.0/user':{uuid:'{ab-12}',nickname:'<b>$& O\'Dev'}})
+assert.match(bucket.sent[0][1].headers.Authorization,/^Basic /)
+const bucketPage = (await call('/',jar(bucket.back))).body
+assert.ok(bucketPage.includes('@&#60;b&#62;$&#38; O&#39;Dev</strong><br>Bitbucket'))
+
+// Jira and Slack need a session, stay with the person who connected them, and reject anything unexpected.
+const site = {id:'cloud-1',name:'Acme',url:'https://acme.atlassian.net',scopes:['write:jira-work']}
+const big = 'j'.repeat(4000), atlassian = {'https://auth.atlassian.com/oauth/token':{access_token:big,expires_in:3600},'https://api.atlassian.com/oauth/token/accessible-resources':[site]}
+assert.equal((await call('/api/auth?action=connect&with=jira','','POST')).Location,'/')
+const jira = await visit('connect','jira',atlassian,session)
+assert.equal(jira.back.Location,'/#integrations/jira')
+for (const c of jira.back['Set-Cookie']) assert.ok(c.length<4096)
+const withJira = session+'; '+jar(jira.back)
+assert.match((await call('/',withJira)).body,/"jira":\{"ready":true,"label":"Acme"\}/)
+assert.ok(!(await call('/',withJira)).body.includes(big))
+assert.match((await call('/',jar(gitlab.back)+'; '+jar(jira.back))).body,/"jira":\{"ready":true,"label":""\}/)
+const send = async (action, body, cookie, from) => { const r = await call('/api/auth?action='+action,cookie,'POST',from,body); return [r.statusCode, r.body[0]==='{'||r.body[0]==='['?JSON.parse(r.body):r.body] }
+const fields = {site:'cloud-1',project:'10',type:'2',title:'Old\nprice',message:'One\n\nTwo'}
+let calls = []
+const answer = (body,status=200) => { calls=[]; global.fetch = async (url,o) => { calls.push([url,o]); return typeof body==='string'?new Response(body,{status}):Response.json(body,{status}) } }
+answer({key:'SHOP-7'})
+assert.deepEqual(await send('ticket',fields,withJira),[200,{key:'SHOP-7',url:'https://acme.atlassian.net/browse/SHOP-7'}])
+assert.equal(calls[0][0],'https://api.atlassian.com/ex/jira/cloud-1/rest/api/3/issue')
+assert.equal(JSON.parse(calls[0][1].body).fields.summary,'Old price')
+assert.equal(JSON.parse(calls[0][1].body).fields.description.content.length,3)
+answer({key:'SHOP-7'})
+assert.equal((await send('ticket',fields,withJira,'https://example.com'))[0],403)
+assert.equal((await send('ticket',fields,session))[0],401)
+assert.equal((await send('ticket',fields,jar(jira.back)))[0],401)
+assert.equal((await send('ticket',{...fields,site:'../other'},withJira))[0],400)
+assert.equal((await send('ticket',{...fields,project:'10/x'},withJira))[0],400)
+assert.equal((await send('ticket',{...fields,title:' '},withJira))[0],400)
+assert.equal((await send('ticket',undefined,withJira))[0],400)
+assert.equal(calls.length,0)
+answer({errors:{customfield_1:'Team is required.'}},400)
+assert.match((await send('ticket',fields,withJira))[1].error,/Team is required/)
+answer({},401); assert.equal((await send('ticket',fields,withJira))[0],401)
+global.fetch = async () => { throw Error('timeout') }
+assert.match((await send('ticket',fields,withJira))[1].error,/ticket may exist/)
+answer({values:[{id:'10',name:'Shop',key:'SHOP',issueTypes:[{id:'2',name:'Bug'},{id:'3',name:'Sub',subtask:true}]},{id:'11',name:'Empty',key:'E'}]})
+assert.deepEqual(await send('projects',{},withJira),[200,[{site:'cloud-1',id:'10',name:'Shop (SHOP)',types:[{id:'2',name:'Bug'}]}]])
+
+const slackReply = url => ({'https://slack.com/api/oauth.v2.access':{ok:true,team:{name:'Acme</script>'},incoming_webhook:{channel:'#dev',url}}})
+const slack = await visit('connect','slack',slackReply('https://hooks.slack.com/services/T/B/x'),session)
+assert.equal(slack.to.searchParams.get('scope'),'incoming-webhook')
+const withSlack = session+'; '+jar(slack.back)
+assert.ok((await call('/',withSlack)).body.includes('#dev in Acme\\u003c/script>'))
+assert.ok(!(await call('/',withSlack)).body.includes('hooks.slack.com'))
+answer('ok')
+assert.equal((await send('notify',{message:'<!channel> hi & bye'},withSlack))[0],200)
+assert.equal(JSON.parse(calls[0][1].body).text,'&lt;!channel&gt; hi &amp; bye')
+answer('no_service',404); assert.equal((await send('notify',{message:'hi'},withSlack))[0],401)
+assert.equal((await visit('connect','slack',slackReply('https://evil.example/x'),session)).back.Location,'/#integrations/failed')
+// A connection started by one person cannot finish in another person's session.
+const mixed = await call('/api/auth?action=connect&with=slack',session,'POST')
+assert.equal((await call('/api/auth?code=c&state='+new URL(mixed.Location).searchParams.get('state'),jar(mixed)+'; '+jar(gitlab.back))).Location,'/#integrations/failed')
+assert.equal((await call('/api/auth?action=disconnect&with=jira',withJira,'POST'))['Set-Cookie'].length,3)
+assert.equal((await call('/api/auth?action=logout',withJira,'POST'))['Set-Cookie'].length,8)
 global.fetch=async()=>Response.json({error:'bad_verification_code'})
 assert.equal((await call(cb+'&code=bad',flow)).statusCode,502)
-delete process.env.GITHUB_CLIENT_SECRET
+for (const k of ['GITHUB','GITLAB','BITBUCKET']) delete process.env[k+'_CLIENT_SECRET']
 assert.equal((await call()).statusCode,503)
-console.log('All simulated sign-in and access checks passed')
+console.log('All simulated sign-in, access and integration checks passed')
