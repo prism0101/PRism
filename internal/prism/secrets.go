@@ -2,6 +2,7 @@ package prism
 
 import (
 	"cmp"
+	"fmt"
 	"regexp"
 )
 
@@ -56,6 +57,33 @@ func redact(text string, config bool) (string, string) {
 func redactText(text string) string {
 	out, _ := redact(text, false)
 	return out
+}
+
+// redactPaths replaces credentials in file names and reports how many names it changed. Different
+// names stay different, so a citation still points at one file.
+func redactPaths(files []*DiffFile) int {
+	taken, aliases := map[string]bool{}, map[string]string{}
+	for _, f := range files {
+		taken[f.OldPath], taken[f.NewPath] = true, true
+	}
+	alias := func(path string) string {
+		safe := redactText(path)
+		if safe == path {
+			return path
+		}
+		if aliases[path] == "" {
+			name := safe
+			for n := 2; taken[name]; n++ {
+				name = fmt.Sprintf("%s (%d)", safe, n)
+			}
+			taken[name], aliases[path] = true, name
+		}
+		return aliases[path]
+	}
+	for _, f := range files {
+		f.OldPath, f.NewPath = alias(f.OldPath), alias(f.NewPath)
+	}
+	return len(aliases)
 }
 
 // redactFiles redacts in place and returns the added lines that held a likely secret.
