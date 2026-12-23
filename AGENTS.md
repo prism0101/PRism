@@ -7,6 +7,18 @@ PRism is an open-source, human-centric pull request intelligence system for engi
 
 PRism complements existing code review tools (including AI reviewers), rather than trying to win on bug detection alone. It must also work without third-party review bots. Reduce human knowledge debt without encouraging blind trust in AI or adding review fatigue.
 
+## Focus
+PRism is a human understanding layer for pull requests, not another AI code reviewer. Other tools ask "is something wrong with this code?". PRism must also answer: **does the person reviewing this understand the change, why it matters, how to maintain it, and what could go wrong in production?** Test every proposal against that question.
+
+| Capability | Priority |
+|---|---|
+| Human-friendly walkthrough, before-and-after explanations, engineering concepts, rationale and trade-offs, evidence-backed production risks | Core |
+| Interactive questions about a change, historical engineering context | High |
+| Automated bug detection | Supporting |
+| Autonomous merging | Not a priority |
+
+Work on core capabilities before adding infrastructure or integrations. See [decision 0005](docs/decisions/0005-understanding-first.md).
+
 ## Product principles
 - Language, model, repository host and coding-agent agnostic; start with one adapter before expanding.
 - Serve frontend, backend, full-stack, infrastructure, data, ML, security, platform, reliability and other engineers; do not assume a role or seniority.
@@ -18,7 +30,9 @@ PRism complements existing code review tools (including AI reviewers), rather th
 - Self-hostable, privacy-conscious, accessible, extensible and reproducible. Never require one paid model or a specific vendor.
 
 ## Product scope and status
-This is an early-stage repository. **Implemented:** most of item 1, a CLI that reviews a GitHub pull request or a local fixture (see [README](README.md) and [decision 0004](docs/decisions/0004-github-adapter.md)). It only reads from GitHub. It can send the redacted change to the Claude API when `--model` is given (see [decision 0003](docs/decisions/0003-live-model.md)). Everything else below is a proposed roadmap, not existing functionality.
+This is an early-stage repository. **Implemented:** most of item 1, a CLI that reviews a GitHub pull request or a local fixture (see [README](README.md) and [decision 0004](docs/decisions/0004-github-adapter.md)). It only reads from GitHub. It can send the redacted change to the Claude API when `--model` is given (see [decision 0003](docs/decisions/0003-live-model.md)). The report has a walkthrough with before-and-after code, trade-offs, concepts, production risks and a pre-merge checklist; without a model it shows the code but does not explain it. Everything else below is a proposed roadmap, not existing functionality.
+
+Next, in this order: explanations adapted to the reader's experience, visual explanations of architectural changes, then questions about a change. The longer roadmap:
 1. MVP: accept a PR diff and metadata (local fixture or GitHub adapter); produce a structured, evidence-linked review with change explanation, code-level findings, optional learning, verification gaps and production-risk considerations.
 2. Normalize findings from external reviewers; deduplicate and keep provenance. Add bounded retrieval from repository history, tests and approved documentation.
 3. Extend to additional repository providers/languages, dependency analysis, configurable review policies and authorized deployment/incident feedback.

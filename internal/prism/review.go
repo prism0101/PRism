@@ -50,7 +50,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		pr.Checks[i].Name = redactText(pr.Checks[i].Name) // hosts let anyone with write access name a check
 	}
 
-	var res modelResult
+	res := newModelResult()
 	if model != nil {
 		res = runModel(ctx, model, ModelRequest{pr.BaseSHA, pr.HeadSHA, title, body, files})
 	}
@@ -64,7 +64,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	for _, f := range files {
 		c := FileChange{
 			Path: f.Path(), Status: f.Status, Kind: classify(f.Path()), Added: f.count('+'), Removed: f.count('-'),
-			Sections: dedupe(f.Sections), Explanation: optional(res.walkthrough[f.Path()]),
+			Sections: dedupe(f.Sections),
 		}
 		if f.OldPath != f.Path() {
 			c.OldPath = optional(f.OldPath)
@@ -75,6 +75,13 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		}
 	}
 	limitations = append(limitations, res.problems...)
+	steps := res.walkthrough
+	if len(steps) == 0 {
+		var note string
+		if steps, note = autoSteps(files); note != "" {
+			limitations = append(limitations, note)
+		}
+	}
 	var complete *bool
 	if known := len(incomplete) == 0; !known || pr.ChangedFiles != nil {
 		complete = &known
@@ -83,7 +90,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		limitations = append(limitations, "No changed-file list was supplied, so whole files missing from the diff would go unnoticed.")
 	}
 	if model == nil {
-		limitations = append(limitations, "No model was used: changes are described structurally, not explained semantically.")
+		limitations = append(limitations, "No model was used: the walkthrough shows the changed code but does not explain it.")
 	}
 	limitations = append(limitations, "Only diff text was analyzed; callers, runtime behavior and repository history were not.")
 
@@ -100,7 +107,9 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	return Review{
 		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
-		Files: changes, Findings: findings, Learning: dedupe(learning), InferredLearning: dedupe(res.learning), Reliability: dedupe(reliability),
+		ExplainedBy: optional(res.answeredBy), Files: changes, Walkthrough: steps, TradeOffs: res.tradeOffs, Risks: res.risks,
+		Checklist: checklist(pr, findings, res.risks, gaps),
+		Findings:  findings, Learning: dedupe(learning), InferredLearning: res.learning, Reliability: dedupe(reliability),
 		Checks: pr.Checks, VerificationGaps: gaps, Limitations: limitations,
 		Recommendation: recommend(pr, findings, gaps, unreviewed),
 	}

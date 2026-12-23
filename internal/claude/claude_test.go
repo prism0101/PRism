@@ -22,7 +22,9 @@ var pr = prism.PullRequest{
 	Diff: "diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n@@ -7,2 +7,2 @@\n ctx\n-old\n+password = \"hunter2hunter2\"\n@@ -20 +20 @@\n-x\n+total = a / b\n",
 }
 
-const goodReply = `{"summary":"S","walkthrough":[{"path":"a.py","explanation":"E"}],"learning":["L"],
+const goodReply = `{"summary":"S","walkthrough":[{"path":"a.py","start_line":20,"end_line":20,"title":"W","explanation":"E","why_it_matters":"M"}],
+"trade_offs":[{"choice":"C","benefit":"B","cost":"K","alternative":"A"}],"learning":[{"concept":"L","explanation":"E","trade_off":"T"}],
+"risks":[{"path":"a.py","line":20,"quote":"total = a / b","title":"R","trigger":"G","impact":"I","check":"H"}],
 "findings":[{"path":"a.py","line":20,"quote":"total = a / b","category":"correctness","severity":"high","confidence":"low",
 "title":"Division by zero","failure_scenario":"b is 0","impact":"crash","suggestion":"check b"}]}`
 
@@ -70,7 +72,7 @@ func TestReviewThroughTheAPI(t *testing.T) {
 	if len(r.Findings) != 2 || r.Findings[1].Source != "model:claude-answered" && r.Findings[0].Source != "model:claude-answered" {
 		t.Errorf("findings %+v, limitations %q", r.Findings, r.Limitations)
 	}
-	if r.InferredSummary == nil || *r.InferredSummary != "S" || r.Files[0].Explanation == nil || len(r.InferredLearning) != 1 {
+	if r.InferredSummary == nil || *r.InferredSummary != "S" || len(r.Walkthrough) != 1 || r.Walkthrough[0].Code == nil || len(r.TradeOffs) != 1 || len(r.InferredLearning) != 1 || len(r.Risks) != 1 {
 		t.Errorf("explanations are missing: %+v", r)
 	}
 	raw, _ := json.Marshal(*body)

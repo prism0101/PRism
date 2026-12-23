@@ -2,6 +2,7 @@ package prism
 
 import (
 	"fmt"
+	"path"
 	"regexp"
 	"strings"
 	"unicode"
@@ -58,7 +59,40 @@ func mdCode(s string) string {
 	return fence + pad + s + pad + fence
 }
 
-// Markdown renders a review for people. learn adds the learning notes.
+// languages are the only labels a code block can get, so a file name cannot inject one.
+var languages = map[string]string{
+	".c": "c", ".cc": "cpp", ".cpp": "cpp", ".cs": "csharp", ".css": "css", ".go": "go", ".html": "html", ".java": "java",
+	".js": "javascript", ".json": "json", ".jsx": "jsx", ".kt": "kotlin", ".php": "php", ".py": "python", ".rb": "ruby",
+	".rs": "rust", ".sh": "bash", ".sql": "sql", ".swift": "swift", ".tf": "hcl", ".ts": "typescript", ".tsx": "tsx",
+	".yaml": "yaml", ".yml": "yaml",
+}
+
+// mdBlock fences code and keeps its indentation. The fence is longer than any run of backticks in
+// the code, so the code cannot close it.
+func mdBlock(filePath string, code []string) string {
+	longest, lines := 2, make([]string, len(code))
+	for i, text := range code {
+		var b strings.Builder
+		for _, r := range truncate(strings.TrimRight(text, " \t\r"), maxQuote, "…") {
+			if r != '\t' && unicode.IsControl(r) || strings.ContainsRune(bidi, r) {
+				fmt.Fprintf(&b, "(U+%04X)", r)
+			} else {
+				b.WriteRune(r)
+			}
+		}
+		if lines[i] = b.String(); lines[i] == "" {
+			lines[i] = " " // so blank lines in code survive the clean-up of blank lines in the report
+		}
+		for _, run := range backticks.FindAllString(lines[i], -1) {
+			longest = max(longest, len(run))
+		}
+	}
+	fence := strings.Repeat("`", longest+1)
+	return fence + languages[strings.ToLower(path.Ext(filePath))] + "\n" + strings.Join(lines, "\n") + "\n" + fence
+}
+
+// Markdown renders a review for people: understanding first, then risks and what to do about them.
+// learn adds the learning notes.
 func Markdown(r Review, learn bool) string {
 	var b strings.Builder
 	line := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
@@ -84,18 +118,133 @@ func Markdown(r Review, learn bool) string {
 	bullets(r.Recommendation.Reasons, "")
 	line("\nReviewed %s → %s. Diff complete: %s.", mdCode(r.BaseSHA[:12]), mdCode(r.HeadSHA[:12]), complete)
 
-	line("\n## Summary\n")
-	line("- **Size:** %d file(s), +%d −%d", len(r.Files), added, removed)
-	if r.StatedIntent != nil {
-		line("- **Author's stated intent (not verified):** %s", mdText(truncate(*r.StatedIntent, maxIntent, "…")))
-	} else {
-		line("- **Author's stated intent:** unknown, no description given")
-	}
+	line("\n## What changed?\n")
 	if r.InferredSummary != nil {
-		line("- **Model's inferred summary (not verified):** %s", mdText(*r.InferredSummary))
+		line("%s\n", mdText(*r.InferredSummary))
+	}
+	if r.StatedIntent != nil {
+		line("**The author says:** %s\n", mdText(truncate(*r.StatedIntent, maxIntent, "…")))
+	} else {
+		line("**The author says:** nothing; the description is empty.\n")
+	}
+	if r.ExplainedBy != nil {
+		line("*Explanations are by %s, which saw only this diff. They are not verified. Code excerpts are copied from the diff.*", mdCode(*r.ExplainedBy))
 	}
 
-	line("\n## Walkthrough\n")
+	line("\n## Code walkthrough\n")
+	if len(r.Walkthrough) == 0 {
+		line("No code changes to walk through. See the changed files below.")
+	}
+	for i, s := range r.Walkthrough {
+		heading := mdCode(s.Path)
+		if s.Title != nil {
+			heading = mdText(*s.Title)
+		}
+		line("### %d. %s\n", i+1, heading)
+		if s.Title != nil {
+			line("In %s\n", mdCode(s.Path))
+		}
+		if c := s.Code; c != nil {
+			before, after := "Before", "After"
+			if len(c.Before) == 0 {
+				after = "New code"
+			} else if len(c.After) == 0 {
+				before = "Removed code"
+			}
+			if len(c.Before) > 0 {
+				line("**%s** (from line %d)\n\n%s\n", before, c.OldStart, mdBlock(s.Path, c.Before))
+			}
+			if len(c.After) > 0 {
+				line("**%s** (from line %d)\n\n%s\n", after, c.NewStart, mdBlock(s.Path, c.After))
+			}
+			if c.Truncated {
+				line("*Excerpt cut to %d lines a side. See the diff for the rest.*\n", maxExcerptLines)
+			}
+		}
+		if s.Explanation != nil {
+			line("%s\n", mdText(*s.Explanation))
+		}
+		if s.WhyItMatters != nil {
+			line("**Why it matters:** %s\n", mdText(*s.WhyItMatters))
+		}
+	}
+
+	if len(r.TradeOffs) > 0 {
+		line("\n## Design choices and trade-offs\n")
+		line("*Inferred from the code. Ask the author for the actual reasons.*\n")
+		for _, t := range r.TradeOffs {
+			line("- **%s**", mdText(t.Choice))
+			line("  - Gains: %s", mdText(t.Benefit))
+			line("  - Costs: %s", mdText(t.Cost))
+			line("  - Alternative: %s", mdText(t.Alternative))
+		}
+	}
+
+	if learn && len(r.InferredLearning)+len(r.Learning) > 0 {
+		line("\n## What you can learn\n")
+		for _, c := range r.InferredLearning {
+			line("**%s.** %s\n\n*Trade-off:* %s\n", mdText(c.Name), mdText(c.Explanation), mdText(c.TradeOff))
+		}
+		bullets(r.Learning, "")
+	}
+
+	line("\n## What could go wrong in production?\n")
+	if len(r.Risks) > 0 {
+		line("*Scenarios to prepare for, not proven defects.*\n")
+	}
+	for _, x := range r.Risks {
+		line("- **%s** (%s)", mdText(x.Title), mdCode(x.Evidence.location()))
+		line("  - When: %s", mdText(x.Trigger))
+		line("  - Effect: %s", mdText(x.Impact))
+	}
+	if len(r.Risks) == 0 || len(r.Reliability) > 0 {
+		bullets(r.Reliability, "Not assessed beyond the findings below.")
+	}
+
+	line("\n## Findings\n")
+	if len(r.Findings) == 0 {
+		line("None. This is not a guarantee of quality.")
+	}
+	for _, f := range r.Findings {
+		e := f.Evidence
+		line("### %s\n", mdText(f.Title))
+		line("%s severity, %s confidence, %s. %s from %s\n", f.Severity, f.Confidence, mdText(f.Category), mdCode(f.ID), mdCode(f.Source))
+		line("- **Evidence:** %s at %s: %s", mdCode(e.location()), mdCode(e.SHA[:12]), mdCode(truncate(e.Quote, maxQuote, "…")))
+		line("- **Failure scenario:** %s", mdText(f.FailureScenario))
+		line("- **Impact:** %s", mdText(f.Impact))
+		line("- **Suggested next step:** %s\n", mdText(f.Suggestion))
+	}
+
+	line("\n## Before merging\n")
+	if len(r.Checklist) == 0 {
+		line("Nothing specific was identified. That is not proof of safety.")
+	}
+	for _, c := range r.Checklist {
+		where := ""
+		if n := len(c.Evidence); n > 0 {
+			where = " (" + mdCode(c.Evidence[0])
+			if n > 1 {
+				where += fmt.Sprintf(" and %d more", n-1)
+			}
+			where += ")"
+		}
+		line("- [ ] %s%s", mdText(c.Action), where)
+	}
+
+	line("\n## Check results\n")
+	if len(r.Checks) == 0 {
+		line("None supplied.")
+	}
+	for _, c := range r.Checks {
+		where := "**not the reviewed head**"
+		if current(c, r.HeadSHA) {
+			where = "reviewed head"
+		}
+		line("- %s: %s (%s)", mdText(c.Name), strings.ReplaceAll(c.Status, "_", " "), where)
+	}
+
+	line("\n## Changed files\n")
+	line("%d file(s), +%d −%d\n", len(r.Files), added, removed)
 	for _, f := range r.Files {
 		moved := ""
 		if f.OldPath != nil {
@@ -108,46 +257,6 @@ func Markdown(r Review, learn bool) string {
 				parts[i] = mdCode(f.Sections[i])
 			}
 			line("  - In: %s", strings.Join(parts, ", "))
-		}
-		if f.Explanation != nil {
-			line("  - Inferred: %s", mdText(*f.Explanation))
-		}
-	}
-
-	line("\n## Findings\n")
-	if len(r.Findings) == 0 {
-		line("None. This is not a guarantee of quality.")
-	}
-	for _, f := range r.Findings {
-		e := f.Evidence
-		line("### %s\n", mdText(f.Title))
-		line("%s severity, %s confidence, %s. %s from %s\n", f.Severity, f.Confidence, mdText(f.Category), mdCode(f.ID), mdCode(f.Source))
-		line("- **Evidence:** %s at %s: %s", mdCode(fmt.Sprintf("%s:%d", e.Path, e.Line)), mdCode(e.SHA[:12]), mdCode(truncate(e.Quote, maxQuote, "…")))
-		line("- **Failure scenario:** %s", mdText(f.FailureScenario))
-		line("- **Impact:** %s", mdText(f.Impact))
-		line("- **Suggested next step:** %s\n", mdText(f.Suggestion))
-	}
-
-	line("\n## Reliability\n")
-	bullets(r.Reliability, "No path-based considerations. Blast radius was not assessed.")
-	line("\n## Verification\n")
-	for _, c := range r.Checks {
-		where := "**not the reviewed head**"
-		if current(c, r.HeadSHA) {
-			where = "reviewed head"
-		}
-		line("- %s: %s (%s)", mdText(c.Name), strings.ReplaceAll(c.Status, "_", " "), where)
-	}
-	for _, g := range r.VerificationGaps {
-		line("- Gap: %s", mdText(g))
-	}
-	if learn {
-		line("\n## Learning\n")
-		for _, n := range r.InferredLearning {
-			line("- From the model, not verified: %s", mdText(n))
-		}
-		if len(r.Learning) > 0 || len(r.InferredLearning) == 0 {
-			bullets(r.Learning, "No learning notes for this change.")
 		}
 	}
 	line("\n## Limitations\n")

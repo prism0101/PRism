@@ -2,7 +2,12 @@
   "head_sha": "2222222222222222222222222222222222222222",
   "summary": "Charges are now attempted up to three times with exponential backoff, and a column is dropped.",
   "walkthrough": [
-    {"path": "app/payments.py", "explanation": "Before, a failed response raised at once. Now any non-success response is retried after 1, 2 and 4 seconds, and the last one raises."}
+    {
+      "path": "app/payments.py", "start_line": 11, "end_line": 17,
+      "title": "A failed charge is now retried",
+      "explanation": "Before, a failed response raised at once. Now any non-success response is retried after 1, 2 and 4 seconds, and the last one raises.",
+      "why_it_matters": "One call can now send several charge requests and take much longer to fail."
+    }
   ],
   "findings": [
     {

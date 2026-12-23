@@ -17,10 +17,12 @@ go build -o prism-review ./cmd/prism-review
 ```
 
 ```bash
-./prism-review --learn --model-response examples/payment-client/model-response.json examples/payment-client
+./prism-review --model-response examples/product-cache/model-response.json examples/product-cache
 ```
 
-The example is synthetic, and its model response is a hand-written file, not real model output. Leave out `--model-response` for rules only, or add `--format json` for the versioned schema.
+**[See the report it prints](examples/product-cache/review.md)**: what changed, the code before and after, the trade-offs, the concept behind it, what could go wrong in production, and what to check before merging.
+
+The example is synthetic, and its explanations are hand-written, not real model output. Leave out `--model-response` to see what works without a model: before-and-after code, rules and gaps, but no explanations. Use `--learn=false` to hide the learning notes, or add `--format json` for the versioned schema.
 
 ### Review a GitHub pull request
 
@@ -66,18 +68,20 @@ The exit code is 0 whenever a review is produced, whatever it recommends, and 2 
 |---|---|
 | Local fixture to Markdown or JSON review | Implemented |
 | Read a pull request and its checks from github.com | Implemented |
+| Before-and-after code and a pre-merge checklist | Implemented, with or without a model |
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
 | Verification gaps, stale checks, truncated diffs | Implemented |
 | Model boundary that discards findings whose cited line does not match | Implemented |
-| Live explanations, learning notes and findings from Claude | Implemented, tested against a fake server only |
+| Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub | Not implemented |
+| Explanations by experience level, diagrams, questions about a change | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 
 Known limitations:
 
 - Rules match text patterns line by line, so they miss things and can be wrong. In test and example files, TLS and SQL matches are rated low severity. Effectiveness has not been measured.
-- Without a model, the walkthrough describes what changed structurally, not what it means.
-- A valid citation proves that a model quoted a real line, not that its claim is right.
+- Without a model, the walkthrough shows the first five changed sections and does not explain them.
+- Code excerpts and cited lines always come from the diff. What a model says about them can still be wrong.
 - Secret redaction is best effort. Do not rely on it to make private code safe to share.
 - JSON output is redacted but not escaped for Markdown; anything displaying it must treat it as untrusted.
 

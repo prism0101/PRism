@@ -1,0 +1,10 @@
+{
+  "title": "Introduce Redis caching",
+  "body": "Cache product lookups in Redis to take load off the database.",
+  "base_sha": "1111111111111111111111111111111111111111",
+  "head_sha": "2222222222222222222222222222222222222222",
+  "changed_files": ["app/products.py"],
+  "checks": [
+    {"name": "unit-tests", "status": "passed", "sha": "2222222222222222222222222222222222222222"}
+  ]
+}
