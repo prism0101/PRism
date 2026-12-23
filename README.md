@@ -22,6 +22,12 @@
 
 PRism turns a pull request diff into a review you can check against the code. See what changed, follow the evidence behind a finding, and decide what to test before merging. It works with changes written by people or AI.
 
+<p align="center">
+  <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer-poster.jpg" width="720" alt="Watch the PRism explainer video (1 minute 13 seconds, narrated with captions)"></a>
+</p>
+
+The video's sample explanations are hand-written, and its narration is AI-generated.
+
 ## Quick start
 
 Use Bash on Linux, macOS or Windows via WSL. See [setup and version checks](docs/reviewer-guide.md#setup) if you need help. With Git and **Go 1.25+**, try the synthetic payment example. The first build may download Go dependencies. The review runs locally without an API key.
