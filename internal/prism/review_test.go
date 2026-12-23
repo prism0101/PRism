@@ -327,6 +327,13 @@ func FuzzBuild(f *testing.F) {
 	f.Fuzz(func(t *testing.T, diff string) {
 		r := build(testPR(diff))
 		_ = Markdown(r, true)
+		for _, s := range r.Walkthrough {
+			for _, code := range append(append([]string{}, s.Code.Before...), s.Code.After...) {
+				if !strings.Contains(diff, code) && !strings.Contains(code, redacted) {
+					t.Errorf("the walkthrough shows code that is not in the diff: %q", code)
+				}
+			}
+		}
 		for _, x := range r.Findings {
 			if !strings.Contains(diff, x.Evidence.Quote) && !strings.Contains(x.Evidence.Quote, redacted) {
 				t.Errorf("evidence is not in the diff: %+v", x.Evidence)
@@ -465,15 +472,19 @@ func TestKeysInCode(t *testing.T) {
 }
 
 func TestModelLearningAndProvenance(t *testing.T) {
-	m := answeredBy{fakeModel{reply: `{"head_sha":"` + headSHA + `","learning":["one ` + token + `",2,"two","three","four"],"findings":[` + toJSON(t, modelItem(nil)) + `]}`}}
+	note := func(name string) string { return `{"concept":"` + name + `","explanation":"e","trade_off":"t"}` }
+	m := answeredBy{fakeModel{reply: `{"head_sha":"` + headSHA + `","learning":[` + note("one "+token) + `,2,` + note("two") + `,` + note("three") + `],"findings":[` + toJSON(t, modelItem(nil)) + `]}`}}
 	r := Build(context.Background(), testPR(tested), &m)
-	if got := strings.Join(r.InferredLearning, "|"); got != "one [REDACTED]|two" {
+	if got := r.InferredLearning; len(got) != 2 || got[0].Name != "one [REDACTED]" || got[1].Name != "two" {
 		t.Error("learning:", got)
+	}
+	if r.ExplainedBy == nil || *r.ExplainedBy != "actual" {
+		t.Error("the report must name the model that explained the change")
 	}
 	if r.Findings[0].Source != "model:actual" {
 		t.Error("source must name the model that answered:", r.Findings[0].Source)
 	}
-	if !strings.Contains(Markdown(r, true), "From the model, not verified: two") || strings.Contains(Markdown(r, false), "two") {
+	if !strings.Contains(Markdown(r, true), "**two.**") || !strings.Contains(Markdown(r, true), "They are not verified") || strings.Contains(Markdown(r, false), "two") {
 		t.Error("learning notes must be labeled and optional")
 	}
 }

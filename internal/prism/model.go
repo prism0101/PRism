@@ -12,10 +12,13 @@ import (
 )
 
 const (
-	maxModelFindings = 20
-	maxModelText     = 1000
-	maxModelNotes    = 3
-	modelTimeout     = 5 * time.Minute // includes the provider's retries
+	maxModelFindings  = 20
+	maxModelSteps     = 8
+	maxModelRisks     = 5
+	maxModelTradeOffs = 3
+	maxModelConcepts  = 3
+	maxModelText      = 1000
+	modelTimeout      = 5 * time.Minute // includes the provider's retries
 )
 
 // ModelRequest is everything a model may see. The text is already redacted (best effort).
@@ -27,9 +30,16 @@ type ModelRequest struct {
 // Model is the provider boundary. Its output is untrusted: it is kept only where it matches the
 // reviewed diff. Analyze returns a JSON object and must honor ctx and bound its cost and retries:
 //
-//	{"head_sha": str, "summary": str?, "walkthrough": [{"path", "explanation"}]?, "learning": [str]?,
+//	{"head_sha": str, "summary": str?,
+//	 "walkthrough": [{"path", "start_line", "end_line", "title", "explanation", "why_it_matters"}]?,
+//	 "trade_offs": [{"choice", "benefit", "cost", "alternative"}]?,
+//	 "learning": [{"concept", "explanation", "trade_off"}]?,
+//	 "risks": [{"path", "line", "quote", "title", "trigger", "impact", "check"}]?,
 //	 "findings": [{"path", "line", "quote", "category", "severity", "confidence",
 //	               "title", "failure_scenario", "impact", "suggestion"}]?}
+//
+// Line numbers are those of the head revision. A step cites a range and the core copies the code
+// from the diff; 0 for both lines means that there is no code to show, as in a deleted file.
 type Model interface {
 	Name() string
 	Analyze(ctx context.Context, req ModelRequest) (ModelReply, error)
@@ -70,11 +80,19 @@ type modelFinding struct {
 
 type modelResult struct {
 	name        string
-	learning    []string
+	answeredBy  string // set once a usable reply arrived
 	summary     string
-	walkthrough map[string]string
+	walkthrough []Step
+	tradeOffs   []TradeOff
+	learning    []Concept
+	risks       []Risk
 	findings    []modelFinding
 	problems    []string
+}
+
+// newModelResult has empty lists rather than nil ones, so JSON shows [] and not null.
+func newModelResult() modelResult {
+	return modelResult{walkthrough: []Step{}, tradeOffs: []TradeOff{}, learning: []Concept{}, risks: []Risk{}}
 }
 
 type location struct {
@@ -84,7 +102,8 @@ type location struct {
 
 // runModel never fails: any problem degrades to a partial review that says what is missing.
 func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
-	res := modelResult{name: model.Name(), walkthrough: map[string]string{}}
+	res := newModelResult()
+	res.name = model.Name()
 	problem := func(format string, args ...any) { res.problems = append(res.problems, fmt.Sprintf(format, args...)) }
 
 	ctx, cancel := context.WithTimeout(ctx, modelTimeout)
@@ -113,59 +132,116 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 		problem("Model response was for a different head SHA and was discarded.")
 		return res
 	}
+	res.answeredBy = res.name
 	// section decodes one optional part. A malformed part is reported, not taken for an empty one.
 	section := func(name string, into any) {
 		if raw, ok := parts[name]; ok && json.Unmarshal(raw, into) != nil {
 			problem("The model's %s section was malformed and was discarded.", name)
 		}
 	}
+	// each passes a list's items to keep, which reports whether the item was usable.
+	each := func(name, noun string, limit int, keep func(json.RawMessage) bool) {
+		var items []json.RawMessage
+		section(name, &items)
+		rejected := 0
+		for _, raw := range items[:min(len(items), limit)] {
+			if !keep(raw) {
+				rejected++
+			}
+		}
+		if rejected > 0 {
+			problem("%d model %s discarded: incomplete, or the cited code does not match the diff.", rejected, noun)
+		}
+		if len(items) > limit {
+			problem("Only the first %d of the model's %s were considered.", limit, noun)
+		}
+	}
 	var summary string
-	var walkthrough, learning, items []json.RawMessage
 	section("summary", &summary)
-	section("walkthrough", &walkthrough)
-	section("learning", &learning)
-	section("findings", &items)
 	res.summary = cleanModelText(summary)
 
 	headLines := map[location]string{}
-	paths := map[string]bool{}
+	byPath := map[string]*DiffFile{}
 	for _, f := range req.Files {
-		paths[f.Path()] = true
+		byPath[f.Path()] = f
 		for _, l := range f.Lines {
 			if l.Kind != '-' {
 				headLines[location{f.Path(), l.New}] = l.Text
 			}
 		}
 	}
-	for _, raw := range walkthrough {
-		var w struct{ Path, Explanation string }
-		if json.Unmarshal(raw, &w) == nil && paths[w.Path] {
-			if text := cleanModelText(w.Explanation); text != "" {
-				res.walkthrough[w.Path] = text
+	each("walkthrough", "walkthrough step(s)", maxModelSteps, func(raw json.RawMessage) bool {
+		var w struct {
+			Path, Title, Explanation string
+			Start                    int    `json:"start_line"`
+			End                      int    `json:"end_line"`
+			Why                      string `json:"why_it_matters"`
+		}
+		if json.Unmarshal(raw, &w) != nil || byPath[w.Path] == nil || !cleanAll(&w.Title, &w.Explanation, &w.Why) {
+			return false
+		}
+		step := Step{Source: "model:" + res.name, Path: w.Path, Title: &w.Title, Explanation: &w.Explanation, WhyItMatters: &w.Why}
+		if w.Start != 0 || w.End != 0 {
+			if step.Code = citedExcerpt(byPath[w.Path], w.Start, w.End); step.Code == nil {
+				return false
 			}
 		}
-	}
-	for _, raw := range learning[:min(len(learning), maxModelNotes)] {
-		var note string
-		if json.Unmarshal(raw, &note) == nil && strings.TrimSpace(note) != "" {
-			res.learning = append(res.learning, cleanModelText(note))
+		res.walkthrough = append(res.walkthrough, step)
+		return true
+	})
+	each("trade_offs", "trade-off(s)", maxModelTradeOffs, func(raw json.RawMessage) bool {
+		var t TradeOff
+		if json.Unmarshal(raw, &t) != nil || !cleanAll(&t.Choice, &t.Benefit, &t.Cost, &t.Alternative) {
+			return false
 		}
-	}
-	rejected := 0
-	for _, raw := range items[:min(len(items), maxModelFindings)] {
-		if f, ok := validateFinding(raw, headLines); ok {
+		res.tradeOffs = append(res.tradeOffs, t)
+		return true
+	})
+	each("learning", "learning note(s)", maxModelConcepts, func(raw json.RawMessage) bool {
+		var c Concept
+		if json.Unmarshal(raw, &c) != nil || !cleanAll(&c.Name, &c.Explanation, &c.TradeOff) {
+			return false
+		}
+		res.learning = append(res.learning, c)
+		return true
+	})
+	each("risks", "risk(s)", maxModelRisks, func(raw json.RawMessage) bool {
+		var r struct {
+			Path, Quote, Title, Trigger, Impact, Check string
+			Line                                       int
+		}
+		if json.Unmarshal(raw, &r) != nil || !cited(headLines, r.Path, r.Line, r.Quote) || !cleanAll(&r.Title, &r.Trigger, &r.Impact, &r.Check) {
+			return false
+		}
+		quote := strings.TrimSpace(headLines[location{r.Path, r.Line}])
+		res.risks = append(res.risks, Risk{"model:" + res.name, r.Title, r.Trigger, r.Impact, r.Check, Evidence{r.Path, r.Line, "head", req.HeadSHA, quote}})
+		return true
+	})
+	each("findings", "finding(s)", maxModelFindings, func(raw json.RawMessage) bool {
+		f, ok := validateFinding(raw, headLines)
+		if ok {
 			res.findings = append(res.findings, f)
-		} else {
-			rejected++
 		}
-	}
-	if rejected > 0 {
-		problem("%d model finding(s) discarded: malformed, or the cited line and quote do not match the diff.", rejected)
-	}
-	if len(items) > maxModelFindings {
-		problem("Only the first %d model findings were considered.", maxModelFindings)
-	}
+		return ok
+	})
 	return res
+}
+
+// cleanAll cleans every text in place and reports whether all of them still say something.
+func cleanAll(texts ...*string) bool {
+	ok := true
+	for _, s := range texts {
+		*s = cleanModelText(*s)
+		ok = ok && *s != ""
+	}
+	return ok
+}
+
+// cited reports whether the quote is exactly what the diff has on that line.
+func cited(headLines map[location]string, path string, line int, quote string) bool {
+	actual, ok := headLines[location{path, line}]
+	quote = strings.TrimSpace(quote)
+	return ok && quote != "" && quote == strings.TrimSpace(actual)
 }
 
 func cleanModelText(s string) string {
@@ -178,17 +254,9 @@ func validateFinding(raw json.RawMessage, headLines map[location]string) (modelF
 	if json.Unmarshal(raw, &f) != nil {
 		return f, false
 	}
-	actual, ok := headLines[location{f.Path, f.Line}]
-	quote := strings.TrimSpace(f.Quote)
-	if !ok || quote == "" || quote != strings.TrimSpace(actual) ||
-		!slices.Contains(severities, f.Severity) || !slices.Contains(confidences, f.Confidence) {
+	if !cited(headLines, f.Path, f.Line, f.Quote) || !slices.Contains(severities, f.Severity) || !slices.Contains(confidences, f.Confidence) {
 		return f, false
 	}
-	f.Quote = actual
-	for _, s := range []*string{&f.Category, &f.Title, &f.FailureScenario, &f.Impact, &f.Suggestion} {
-		if *s = cleanModelText(*s); *s == "" {
-			return f, false
-		}
-	}
-	return f, true
+	f.Quote = headLines[location{f.Path, f.Line}]
+	return f, cleanAll(&f.Category, &f.Title, &f.FailureScenario, &f.Impact, &f.Suggestion)
 }

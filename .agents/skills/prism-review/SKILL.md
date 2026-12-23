@@ -26,10 +26,12 @@ Use when analyzing a pull request or designing/testing PRism's review output. Fo
 
 ## Output contract
 - Summary: change, intended purpose (or unknown), and key behavior.
-- Walkthrough: relevant files/symbols, before/after, and how they interact.
+- Walkthrough: steps in the order that explains the change best, each with the code before and after, what changed in behavior and why it matters to a maintainer.
+- Trade-offs: design choices visible in the code, labeled as inference unless the author stated the reason.
 - Findings: severity, confidence, category, path/location, evidence, failure scenario, impact, suggested validation/fix. Keep each actionable and nonduplicative.
 - Learning (optional): concepts, alternatives, rationale, pitfalls.
 - History/context: relevant sourced decisions only; unknown if absent.
+- Checklist: specific actions to take before merging, each tied to a finding, risk or gap.
 - Reliability: conditional blast radius, failure modes, rollout/rollback considerations.
 - Verification: actual checks and gaps.
 - Merge recommendation: advisory status, reasons and uncertainty.

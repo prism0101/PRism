@@ -4,8 +4,9 @@ See the [README](README.md) for shipped capabilities. These priorities are propo
 
 ## Next
 
-- Let a reviewer supply a GitHub PR URL and verify which revision was reviewed. Surface missing checks and incomplete diffs.
-- Help reviewers connect before/after examples to behavior. Check that every excerpt matches the cited diff and keep uncertain explanations separate from findings.
+- Judge live model explanations on real PRs for accuracy, clarity and usefulness before extending them.
+- Adapt explanations to the reader's experience, then show architectural changes visually where the diff supports it.
+- Let reviewers ask questions about a change, with answers that cite it.
 - Test the report with engineers across disciplines. Ask them to explain a change, locate evidence and choose a verification step. Record mistakes and time taken alongside qualitative feedback.
 
 ## Later

@@ -10,7 +10,7 @@ import (
 )
 
 // SchemaVersion must change whenever the JSON output changes shape.
-const SchemaVersion = "0.3"
+const SchemaVersion = "0.4"
 
 // Recommendation statuses.
 const (
@@ -58,14 +58,66 @@ type Check struct {
 
 // FileChange summarizes one changed file.
 type FileChange struct {
-	Path        string   `json:"path"`
-	OldPath     *string  `json:"old_path"`
-	Status      string   `json:"status"`
-	Kind        string   `json:"kind"`
-	Added       int      `json:"added"`
-	Removed     int      `json:"removed"`
-	Sections    []string `json:"sections"`
-	Explanation *string  `json:"explanation"` // model inference, never author intent
+	Path     string   `json:"path"`
+	OldPath  *string  `json:"old_path"`
+	Status   string   `json:"status"`
+	Kind     string   `json:"kind"`
+	Added    int      `json:"added"`
+	Removed  int      `json:"removed"`
+	Sections []string `json:"sections"`
+}
+
+// Excerpt is code copied from the redacted diff, never from a model. Before is empty for purely new
+// code and After for purely removed code. The start lines are 0 for an empty side.
+type Excerpt struct {
+	OldStart  int      `json:"old_start"`
+	NewStart  int      `json:"new_start"`
+	Before    []string `json:"before"`
+	After     []string `json:"after"`
+	Truncated bool     `json:"truncated"`
+}
+
+// Step is one stop in the walkthrough. Its text is model inference; Source is "diff" if there is none.
+type Step struct {
+	Source       string   `json:"source"`
+	Path         string   `json:"path"`
+	Title        *string  `json:"title"`
+	Explanation  *string  `json:"explanation"`
+	WhyItMatters *string  `json:"why_it_matters"`
+	Code         *Excerpt `json:"code"`
+}
+
+// TradeOff is a design choice visible in the change. It is inferred, not the author's stated reason.
+type TradeOff struct {
+	Choice      string `json:"choice"`
+	Benefit     string `json:"benefit"`
+	Cost        string `json:"cost"`
+	Alternative string `json:"alternative"`
+}
+
+// Concept is an engineering idea the reader needs for this change.
+type Concept struct {
+	Name        string `json:"concept"`
+	Explanation string `json:"explanation"`
+	TradeOff    string `json:"trade_off"`
+}
+
+// Risk is something to prepare for in production, even if the code is right. It is not a defect and
+// does not change the recommendation. The cited line is verified; the claim about it is not.
+type Risk struct {
+	Source   string   `json:"source"`
+	Title    string   `json:"title"`
+	Trigger  string   `json:"trigger"`
+	Impact   string   `json:"impact"`
+	Check    string   `json:"check"`
+	Evidence Evidence `json:"evidence"`
+}
+
+// ChecklistItem is one thing to do before merging. Evidence lists "path:line" locations.
+type ChecklistItem struct {
+	Action   string   `json:"action"`
+	Source   string   `json:"source"`
+	Evidence []string `json:"evidence"`
 }
 
 // Recommendation is always advisory.
@@ -77,25 +129,27 @@ type Recommendation struct {
 
 // Review is the versioned output.
 type Review struct {
-	SchemaVersion    string         `json:"schema_version"`
-	BaseSHA          string         `json:"base_sha"`
-	HeadSHA          string         `json:"head_sha"`
-	Title            string         `json:"title"`
-	StatedIntent     *string        `json:"stated_intent"`
-	InferredSummary  *string        `json:"inferred_summary"`
-	DiffComplete     *bool          `json:"diff_complete"` // nil: no changed-file list to check against
-	Files            []FileChange   `json:"files"`
-	Findings         []Finding      `json:"findings"`
-	Learning         []string       `json:"learning"`
-	InferredLearning []string       `json:"inferred_learning"` // from the model, not verified
-	Reliability      []string       `json:"reliability"`
-	Checks           []Check        `json:"checks"`
-	VerificationGaps []string       `json:"verification_gaps"`
-	Limitations      []string       `json:"limitations"`
-	Recommendation   Recommendation `json:"recommendation"`
-
-	// Presentation-only redacted excerpts; not part of the versioned JSON schema.
-	changeExamples []changeExample
+	SchemaVersion    string          `json:"schema_version"`
+	BaseSHA          string          `json:"base_sha"`
+	HeadSHA          string          `json:"head_sha"`
+	Title            string          `json:"title"`
+	StatedIntent     *string         `json:"stated_intent"`
+	ExplainedBy      *string         `json:"explained_by"` // the model that answered, if one did
+	InferredSummary  *string         `json:"inferred_summary"`
+	DiffComplete     *bool           `json:"diff_complete"` // nil: no changed-file list to check against
+	Files            []FileChange    `json:"files"`
+	Walkthrough      []Step          `json:"walkthrough"` // in reading order
+	TradeOffs        []TradeOff      `json:"trade_offs"`
+	Risks            []Risk          `json:"risks"`
+	Checklist        []ChecklistItem `json:"checklist"`
+	Findings         []Finding       `json:"findings"`
+	Learning         []string        `json:"learning"`
+	InferredLearning []Concept       `json:"inferred_learning"` // from the model, not verified
+	Reliability      []string        `json:"reliability"`
+	Checks           []Check         `json:"checks"`
+	VerificationGaps []string        `json:"verification_gaps"`
+	Limitations      []string        `json:"limitations"`
+	Recommendation   Recommendation  `json:"recommendation"`
 }
 
 // findingID is stable while the flagged line is unchanged, even if it moves within the file.
