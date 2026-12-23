@@ -164,9 +164,8 @@ export default async function handle(req, res) {
     if (!owner) return send(200, signIn(''))
     const state = {}
     for (const key of Object.keys(tools)) state[key] = { ready: !!credentials(key), label: (await connection(key))?.label || '' }
-    const account = '<div class="bottom"><div class="row"><span class="avatar" aria-hidden="true">' + safe([...user.login][0]) +
-      '</span><div><strong>' + (user.via === 'azure' ? '' : '@') + safe(user.login) + '</strong><br>' + accounts[user.via || 'github'].name + '</div></div><form action="/api/auth?action=logout" method="post"><button class="btn">Sign out</button></form>'
-    return send(200, page('workspace.html').replace('<div class="bottom">', () => account)
+    const account = '<strong>' + (user.via === 'azure' ? '' : '@') + safe(user.login) + '</strong><br>' + accounts[user.via || 'github'].name
+    return send(200, page('workspace.html').replace('<!--account-->', () => account).replace('<!--initial-->', () => safe([...user.login][0]))
       .replace('/*tools*/null', () => JSON.stringify(state).replaceAll('<', '\\u003c')))
   } catch {
     return send(502, signIn('Sign-in could not be completed. Please retry.'))

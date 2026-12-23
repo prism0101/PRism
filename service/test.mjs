@@ -98,9 +98,13 @@ try {
   assert.equal((await call('submit', 'github:2', { ...pr(1), url: 'https://github.com/ACME/shop/pull/1/files' })).id, first.id)
   assert.equal((await call('submit', 'github:1', pr(2))).status, 429)
   assert.equal((await call('read', 'github:3', { id: first.id })).status, 404)
+  let running
+  for (let i = 0; i < 100 && running?.stage !== 'explaining'; i++) { running = await call('read', 'github:1', { id: first.id }); await new Promise(r => setTimeout(r, 100)) }
+  assert.deepEqual([running.state, running.stage], ['running', 'explaining'])
   release(); hold = null
   const done = await finish(call, 'github:1', first.id)
   assert.equal(done.state, 'done', done.error)
+  assert.equal(done.stage, '')
   assert.equal(done.report.explained_by, 'claude-test')
   assert.equal(done.report.level, 'beginner')
   assert.ok(done.report.walkthrough[0].explanation && done.report.walkthrough[0].code)
