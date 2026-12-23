@@ -56,6 +56,6 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts && node test.mjs
-        working-directory: demo
+        working-directory: web
       - run: npm ci --ignore-scripts && npm test
         working-directory: service
