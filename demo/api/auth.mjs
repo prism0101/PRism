@@ -13,13 +13,13 @@ const cookie = (key, value, ttl) =>
 function signIn(message, enabled = true) {
   return `<!doctype html><html lang="en"><head><title>Sign in · PRism</title>
   <meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8">
-  <style>*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at 35% 35%,#ede8ff,transparent 60%),#f4f9ff;font:16px/1.55 system-ui;color:#202035}main{width:min(92%,430px);padding:40px 32px;background:white;border:1px solid #e2e1ee;box-shadow:0 18px 70px #382c7112;border-radius:22px}h1{letter-spacing:-1px;font-size:29px;margin:30px 0 8px}b{font-size:24px}p,small{color:#57576c}button{border:0;color:white;background:#252337;width:100%;border-radius:10px;padding:15px;font:600 16px system-ui;cursor:pointer;margin:12px 0 17px}a{color:#5837b2}small{display:block}svg{vertical-align:middle;margin-right:6px}</style></head>
+  <style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:light-dark(#f6f8fa,#0d1117);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:light-dark(#1f2328,#f0f6fc)}main{width:min(92%,380px);padding:32px;background:light-dark(#fff,#151b23);border:1px solid light-dark(#d1d9e0,#3d444d);border-radius:6px}h1{font-size:20px;font-weight:600;margin:24px 0 4px}b{font-size:18px}p,small{color:light-dark(#59636e,#9198a1);margin:0}[role=alert]{margin-top:16px;padding:10px 12px;border-radius:6px;color:light-dark(#855a00,#e3b341);background:light-dark(#fff8c5,#332a12)}button{border:0;color:#fff;background:light-dark(#5b3fd1,#6e56cf);width:100%;height:40px;border-radius:6px;font:600 14px system-ui;cursor:pointer;margin:20px 0 16px}button:hover{filter:brightness(.9)}button:focus-visible,a:focus-visible{outline:2px solid light-dark(#5b3fd1,#b3a4ff);outline-offset:2px}a{color:light-dark(#5b3fd1,#b3a4ff)}small{display:block;font-size:12px;margin-bottom:16px}svg{vertical-align:middle;margin-right:6px}</style></head>
   <body><main><b><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#bbbaff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></svg> PRism</b>
   <h1>Sign in to your workspace</h1><p>Explore sample pull requests, assess customer impact and prepare a review brief.</p>
   ${message ? '<p role="alert">' + message + '</p>' : ''}
-  ${enabled ? '<form method="post" action="/api/auth?action=login"><button>Continue with GitHub →</button></form>' : ''}
+  ${enabled ? '<form method="post" action="/api/auth?action=login"><button>Continue with GitHub</button></form>' : ''}
   <small>PRism uses your public GitHub identity. No repository permissions requested. The session lasts up to eight hours.</small>
-  <p><a href="https://github.com/sredeepak/PRism">View the source ↗</a></p></main></body></html>`
+  <p><a href="https://github.com/sredeepak/PRism">View the source</a></p></main></body></html>`
 }
 
 export default async function handle(req, res) {
@@ -99,8 +99,8 @@ export default async function handle(req, res) {
     const user = await read(session, 28800)
     if (!user.id || !user.login) return send(200, signIn(''))
     const workspace = readFileSync(process.cwd() + '/workspace.html', 'utf8')
-    return send(200, workspace.replace('<div class="bottom">', '<div class="bottom"><strong>@' + user.login +
-      '</strong><form style="margin:10px 0;padding:0;border:none;box-shadow:none" action="/api/auth?action=logout" method="post"><button style="width:100%">Sign out</button></form>'))
+    return send(200, workspace.replace('<div class="bottom">', '<div class="bottom"><div class="row"><span class="avatar" aria-hidden="true">' + user.login[0] +
+      '</span><strong>@' + user.login + '</strong></div><form action="/api/auth?action=logout" method="post"><button class="btn">Sign out</button></form>'))
   } catch {
     return send(502, signIn('Sign-in could not be completed. Please retry.'))
   }

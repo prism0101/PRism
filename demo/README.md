@@ -14,4 +14,4 @@ Run `npm ci --ignore-scripts` and `node test.mjs` here for simulated auth checks
 
 Any GitHub account may sign in. No repository permissions requested. The server retrieves the current user and keeps only the login and numeric ID in an encrypted eight-hour cookie. It does not persist the GitHub token. Sign-out clears browser cookies. Existing copied sessions cannot be individually revoked. Rotate SESSION_SECRET and redeploy to invalidate all sessions.
 
-Review examples are synthetic. The URL field builds a local CLI command. It does not fetch a PR or transmit its URL.
+Review examples are synthetic. Each has hand-written explanations for beginner, intermediate and expert readers, and the cited line stays the same at every level. The chosen level is kept in the browser. Check selections reset on reload. The URL field builds a local CLI command. It does not fetch a PR or transmit its URL.
