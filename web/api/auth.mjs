@@ -15,7 +15,8 @@ const clear = key => cookie(key, '', 0)
 const parts = key => [0, 1, 2].map(i => '__Host-prism-' + key + i)
 const forget = key => parts(key).map(clear)
 const safe = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
-const page = name => readFileSync(process.cwd() + '/' + name, 'utf8')
+// Not the working directory: on Vercel that is the repository root, not this folder.
+const page = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
 
 // The review service trusts requests signed with this key and knows only its public half.
 // It is derived from the session secret, so there is no second secret to manage.
