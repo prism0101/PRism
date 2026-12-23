@@ -11,15 +11,9 @@ const cookie = (key, value, ttl) =>
   key + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + ttl
 
 function signIn(message, enabled = true) {
-  return `<!doctype html><html lang="en"><head><title>Sign in · PRism</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8">
-  <style>*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at 35% 35%,#ede8ff,transparent 60%),#f4f9ff;font:16px/1.55 system-ui;color:#202035}main{width:min(92%,430px);padding:40px 32px;background:white;border:1px solid #e2e1ee;box-shadow:0 18px 70px #382c7112;border-radius:22px}h1{letter-spacing:-1px;font-size:29px;margin:30px 0 8px}b{font-size:24px}p,small{color:#57576c}button{border:0;color:white;background:#252337;width:100%;border-radius:10px;padding:15px;font:600 16px system-ui;cursor:pointer;margin:12px 0 17px}a{color:#5837b2}small{display:block}svg{vertical-align:middle;margin-right:6px}</style></head>
-  <body><main><b><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#bbbaff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></svg> PRism</b>
-  <h1>Sign in to your workspace</h1><p>Explore sample pull requests, assess customer impact and prepare a review brief.</p>
-  ${message ? '<p role="alert">' + message + '</p>' : ''}
-  ${enabled ? '<form method="post" action="/api/auth?action=login"><button>Continue with GitHub →</button></form>' : ''}
-  <small>PRism uses your public GitHub identity. No repository permissions requested. The session lasts up to eight hours.</small>
-  <p><a href="https://github.com/sredeepak/PRism">View the source ↗</a></p></main></body></html>`
+  return readFileSync(process.cwd() + '/signin.html', 'utf8')
+    .replace('<!--message-->', message ? '<p role="alert">' + message + '</p>' : '')
+    .replace('<!--form-->', enabled ? '<form method="post" action="/api/auth?action=login"><button>Continue with GitHub</button></form>' : '')
 }
 
 export default async function handle(req, res) {
@@ -99,8 +93,8 @@ export default async function handle(req, res) {
     const user = await read(session, 28800)
     if (!user.id || !user.login) return send(200, signIn(''))
     const workspace = readFileSync(process.cwd() + '/workspace.html', 'utf8')
-    return send(200, workspace.replace('<div class="bottom">', '<div class="bottom"><strong>@' + user.login +
-      '</strong><form style="margin:10px 0;padding:0;border:none;box-shadow:none" action="/api/auth?action=logout" method="post"><button style="width:100%">Sign out</button></form>'))
+    return send(200, workspace.replace('<div class="bottom">', '<div class="bottom"><div class="row"><span class="avatar" aria-hidden="true">' + user.login[0] +
+      '</span><strong>@' + user.login + '</strong></div><form action="/api/auth?action=logout" method="post"><button class="btn">Sign out</button></form>'))
   } catch {
     return send(502, signIn('Sign-in could not be completed. Please retry.'))
   }

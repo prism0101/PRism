@@ -2,7 +2,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/auth.mjs": {
-      "includeFiles": "workspace.html"
+      "includeFiles": "*.html"
     }
   },
   "rewrites": [
