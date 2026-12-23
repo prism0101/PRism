@@ -151,6 +151,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 .delivery article:first-child strong{color:light-dark(#915000,#ffcf7c)}
 .delivery h3{font-size:clamp(20px,2vw,26px);line-height:1.2;margin:8px 0 14px}
 .delivery article b{display:block;margin:18px 0 4px}
+@media(min-width:901px) and (max-height:820px){.intro{padding-block:14px}.intro p{margin:6px auto 12px}.launch :is(a,button){min-height:42px}#level button{min-height:38px}#level{margin-bottom:8px}}
+@media(min-width:901px) and (max-height:645px){.intro{padding-block:18px 14px}.diff{line-height:1.7}.out{gap:6px}.out button{padding-block:7px}#stage{padding-bottom:12px}}
 @media(max-width:920px){.handoff-grid{grid-template-columns:1fr;gap:26px}.top nav{display:none}}
 @media(max-width:600px){.destinations button{padding:0 9px;gap:5px}.launch>*{width:100%}.launch a{min-height:38px}.delivery-top{padding:14px}}
 </style>
@@ -168,7 +170,7 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <dialog id="login" aria-labelledby="login-title"><button type="button" aria-label="Close sign in">×</button><h2 id="login-title">Start a review</h2><p>Sign in to review a public pull request or merge request.</p><div class="go"><!--form--></div><small>PRism reads your profile. Repository access is not required.</small></dialog>
 <div class="hero">
 <div class="wrap">
-<div class="intro"><h1>Know what’s at stake before you merge</h1><p>Explore a GitHub pull request or GitLab merge request at your level. See who could be affected and what your team should check next.</p>
+<div class="intro"><h1>Help your whole team understand every pull request</h1><p>See what changed, what could go wrong and what to check first. A new hire and an expert get different words and the same risks.</p>
 <div class="launch"><button type="button" class="start">Start a review →</button><a href="#handoff">Try the team handoff ↓</a></div>
 <!--message--></div>
 <div class="seg" id="level" role="group" aria-label="Explain the sample for"></div>
