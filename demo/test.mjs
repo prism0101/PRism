@@ -9,10 +9,13 @@ async function call(url = '/', cookie = '', method = 'GET', from = origin) {
   const res = { setHeader(k,v){ this[k]=v }, end(v){ this.body=v } }
   await handler({ url, method, headers:{host,cookie,origin:from} }, res)
   assert.equal(res['Cache-Control'],'private, no-store')
+  // With no-referrer, browsers send "Origin: null" and sign-in and sign-out are rejected.
+  assert.equal(res['Referrer-Policy'],'same-origin')
   return res
 }
 assert.match((await call()).body,/Continue with GitHub/)
 assert.equal((await call('/api/auth?action=login','','POST','https://example.com')).statusCode,403)
+assert.equal((await call('/api/auth?action=login','','POST','null')).statusCode,403)
 const start = await call('/api/auth?action=login','','POST')
 const flow = start['Set-Cookie'].split(';')[0], params = new URL(start.Location).searchParams
 assert.equal(params.get('scope'),'')

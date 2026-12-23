@@ -25,7 +25,8 @@ function signIn(message, enabled = true) {
 export default async function handle(req, res) {
   const { GITHUB_CLIENT_ID: client, GITHUB_CLIENT_SECRET: secret, SESSION_SECRET: password } = process.env
   res.setHeader('Cache-Control', 'private, no-store')
-  res.setHeader('Referrer-Policy', 'no-referrer')
+  // Not no-referrer: browsers would then send "Origin: null" with our own forms, and the check below rejects that.
+  res.setHeader('Referrer-Policy', 'same-origin')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://github.com")
   function send(status, body) {
