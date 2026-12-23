@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="#before-you-run-prism">Privacy &amp; trust</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
   <a href="#review-a-github-pull-request">Review a PR</a> ·
@@ -21,6 +22,36 @@
 </p>
 
 PRism turns a pull request diff into a review you can check against the code. See what changed, follow the evidence behind a finding, and decide what to test before merging. It works with changes written by people or AI.
+
+## Before you run PRism
+
+**Start without giving PRism access to your repository.** Read the [synthetic payment diff](examples/payment-client/change.diff) and [example review](#example-review) in your browser. The [quick start](#quick-start) uses that same public example and requires no credentials.
+
+| How you review | What leaves your machine during review |
+| --- | --- |
+| [Local directory](cmd/prism-review/main.go) | With no `--model`, the CLI processes files locally. `--learn` and a local `--model-response` work offline too. |
+| [GitHub PR URL](internal/github/github.go) | PRism sends read requests to GitHub for PR data and checks. It uses `GH_TOKEN` or, if empty, `GITHUB_TOKEN` when available, even for public PRs. |
+| [Adding `--model`](internal/claude/claude.go) to either input | PRism also sends the title, description, file paths and diff content to the Claude API. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
+
+The CLI reads changes without executing the proposed code, posting comments, approving or merging. It writes the report to standard output. Review excerpts and logs before sharing them. Cloning, downloading build dependencies and fetching a PR with Git can use the network separately.
+
+<details>
+<summary><strong>How to verify this yourself</strong></summary>
+
+1. **Inspect the source first.** Follow the links in the table, then compare [the dependencies](go.mod), [checksums](go.sum) and [CI workflow](.github/workflows/test.yml). Check [test runs on main](https://github.com/sredeepak/PRism/actions/workflows/test.yml?query=branch%3Amain) for the revision you intend to use.
+2. **Build a revision you have reviewed.** In a disposable environment without credentials or private files, clone the repository as shown below. Before building, compare `git rev-parse HEAD` with the full commit SHA you inspected. If they match, run the build command. Run [`go mod verify`](https://go.dev/ref/mod#go-mod-verify) to check for changes to cached dependencies since download. This check cannot establish whether a dependency is safe.
+3. **Try the built binary with networking disabled.** From the repository root, run the following commands with the synthetic input.
+
+```bash
+./prism-review --learn examples/payment-client
+./prism-review --learn --model-response examples/payment-client/model-response.json examples/payment-client
+```
+
+Both commands should produce a report. Compare the findings with the [diff](examples/payment-client/change.diff) and the [hand-written response](examples/payment-client/model-response.json). The duplicate-charge scenario comes from that file. Running offline shows whether this example needs connectivity. To check attempted connections, inspect your environment's network logs.
+
+4. **Check the limits.** [Known limitations](#limitations) explain what the review can miss. CI exercises specific cases. It cannot guarantee safety for your repository. [Report security concerns privately](https://github.com/sredeepak/PRism/security/advisories/new) under the [security policy](SECURITY.md).
+
+</details>
 
 ## Quick start
 
@@ -65,7 +96,7 @@ The rules-only run flags patterns such as `verify=False`. The duplicate-charge s
 ./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
 ```
 
-This only reads: PRism never comments, approves or merges. Public repositories need no token, but GitHub limits anonymous use. For private ones, set `GH_TOKEN`. The simplest source is the `gh` CLI:
+This only reads: PRism never comments, approves or merges. Public repositories need no token, but GitHub limits anonymous use. To review a public PR anonymously even if your shell has tokens set, use `env -u GH_TOKEN -u GITHUB_TOKEN ./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER`. For private ones, set `GH_TOKEN`. The simplest source is the `gh` CLI:
 
 ```bash
 GH_TOKEN=$(gh auth token) ./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
