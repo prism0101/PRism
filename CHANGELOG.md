@@ -13,6 +13,8 @@
 - `--same-risks-as` rewords an earlier review's risks and findings for another reader without changing which are reported. Hosted reviews do this automatically.
 - Gemini models as a second provider for explanations, with `--model gemini-...` and `GEMINI_API_KEY`.
 - Reviews of a gitlab.com merge request by URL, including its pipeline, on the command line and the website.
+- A real, unedited AI review on the website's landing page, at all three reader levels.
+- Hosted reports have a contents list, check results and a reader level switch, and colour only the lines that changed. The Reviews page lists your own reviews.
 - Hosted reviews of public GitHub pull requests on the website, with daily limits.
 - Website sign-in with GitLab, Bitbucket and Azure DevOps, Jira tickets and Slack messages.
 - Contributor and security guidance, community templates and dependency update configuration.
