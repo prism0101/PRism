@@ -35,6 +35,9 @@ func TestInvalidInputExitsWith2(t *testing.T) {
 		"no such file":   {"missing-dir"},
 		"unknown format": {example, "--format", "xml"},
 		"Usage":          {},
+		"not both":       {example, "--model", "claude-x", "--model-response", "f"},
+		"only Claude":    {example, "--model", "other"},
+		"unknown effort": {example, "--effort", "huge"},
 		"not defined":    {example, "--nope"},
 	} {
 		if code, out, errOut := cli(args...); code != 2 || out != "" || !strings.Contains(errOut, want) {

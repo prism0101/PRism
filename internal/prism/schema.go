@@ -10,7 +10,7 @@ import (
 )
 
 // SchemaVersion must change whenever the JSON output changes shape.
-const SchemaVersion = "0.1"
+const SchemaVersion = "0.2"
 
 // Recommendation statuses.
 const (
@@ -86,6 +86,7 @@ type Review struct {
 	Files            []FileChange   `json:"files"`
 	Findings         []Finding      `json:"findings"`
 	Learning         []string       `json:"learning"`
+	InferredLearning []string       `json:"inferred_learning"` // from the model, not verified
 	Reliability      []string       `json:"reliability"`
 	Checks           []Check        `json:"checks"`
 	VerificationGaps []string       `json:"verification_gaps"`

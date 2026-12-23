@@ -40,9 +40,9 @@ type fakeModel struct {
 }
 
 func (*fakeModel) Name() string { return "fake" }
-func (m *fakeModel) Analyze(_ context.Context, req ModelRequest) (string, error) {
+func (m *fakeModel) Analyze(_ context.Context, req ModelRequest) (ModelReply, error) {
 	m.seen = req
-	return m.reply, m.err
+	return ModelReply{JSON: m.reply}, m.err
 }
 
 func buildWith(diff, reply string) Review {
@@ -220,6 +220,7 @@ func TestUnsupportedModelFindingsAreDiscarded(t *testing.T) {
 func TestModelFailureDegrades(t *testing.T) {
 	for name, m := range map[string]*fakeModel{
 		"error":     {err: errors.New("private detail")},
+		"known":     {err: &ModelError{"the API rejected the credentials"}},
 		"timeout":   {err: fmt.Errorf("call: %w", context.DeadlineExceeded)},
 		"not JSON":  {reply: "not json"},
 		"not a map": {reply: "[]"},
@@ -440,4 +441,26 @@ func TestKeysInCode(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestModelLearningAndProvenance(t *testing.T) {
+	m := answeredBy{fakeModel{reply: `{"head_sha":"` + headSHA + `","learning":["one ` + token + `",2,"two","three","four"],"findings":[` + toJSON(t, modelItem(nil)) + `]}`}}
+	r := Build(context.Background(), testPR(tested), &m)
+	if got := strings.Join(r.InferredLearning, "|"); got != "one [REDACTED]|two" {
+		t.Error("learning:", got)
+	}
+	if r.Findings[0].Source != "model:actual" {
+		t.Error("source must name the model that answered:", r.Findings[0].Source)
+	}
+	if !strings.Contains(Markdown(r, true), "From the model, not verified: two") || strings.Contains(Markdown(r, false), "two") {
+		t.Error("learning notes must be labeled and optional")
+	}
+}
+
+type answeredBy struct{ fakeModel }
+
+func (m *answeredBy) Analyze(ctx context.Context, req ModelRequest) (ModelReply, error) {
+	reply, err := m.fakeModel.Analyze(ctx, req)
+	reply.Model = "actual"
+	return reply, err
 }

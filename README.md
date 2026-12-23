@@ -10,7 +10,7 @@ More code reviews do not necessarily mean more human understanding. PRism aims t
 
 ## Try it
 
-Requires Go 1.24 or later. It uses only the standard library and makes no network calls.
+Requires Go 1.25 or later. It makes no network calls unless you pass `--model`.
 
 ```bash
 go build -o prism-review ./cmd/prism-review
@@ -21,6 +21,24 @@ go build -o prism-review ./cmd/prism-review
 ```
 
 The example is synthetic, and its model response is a hand-written file, not real model output. Leave out `--model-response` for rules only, or add `--format json` for the versioned schema.
+
+### Use a live model
+
+This sends the PR title, description and diff to the Claude API, which bills you. Secrets are redacted first, but only on a best-effort basis, so use it only on code you may share.
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+Replace `MODEL_NAME` with an ID from the [model list](https://platform.claude.com/docs/en/about-claude/models/overview). `--effort` trades cost for depth.
+
+```bash
+./prism-review --learn --model MODEL_NAME examples/payment-client
+```
+
+If the call fails, you still get the rules-based review, with the reason under its limitations.
+
+### Review your own change
 
 To review your own change, make a directory with `change.diff` (from `git diff BASE...HEAD`) and `pr.json`, using [the example](examples/payment-client/pr.json) as a template.
 
@@ -33,8 +51,9 @@ The exit code is 0 whenever a review is produced, whatever it recommends, and 2 
 | Local fixture to Markdown or JSON review | Implemented |
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
 | Verification gaps, stale checks, truncated diffs | Implemented |
-| Model boundary that discards findings whose cited line does not match | Implemented, replay only |
-| Live model provider, GitHub adapter | Not implemented |
+| Model boundary that discards findings whose cited line does not match | Implemented |
+| Live explanations, learning notes and findings from Claude | Implemented, tested against a fake server only |
+| Other model providers, GitHub adapter | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 
 Known limitations:
