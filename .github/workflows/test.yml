@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts && node test.mjs
+      - run: npm ci --ignore-scripts && cd .. && node web/test.mjs # Vercel also runs it from the repository root
         working-directory: web
       - run: npm ci --ignore-scripts && npm test
         working-directory: service

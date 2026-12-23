@@ -15,7 +15,8 @@ const clear = key => cookie(key, '', 0)
 const parts = key => [0, 1, 2].map(i => '__Host-prism-' + key + i)
 const forget = key => parts(key).map(clear)
 const safe = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
-const page = name => readFileSync(process.cwd() + '/' + name, 'utf8')
+// Not the working directory: on Vercel that is the repository root, not this folder.
+const page = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
 
 // The review service trusts requests signed with this key and knows only its public half.
 // It is derived from the session secret, so there is no second secret to manage.
@@ -73,9 +74,12 @@ export default async function handle(req, res) {
     try { return await unsealData(value, { password, ttl }) }
     catch { return {} }
   }
+  const closed = message => signIn(message).replace(/<form.*?<\/form>/g, '')
+  // A pull request's preview shows the landing page, so a build can be checked before it goes live.
+  if (process.env.VERCEL_ENV === 'preview') return send(200, closed('This is a preview. Sign in at prism.deepak.live.'))
   if (req.headers.host !== 'prism.deepak.live') return redirect(origin + '/')
   if (!ready(accounts).length || !password || password.length < 32)
-    return send(503, signIn('Sign-in is awaiting configuration.').replace(/<form.*?<\/form>/g, ''))
+    return send(503, closed('Sign-in is awaiting configuration.'))
 
   if (req.method === 'GET' && query.get('action') === 'key')
     return send(200, createPublicKey(signingKey(password)).export({ format: 'jwk' }).x, 'text/plain')

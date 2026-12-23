@@ -14,6 +14,12 @@ async function call(url = '/', cookie = '', method = 'GET', from = origin, body)
   return res
 }
 assert.match((await call()).body,/Continue with GitHub/)
+process.env.VERCEL_ENV = 'preview'
+const preview = await call('/api/auth?action=login','','POST')
+assert.equal(preview.statusCode,200)
+assert.match(preview.body,/This is a preview/)
+assert.ok(!preview.body.includes('<form') && !preview.Location && !preview['Set-Cookie'])
+delete process.env.VERCEL_ENV
 assert.equal((await call('/api/auth?action=login','','POST','https://example.com')).statusCode,403)
 assert.equal((await call('/api/auth?action=login','','POST','null')).statusCode,403)
 const start = await call('/api/auth?action=login','','POST')
