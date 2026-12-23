@@ -6,7 +6,7 @@
   "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": false }],
   "durable_objects": { "bindings": [{ "name": "DESK", "class_name": "Desk" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desk"] }],
-  // Set in the dashboard: secrets ANTHROPIC_API_KEY and GITHUB_TOKEN, and variables SITE_KEY and MODEL (see README.md).
+  // Set in the dashboard: secrets ANTHROPIC_API_KEY or GEMINI_API_KEY, and GITHUB_TOKEN, and variables SITE_KEY and MODEL (see README.md).
   "keep_vars": true,
   "vars": {
     // Each review can cost up to about $1, so these two numbers cap the daily bill.

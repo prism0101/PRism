@@ -3,6 +3,9 @@ import { run } from './run.js'
 
 const HOUR = 3600_000, DAY = 24 * HOUR
 const LEVELS = ['beginner', 'intermediate', 'expert']
+// The model name picks the provider, and each provider has its own key.
+const PROVIDERS = { claude: ['Claude', 'ANTHROPIC_API_KEY'], gemini: ['Gemini', 'GEMINI_API_KEY'] }
+const provider = model => PROVIDERS[model.split('-')[0]] || []
 const pullURL = /^https:\/\/(?:www\.)?github\.com\/([a-zA-Z0-9-]{1,39})\/([a-zA-Z0-9._-]{1,100})\/pull\/([1-9][0-9]{0,9})(?:[/?#].*)?$/
 const json = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 const bytes = text => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0))
@@ -40,7 +43,10 @@ export class Desk extends DurableObject {
     this.sql('CREATE TABLE IF NOT EXISTS requests (owner TEXT, review TEXT, counted INTEGER, created INTEGER, PRIMARY KEY (owner, review))')
   }
 
-  model() { return this.env.ANTHROPIC_API_KEY && this.env.MODEL || '' }
+  model() {
+    const model = this.env.MODEL || ''
+    return this.env[provider(model)[1]] ? model : ''
+  }
 
   async submit(owner, { url, level }) {
     const m = typeof url === 'string' && url.trim().match(pullURL)
@@ -70,13 +76,13 @@ export class Desk extends DurableObject {
     const [row] = this.sql('SELECT reviews.* FROM reviews JOIN requests ON review = id WHERE owner = ? AND id = ?', owner, String(id))
     if (!row) return { status: 404, error: 'This review was not found. Reviews are kept for seven days.' }
     const { url, level, state, error, report, created } = row
-    return { status: 200, id: row.id, url, level, state, error, created, explains: row.model !== '', report: report && JSON.parse(report) }
+    return { status: 200, id: row.id, url, level, state, error, created, explains: provider(row.model)[0] || '', report: report && JSON.parse(report) }
   }
 
   list(owner) {
     const [{ used }] = this.sql('SELECT COUNT(*) AS used FROM requests WHERE counted AND owner = ? AND created >= ?', owner, Date.now() - Date.now() % DAY)
     return {
-      status: 200, explains: this.model() !== '', left: Math.max(0, Number(this.env.USER_DAILY) - used),
+      status: 200, explains: provider(this.model())[0] || '', left: Math.max(0, Number(this.env.USER_DAILY) - used),
       reviews: this.sql('SELECT id, url, level, state, title, recommendation, reviews.created FROM reviews JOIN requests ON review = id WHERE owner = ? ORDER BY requests.created DESC LIMIT 20', owner)
     }
   }
@@ -101,7 +107,7 @@ export class Desk extends DurableObject {
   async review({ id, url, level, model }) {
     const args = ['--format', 'json', '--level', level], env = {}
     if (this.env.GITHUB_TOKEN) env.GH_TOKEN = this.env.GITHUB_TOKEN
-    if (model) { args.push('--model', model); env.ANTHROPIC_API_KEY = this.env.ANTHROPIC_API_KEY }
+    if (model) { args.push('--model', model); env[provider(model)[1]] = this.env[provider(model)[1]] }
     const started = Date.now()
     let result
     try { result = await run([...args, url], env) } catch (e) { result = { code: 1, out: '', log: String(e), refused: '' } }

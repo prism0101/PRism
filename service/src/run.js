@@ -1,8 +1,8 @@
-// Runs the prism-review command once, in its own small world: no files, two allowed hosts.
+// Runs the prism-review command once, in its own small world: no files, three allowed hosts.
 import '../build/wasm_exec.js'
 import wasm from '../build/prism.wasm'
 
-const hosts = ['api.github.com', 'api.anthropic.com']
+const hosts = ['api.github.com', 'api.anthropic.com', 'generativelanguage.googleapis.com']
 
 export async function run(args, env) {
   const output = ['', ''], decoders = [new TextDecoder(), new TextDecoder()]

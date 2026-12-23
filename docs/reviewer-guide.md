@@ -130,7 +130,7 @@ Open `review.md` in a text editor. For structured integrations or your own analy
 
 ### Optional AI explanations
 
-For richer semantic explanations, PRism currently supports only the Claude API as a live model provider. The model call is opt-in and billable. Use an approved model and authorized credentials (see the [README](../README.md#optional-model-setup)), and replace `MODEL_NAME` with a supported Claude model ID.
+For richer semantic explanations, PRism supports the Claude API and the Gemini API as live model providers. The model call is opt-in and billable. Use an approved model and authorized credentials (see the [README](../README.md#optional-model-setup)), and replace `MODEL_NAME` with a supported Claude or Gemini model ID.
 
 ```bash
 "$PRISM" --learn --model MODEL_NAME --expect-head "$HEAD_SHA" "$REVIEW_DIR" > "$REVIEW_DIR/review-with-model.md"
@@ -195,7 +195,7 @@ Run `./prism-review --help` for the flags supported by your build. Supply exactl
 | `--format markdown` or `--format json` | Choose human-readable Markdown (default) or versioned JSON. Treat strings as untrusted when displaying them. |
 | `--expect-head SHA` | Compare the supplied SHA with the metadata before reviewing. |
 | `--model-response FILE` | Replay a local response. Try [the synthetic example](../README.md#example-review). |
-| `--model MODEL_NAME` | Send the redacted change to a Claude model. Use a supported ID starting with `claude-`. Choose either live mode or a recorded response. |
+| `--model MODEL_NAME` | Send the redacted change to a Claude or Gemini model. Use a supported ID starting with `claude-` or `gemini-`. Choose either live mode or a recorded response. |
 | `--effort LEVEL` | Live model effort. The CLI accepts `low`, `medium` (default), `high`, `xhigh` or `max`. Check model support before raising effort or cost. |
 
 ## Troubleshooting
@@ -213,7 +213,7 @@ Run `./prism-review --help` for the flags supported by your build. Supply exactl
 
 **Can I paste a URL or run this automatically on GitHub?** You can pass a github.com PR URL. PRism only reads from GitHub and writes a report to standard output. It does not run by itself on new PRs or post results.
 
-**Do I need an API key?** Local rules and recorded responses work without one. Live Claude requests use your provider credentials and can incur charges.
+**Do I need an API key?** Local rules and recorded responses work without one. Live model requests use your provider credentials and can incur charges.
 
 **What should I keep?** Save only authorized evidence. The temporary directory contains raw code and metadata. Inspect the printed path and delete that directory when your review and retention requirements allow.
 
