@@ -53,6 +53,8 @@ Before, every call queried the database. Now a call returns the cached product i
 
 ## What you can learn
 
+Optional learning, separate from merge requirements.
+
 **Cache-aside.** The application, not the cache, decides what to load. It looks in the cache, falls back to the database on a miss, and fills the cache itself, as get\_product now does.
 
 *Trade-off:* It cuts repeated database reads, but every write path has to keep the cache correct.
@@ -77,14 +79,19 @@ None. This is not a guarantee of quality.
 
 ## Before merging
 
+Reviewer checklist (not an automated approval):
+
+- [ ] Confirm this is still the PR head and inspect the full diff.
 - [ ] Test that reading a product after a price update returns the new price. (`app/products.py:15`)
 - [ ] Stop Redis in a test environment and confirm that lookups fall back to the database. (`app/products.py:6`)
 - [ ] Load test with an empty cache and concurrent requests for one product. (`app/products.py:9`)
-- [ ] Close this gap: Source or migration files changed but no test file did; existing tests may still cover this.
+- [ ] Resolve or document: Source or migration files changed but no test file did; existing tests may still cover this.
+- [ ] Follow required CI, code owner and human approval policies.
 
-## Check results
+## Verification
 
 - unit-tests: passed (reviewed head)
+- Gap: Source or migration files changed but no test file did; existing tests may still cover this.
 
 ## Changed files
 

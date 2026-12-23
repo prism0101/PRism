@@ -1,0 +1,16 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- Local CLI reviews of PR metadata and unified diffs, with Markdown and versioned JSON output.
+- Rules for likely secrets, disabled TLS verification and destructive SQL, plus warnings for gaps in verification.
+- Optional recorded responses and opt-in Claude explanations with citation checks.
+- Reviews of a GitHub pull request by URL, including its checks.
+- A human-readable report with a before-and-after code walkthrough and a pre-merge checklist. With a model, it also explains each step, trade-offs, concepts and production risks. `--learn` adds learning notes.
+- Contributor and security guidance, community templates and dependency update configuration.
+
+### Changed
+
+- JSON schema 0.4: walkthrough steps replace per-file explanations, learning notes from a model are objects, checks can be `skipped` or `neutral`, and trade-offs, risks and the checklist are included. Saved model responses need the new format.

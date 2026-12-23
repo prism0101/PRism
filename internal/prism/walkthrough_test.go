@@ -126,12 +126,20 @@ func TestRisksNeedEvidenceAndDoNotDecide(t *testing.T) {
 func TestChecklist(t *testing.T) {
 	pr := testPR(added("a.py", "get(u, verify=False)", "get(v, verify=False)") + added("examples/b.py", "get(u, verify=False)"))
 	pr.Checks = []Check{check("failed", headSHA)}
-	var got []string
-	for _, c := range build(pr).Checklist {
-		got = append(got, c.Source+" "+strings.Join(c.Evidence, ","))
+	for i := range 5 {
+		pr.Checks = append(pr.Checks, Check{fmt.Sprintf("old-%d", i), "passed", optional(baseSHA)})
 	}
-	if want := []string{"check ", "rule:tls-verification-disabled a.py:1,a.py:2", "verification "}; !slices.Equal(got, want) {
+	var got []string
+	r := build(pr)
+	for _, c := range r.Checklist {
+		got = append(got, strings.TrimSpace(c.Source+" "+strings.Join(c.Evidence, ",")))
+	}
+	want := []string{"policy", "check", "rule:tls-verification-disabled a.py:1,a.py:2", "verification", "verification", "verification", "policy", "policy", "policy"}
+	if !slices.Equal(got, want) {
 		t.Errorf("%q", got)
+	}
+	if out := Markdown(r, false); !strings.Contains(out, "Address 3 more gap(s) in Verification.") || !strings.Contains(out, "- Gap: Check 'old-4'") {
+		t.Error("gaps left out of the checklist must still be listed:", out)
 	}
 }
 

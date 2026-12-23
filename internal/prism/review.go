@@ -108,7 +108,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
 		ExplainedBy: optional(res.answeredBy), Files: changes, Walkthrough: steps, TradeOffs: res.tradeOffs, Risks: res.risks,
-		Checklist: checklist(pr, findings, res.risks, gaps),
+		Checklist: checklist(pr, findings, res.risks, gaps, dedupe(reliability), complete),
 		Findings:  findings, Learning: dedupe(learning), InferredLearning: res.learning, Reliability: dedupe(reliability),
 		Checks: pr.Checks, VerificationGaps: gaps, Limitations: limitations,
 		Recommendation: recommend(pr, findings, gaps, unreviewed),

@@ -17,12 +17,12 @@ go build -o prism-review ./cmd/prism-review
 ```
 
 ```bash
-./prism-review --model-response examples/product-cache/model-response.json examples/product-cache
+./prism-review --learn --model-response examples/product-cache/model-response.json examples/product-cache
 ```
 
 **[See the report it prints](examples/product-cache/review.md)**: what changed, the code before and after, the trade-offs, the concept behind it, what could go wrong in production, and what to check before merging.
 
-The example is synthetic, and its explanations are hand-written, not real model output. Leave out `--model-response` to see what works without a model: before-and-after code, rules and gaps, but no explanations. Use `--learn=false` to hide the learning notes, or add `--format json` for the versioned schema.
+The example is synthetic, and its explanations are hand-written, not real model output. Leave out `--model-response` to see what works without a model: before-and-after code, rules and gaps, but no explanations. `--learn` adds the learning notes. Add `--format json` for the versioned schema.
 
 ### Review a GitHub pull request
 
@@ -108,4 +108,10 @@ The repository also includes entry-point instructions for Copilot and Cursor.
 
 ## Contributing
 
-Start with a small scoped proposal and reproducible test cases. Keep findings evidence-backed, protect private code and credentials, and document limitations. Avoid committing employer/client source or sensitive data. License selection and contribution governance are pending.
+Try the [first contribution walkthrough](CONTRIBUTING.md), read the [code of conduct](CODE_OF_CONDUCT.md), or [suggest a review improvement](https://github.com/sredeepak/PRism/issues/new/choose). Please follow the [security policy](SECURITY.md) for sensitive reports.
+
+See the [architecture](docs/architecture.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md). Human maintainers decide which changes to merge and release.
+
+## License
+
+PRism is licensed under the [Apache License, Version 2.0](LICENSE).

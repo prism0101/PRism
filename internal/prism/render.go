@@ -67,20 +67,25 @@ var languages = map[string]string{
 	".yaml": "yaml", ".yml": "yaml",
 }
 
+// excerptText preserves indentation but makes control and bidi characters visible.
+func excerptText(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if (unicode.IsControl(r) && r != '\t') || strings.ContainsRune(bidi, r) {
+			fmt.Fprintf(&b, "(U+%04X)", r)
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
 // mdBlock fences code and keeps its indentation. The fence is longer than any run of backticks in
 // the code, so the code cannot close it.
 func mdBlock(filePath string, code []string) string {
 	longest, lines := 2, make([]string, len(code))
 	for i, text := range code {
-		var b strings.Builder
-		for _, r := range truncate(strings.TrimRight(text, " \t\r"), maxQuote, "…") {
-			if r != '\t' && unicode.IsControl(r) || strings.ContainsRune(bidi, r) {
-				fmt.Fprintf(&b, "(U+%04X)", r)
-			} else {
-				b.WriteRune(r)
-			}
-		}
-		if lines[i] = b.String(); lines[i] == "" {
+		if lines[i] = excerptText(truncate(strings.TrimRight(text, " \t\r"), maxQuote, "…")); lines[i] == "" {
 			lines[i] = " " // so blank lines in code survive the clean-up of blank lines in the report
 		}
 		for _, run := range backticks.FindAllString(lines[i], -1) {
@@ -182,6 +187,7 @@ func Markdown(r Review, learn bool) string {
 
 	if learn && len(r.InferredLearning)+len(r.Learning) > 0 {
 		line("\n## What you can learn\n")
+		line("Optional learning, separate from merge requirements.\n")
 		for _, c := range r.InferredLearning {
 			line("**%s.** %s\n\n*Trade-off:* %s\n", mdText(c.Name), mdText(c.Explanation), mdText(c.TradeOff))
 		}
@@ -196,6 +202,9 @@ func Markdown(r Review, learn bool) string {
 		line("- **%s** (%s)", mdText(x.Title), mdCode(x.Evidence.location()))
 		line("  - When: %s", mdText(x.Trigger))
 		line("  - Effect: %s", mdText(x.Impact))
+	}
+	if len(r.Reliability) > 0 {
+		line("\nThese are checks to consider, not observed production failures.\n")
 	}
 	if len(r.Risks) == 0 || len(r.Reliability) > 0 {
 		bullets(r.Reliability, "Not assessed beyond the findings below.")
@@ -216,9 +225,7 @@ func Markdown(r Review, learn bool) string {
 	}
 
 	line("\n## Before merging\n")
-	if len(r.Checklist) == 0 {
-		line("Nothing specific was identified. That is not proof of safety.")
-	}
+	line("Reviewer checklist (not an automated approval):\n")
 	for _, c := range r.Checklist {
 		where := ""
 		if n := len(c.Evidence); n > 0 {
@@ -228,19 +235,22 @@ func Markdown(r Review, learn bool) string {
 			}
 			where += ")"
 		}
-		line("- [ ] %s%s", mdText(c.Action), where)
+		line("- [ ] %s%s", mdText(truncate(c.Action, maxIntent, "…")), where)
 	}
 
-	line("\n## Check results\n")
-	if len(r.Checks) == 0 {
-		line("None supplied.")
-	}
+	line("\n## Verification\n")
 	for _, c := range r.Checks {
 		where := "**not the reviewed head**"
 		if current(c, r.HeadSHA) {
 			where = "reviewed head"
 		}
 		line("- %s: %s (%s)", mdText(c.Name), strings.ReplaceAll(c.Status, "_", " "), where)
+	}
+	for _, g := range r.VerificationGaps {
+		line("- Gap: %s", mdText(g))
+	}
+	if len(r.Checks)+len(r.VerificationGaps) == 0 {
+		line("No check results.")
 	}
 
 	line("\n## Changed files\n")

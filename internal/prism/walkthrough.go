@@ -9,26 +9,21 @@ const (
 	maxExcerptLines = 40 // on each side of a before-and-after excerpt
 	maxAutoSteps    = 5  // excerpts shown when no model chose them
 	autoContext     = 2  // unchanged lines kept on each side of an automatic excerpt
+	maxChecklist    = 3  // items of one kind; the rest are counted
 )
 
-// hunks splits a file's lines where the line numbers jump, so an excerpt never hides a gap.
-func hunks(lines []Line) [][]Line {
+// hunks splits a file's lines at the diff's own hunk boundaries, so an excerpt never joins
+// unrelated edits or hides a gap.
+func hunks(f *DiffFile) [][]Line {
 	var out [][]Line
-	start, nextOld, nextNew := 0, 0, 0
-	for i, l := range lines {
-		if l.Old != 0 && nextOld != 0 && l.Old != nextOld || l.New != 0 && nextNew != 0 && l.New != nextNew {
-			out = append(out, lines[start:i])
-			start, nextOld, nextNew = i, 0, 0
+	for i, start := range f.hunkStarts {
+		end := len(f.Lines)
+		if i+1 < len(f.hunkStarts) {
+			end = f.hunkStarts[i+1]
 		}
-		if l.Old != 0 {
-			nextOld = l.Old + 1
+		if start < end {
+			out = append(out, f.Lines[start:end])
 		}
-		if l.New != 0 {
-			nextNew = l.New + 1
-		}
-	}
-	if start < len(lines) {
-		out = append(out, lines[start:])
 	}
 	return out
 }
@@ -38,7 +33,7 @@ func isChange(l Line) bool { return l.Kind != ' ' }
 // citedExcerpt returns the code between two head line numbers, with any removed lines beside them.
 // It is nil if the range is not one unbroken part of the diff or holds no change.
 func citedExcerpt(f *DiffFile, first, last int) *Excerpt {
-	for _, h := range hunks(f.Lines) {
+	for _, h := range hunks(f) {
 		lo := slices.IndexFunc(h, func(l Line) bool { return l.New != 0 && l.New == first })
 		hi := slices.IndexFunc(h, func(l Line) bool { return l.New != 0 && l.New == last })
 		if lo < 0 || hi < lo {
@@ -95,7 +90,7 @@ func autoSteps(files []*DiffFile) ([]Step, string) {
 		case "test", "docs", "example", "dependency":
 			continue
 		}
-		for _, h := range hunks(f.Lines) {
+		for _, h := range hunks(f) {
 			first := slices.IndexFunc(h, isChange)
 			if first < 0 {
 				continue
@@ -116,39 +111,59 @@ func autoSteps(files []*DiffFile) ([]Step, string) {
 	return steps, ""
 }
 
-// checklist turns findings, risks and gaps into things to do before merging. Items that ask for the
-// same action are merged, so a rule that matched many lines is one task.
-func checklist(pr PullRequest, findings []Finding, risks []Risk, gaps []string) []ChecklistItem {
-	items := []ChecklistItem{}
-	add := func(action, source string, evidence ...string) {
-		i := slices.IndexFunc(items, func(c ChecklistItem) bool { return c.Action == action })
-		if i < 0 {
-			items = append(items, ChecklistItem{Action: action, Source: source, Evidence: []string{}})
-			i = len(items) - 1
-		}
-		for _, e := range evidence {
-			if !slices.Contains(items[i].Evidence, e) {
-				items[i].Evidence = append(items[i].Evidence, e)
+// checklist turns existing evidence into a bounded list for the reviewer. It adds no findings, runs
+// no checks and does not change the recommendation. Items that ask for the same action are merged,
+// so a rule that matched many lines is one task.
+func checklist(pr PullRequest, findings []Finding, risks []Risk, gaps, reliability []string, complete *bool) []ChecklistItem {
+	item := func(source, action string, evidence ...string) ChecklistItem {
+		return ChecklistItem{Action: action, Source: source, Evidence: append([]string{}, evidence...)}
+	}
+	items := []ChecklistItem{item("policy", "Confirm this is still the PR head and inspect the full diff.")}
+	addAll := func(group []ChecklistItem, limit int, more string) {
+		var merged []ChecklistItem
+		for _, c := range group {
+			i := slices.IndexFunc(merged, func(m ChecklistItem) bool { return m.Action == c.Action })
+			if i < 0 {
+				merged = append(merged, c)
+			} else {
+				merged[i].Evidence = append(merged[i].Evidence, c.Evidence...)
 			}
 		}
+		shown := min(len(merged), limit)
+		items = append(items, merged[:shown]...)
+		if rest := len(merged) - shown; rest > 0 {
+			items = append(items, item("policy", fmt.Sprintf(more, rest)))
+		}
 	}
+
+	var failed, serious, prepare, open []ChecklistItem
 	for _, c := range pr.Checks {
 		if c.Status == "failed" && current(c, pr.HeadSHA) {
-			add("Fix or explain the failed check: "+c.Name, "check")
+			failed = append(failed, item("check", "Investigate failed check: "+c.Name+"."))
 		}
 	}
 	for _, f := range findings {
 		if f.Severity != "low" && f.Severity != "info" {
-			add(f.Suggestion, f.Source, f.Evidence.location())
+			serious = append(serious, item(f.Source, "Verify "+f.Title+": "+f.Suggestion, f.Evidence.location()))
 		}
 	}
 	for _, r := range risks {
-		add(r.Check, r.Source, r.Evidence.location())
+		prepare = append(prepare, item(r.Source, r.Check, r.Evidence.location()))
 	}
 	for _, g := range gaps {
-		add("Close this gap: "+g, "verification")
+		open = append(open, item("verification", "Resolve or document: "+g))
 	}
-	return items
+	addAll(failed, maxChecklist, "Investigate %d more failed check(s) in Verification.")
+	addAll(serious, maxChecklist, "Review %d more item(s) of medium or higher severity in Findings.")
+	addAll(prepare, maxModelRisks, "Prepare for %d more risk(s).")
+	addAll(open, maxChecklist, "Address %d more gap(s) in Verification.")
+	if len(reliability) > 0 {
+		items = append(items, item("policy", "Assess the relevant failure modes and rollout or rollback considerations above."))
+	}
+	if complete == nil || !*complete {
+		items = append(items, item("policy", "Establish full review coverage; diff completeness is not established."))
+	}
+	return append(items, item("policy", "Follow required CI, code owner and human approval policies."))
 }
 
 func (e Evidence) location() string { return fmt.Sprintf("%s:%d", e.Path, e.Line) }

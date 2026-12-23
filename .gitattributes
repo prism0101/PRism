@@ -1,0 +1,2 @@
+# Sample diffs and reports contain blank context lines, which end in a space.
+examples/** -whitespace
