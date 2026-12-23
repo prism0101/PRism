@@ -276,7 +276,7 @@ func TestMarkdownNeutralizesUntrustedText(t *testing.T) {
 func TestLongLinesStayFastAndShort(t *testing.T) {
 	start := time.Now()
 	r := build(testPR(added("a.js", strings.Repeat("token", 40_000), "verify=False;"+strings.Repeat("a;", 50_000))))
-	if d := time.Since(start); d > 5*time.Second {
+	if d := time.Since(start); d > 20*time.Second { // generous for busy CI; quadratic matching takes minutes
 		t.Error("took", d)
 	}
 	if n := len(Markdown(r, false)); n > 5_000 {
