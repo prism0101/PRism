@@ -18,7 +18,7 @@ PRism complements existing code review tools (including AI reviewers), rather th
 - Self-hostable, privacy-conscious, accessible, extensible and reproducible. Never require one paid model or a specific vendor.
 
 ## Product scope and status
-This is an early-stage repository. The following is a proposed roadmap, not existing functionality.
+This is an early-stage repository. **Implemented:** the offline part of item 1, a CLI that reviews a local PR fixture (see [README](README.md)). It has no GitHub adapter and no live model provider. Everything else below is a proposed roadmap, not existing functionality.
 1. MVP: accept a PR diff and metadata (local fixture or GitHub adapter); produce a structured, evidence-linked review with change explanation, code-level findings, optional learning, verification gaps and production-risk considerations.
 2. Normalize findings from external reviewers; deduplicate and keep provenance. Add bounded retrieval from repository history, tests and approved documentation.
 3. Extend to additional repository providers/languages, dependency analysis, configurable review policies and authorized deployment/incident feedback.
@@ -46,6 +46,12 @@ See [development skill](.agents/skills/prism-development/SKILL.md).
 - Use least-privilege, repository-scoped access; validate webhook signatures, event IDs and repository identity before processing. Enforce tenant isolation and retention boundaries.
 - Never expose secrets, private source, personal data or internal incidents in logs, public PRs or model requests. Send repository content to external providers only with explicit configured authorization.
 - Validate/sanitize model output before publishing. Do not grant model output direct tool authority or allow it to modify merge policies.
+
+## Commands
+Python 3.11+; no runtime dependencies. Run from the repository root:
+- Set up: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`
+- Test: `.venv/bin/python -m pytest`
+- Try it: `.venv/bin/prism-review examples/payment-client --learn`
 
 ## Definition of done
 A change is small, understandable, tested, documented, secure by default, compatible with the current architecture, and faithful to the human-understanding/learning/reliability mission. New features have explicit acceptance criteria and known limitations. Proposed capabilities are clearly distinguished from implemented ones.

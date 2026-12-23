@@ -53,7 +53,7 @@ Read [AGENTS.md](AGENTS.md) before contributing. Reusable skills:
 - [PRism development](.agents/skills/prism-development/SKILL.md)
 - [PR review](.agents/skills/prism-review/SKILL.md)
 
-Codex reads these files directly. Claude Code reads the same files through `CLAUDE.md` and symlinks in `.claude/skills/`; on Windows, enable Git symlink support (`core.symlinks=true`) before cloning. There are also entry points for Copilot and Cursor. If your tool does not automatically discover these instructions, explicitly ask it to read AGENTS.md and the relevant skill.
+The repository also includes entry-point instructions for Claude, Copilot and Cursor. If your tool does not automatically discover these instructions, explicitly ask it to read AGENTS.md and the relevant skill.
 
 ## Contributing
 
