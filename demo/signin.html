@@ -3,78 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign in · PRism</title>
+<title>PRism: understand every pull request</title>
 <meta name="description" content="PRism explains a pull request, its risks and what to verify before you merge.">
 <style>
-:root{color-scheme:light dark;--ink:light-dark(#1f2328,#f0f6fc);--muted:light-dark(#59636e,#9198a1);--link:light-dark(#5b3fd1,#b3a4ff)}
-*{box-sizing:border-box;min-width:0}h1,h2,h3,p{margin:0}button{font:inherit;cursor:pointer}
-body{margin:0;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) 440px;background:light-dark(#fff,#0d1117);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
-:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-main{order:2;align-self:center;padding:32px 40px}
-.brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}.brand svg{width:32px}
-h1{font-size:24px;line-height:1.3;font-weight:600;margin:28px 0 4px}main p,small{color:var(--muted)}small{display:block;font-size:12px;margin-bottom:16px}
-main a{color:var(--link)}main p[role=alert]{margin-top:16px;padding:10px 12px;border-radius:6px;color:light-dark(#855a00,#e3b341);background:light-dark(#fff8c5,#332a12)}
-main button{width:100%;height:44px;margin:24px 0 16px;border:0;border-radius:6px;background:light-dark(#5b3fd1,#6e56cf);color:#fff;font-weight:600}main button:hover{filter:brightness(.9)}
-#tour{--link:#c9bfff;position:relative;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:28px;padding:48px clamp(20px,4vw,64px);background:#1a1438;color:#f4f2ff}
-#tour>*{position:relative;width:100%;max-width:820px}
-#tour .rays{position:absolute;inset:0;width:100%;max-width:none;height:100%;fill:none;stroke-width:2;opacity:.55}
-.rays .flow{stroke-dasharray:26 200;stroke-width:4;stroke-linecap:round;animation:flow 6s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-226}}
-h2{font-size:clamp(26px,2.7vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:650;text-wrap:balance;max-width:16em}
-#tour h2+p{margin-top:10px;font-size:16px;color:#c8c1e8;max-width:36em}
-.card{display:grid;grid-template-columns:1.1fr 1fr;border:1px solid #4a4180;border-radius:8px;overflow:hidden;background:#0f0c22;box-shadow:0 24px 60px #0006}
-.code{position:relative;padding:14px 0;font:12px/26px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-right:1px solid #37306a}
-.code div{position:relative;white-space:pre;padding:0 14px;overflow:hidden}.code .a{background:#12301c;color:#b6f2c6}.code .d{background:#3c1b1f;color:#ffc1bc}
-#beam{position:absolute;left:0;right:0;top:14px;height:26px;padding:0;border:solid #a793ff;border-width:1px 1px 1px 4px;background:#8f78ff40;transition:transform .7s cubic-bezier(.5,0,.2,1)}
-.says{display:grid;padding:18px;min-height:262px}
-.scene{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .4s,visibility .4s}.scene.on{opacity:1;visibility:visible;transform:none}
-.scene b{display:inline-block;padding:0 8px;border-radius:20px;background:#3a2f78;font-size:12px;font-weight:500}.scene h3{font-size:18px;line-height:1.3;margin:10px 0 6px}.scene p{color:#cfcae6}
-.scene li{list-style:none;margin-top:8px;color:#cfcae6}.scene ul{margin:0;padding:0}.scene li strong{display:block;color:#fff;font-size:12px}
-.check li{display:flex;gap:10px}.check li:before{content:"✓";flex:none;display:grid;place-items:center;width:18px;height:18px;margin-top:2px;border-radius:4px;background:#7c63ee;color:#fff;font-size:12px}
-.check.on li{animation:in .4s both}.check.on li:nth-child(2){animation-delay:.5s}.check.on li:nth-child(3){animation-delay:1s}
-@keyframes in{from{opacity:0;transform:translateX(-8px)}}
-.nav{display:flex;flex-wrap:wrap;gap:4px 8px}.nav button{height:40px;padding:0 12px;border:0;border-bottom:2px solid #4a4180;background:none;color:#c8c1e8}.nav button:hover{color:#fff}.nav [aria-pressed=true]{border-color:#a793ff;color:#fff;font-weight:600}
-#pause{margin-left:auto;border-color:transparent}
-.sample{color:#c8c1e8;margin:-16px 0 0}
-.paused .flow{animation-play-state:paused}
-@media(max-width:1250px){.code{font-size:11px}.code div{padding:0 8px}}
-@media(max-width:1080px){body{display:block}main{max-width:480px;margin:auto;padding:32px 20px}#tour{padding:36px 20px}}
-@media(max-width:620px){.card{grid-template-columns:minmax(0,1fr)}.code{border:0;border-bottom:1px solid #37306a;font-size:11px}.nav button{padding:0 8px}#pause{margin:0}}
-@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0a1c);--ink:light-dark(#1b1733,#f4f2ff);--muted:light-dark(#5b5674,#b7b0d6);--line:light-dark(#dcd8ec,#3a3163);--soft:light-dark(#f5f3fc,#17122e);--brand:light-dark(#5b3fd1,#a793ff);
+--c0:#7cc8ff;--c1:#ff9b91;--c2:#ffd66b;--c3:#83ecaa}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+:focus-visible{outline:2px solid #c9bfff;outline-offset:3px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{width:min(1320px,100%);margin:auto;padding-inline:clamp(16px,4vw,48px)}
+h2{font-size:clamp(28px,3.4vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:680;text-wrap:balance}
+.lead{font-size:clamp(16px,1.3vw,19px);color:var(--muted);max-width:44em;margin-top:14px;text-wrap:pretty}
+.go button{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border:0;border-radius:8px;background:#fff;color:#1b1340;font-weight:650}.go button:hover{background:#e6e0ff}.go svg{width:20px;height:20px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:550}
+.seg button:hover{border-color:var(--brand)}.seg [aria-pressed=true]{background:light-dark(#5b3fd1,#6e56cf);border-color:transparent;color:#fff}
+
+/* Hero */
+.hero{color-scheme:dark;position:relative;background:#0f0a26;color:#f7f5ff;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}.top nav{display:flex;gap:24px;font-size:15px}.top nav a{text-decoration:none;color:#cbc4ea}.top nav a:hover{color:#fff}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:650}.logo svg{width:30px}
+.intro{text-align:center;padding-block:clamp(20px,4vh,52px) clamp(20px,3vh,36px)}
+h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font-weight:720;text-wrap:balance}
+.intro p{font-size:clamp(16px,1.4vw,20px);color:#cbc4ea;max-width:36em;margin:16px auto 22px}
+.intro small,.end small{display:block;margin-top:12px;font-size:13px;color:#aaa1d2}
+.intro p[role=alert]{width:fit-content;margin:0 auto 16px;padding:10px 16px;border-radius:8px;background:#3d3113;color:#ffdf8a;font-size:15px}
+#stage{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(200px,.85fr) minmax(0,1fr);align-items:center;padding-bottom:20px}
+#beams{position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none;overflow:visible}
+#beams path{stroke-linecap:round}.wide{stroke-width:14;opacity:.13;transition:opacity .5s}.thin{stroke-width:2;opacity:.5;transition:opacity .5s}.pulse{stroke-width:4;stroke-dasharray:46 420;animation:run 2.6s linear infinite;opacity:.55}
+#beams .hot .wide{opacity:.34}#beams .hot .thin{opacity:1}#beams .hot .pulse{stroke-width:6;opacity:1}
+@keyframes run{from{stroke-dashoffset:466}to{stroke-dashoffset:0}}
+.pr{position:relative;border:1px solid #453a7c;border-radius:12px;background:#150f31;overflow:hidden;box-shadow:0 30px 70px #0007}
+.pr header{padding:14px 18px;border-bottom:1px solid #342b61}.pr header b{display:block;font-size:17px}.pr header span{font-size:13px;color:#b5add8}
+.open{display:inline-block;margin-right:8px;padding:1px 10px;border-radius:20px;background:#1d6b3a;color:#fff!important;font-weight:600}
+.diff{padding:10px 0;font-size:clamp(11px,.92vw,14px);line-height:2.05}.diff div{white-space:pre;overflow:hidden;padding-left:14px;border-left:4px solid transparent;transition:background .5s,border-color .5s}
+.diff .a{background:#0f3020;color:#b0f3c6}.diff .d{background:#3b181f;color:#ffbdb7}.diff .lit{background:color-mix(in srgb,var(--c) 32%,#150f31);border-color:var(--c);color:#fff}
+#prism{position:relative;display:block;width:min(100%,330px);margin:auto;overflow:visible;animation:float 7s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px)}}
+.out{position:relative;display:grid;gap:12px}
+.out button{display:grid;grid-template-columns:44px 1fr;gap:2px 14px;align-items:center;text-align:left;padding:14px 16px;border:1px solid #453a7c;border-radius:12px;background:#150f31;transition:border-color .4s,transform .4s,background .4s}
+.out button svg{grid-row:1/3;width:44px;height:44px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.out b{font-size:17px;line-height:1.3}.out span{font-size:14px;line-height:1.4;color:#c4bce4}
+.out [aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,#150f31);transform:translateX(-10px)}
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px;font-size:13px;color:#aaa1d2}.under button{min-height:44px;padding:0 14px;border:0;background:none;color:#d9d2f7}.under button:hover{color:#fff}
+
+/* Request flow */
+.band{padding-block:clamp(52px,7vw,104px)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:clamp(24px,4vw,64px);align-items:center}
+.flow .seg{margin:26px 0 20px}#says{min-height:7.8em;font-size:17px}#says b{display:block;font-size:20px;margin-bottom:4px}
+#map{display:block;width:100%;border-radius:16px;background:var(--soft)}#map text{fill:var(--ink);font:600 17px -apple-system,"Segoe UI",sans-serif;text-anchor:middle}#map .sub{font-size:14px;font-weight:400;fill:var(--muted)}
+#map .wire{stroke:var(--line);stroke-width:3;fill:none}#map .box{fill:var(--bg);stroke:var(--line);stroke-width:2}#map .busy{stroke:var(--brand);stroke-width:4}#map .bad{stroke:light-dark(#cf222e,#ff8d86);stroke-width:4}#map .off{opacity:.22}
+
+/* Levels */
+.levels{background:light-dark(#efeafd,#17122e)}.levels .seg{margin:28px 0}
+.quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);border-radius:16px;overflow:hidden;background:var(--bg)}
+.quote pre{margin:0;padding:32px;display:grid;align-content:center;gap:10px;background:#0f0a26;color:#b0f3c6;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.quote pre i{color:#aaa1d2;font-style:normal}
+#voice{align-self:center;padding:clamp(22px,3.4vw,48px);min-height:9.5em;font-size:clamp(19px,2vw,28px);line-height:1.4;letter-spacing:-.01em}
+
+/* Trust and end */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:44px}.facts svg{width:64px;height:64px;fill:none;stroke:var(--brand);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.facts h3{font-size:20px;margin:12px 0 4px}.facts p{color:var(--muted)}
+.end{color-scheme:dark;background:#0f0a26;color:#f7f5ff;text-align:center}.end .go{margin-top:26px}
+.spec{display:flex;height:6px}.spec i{flex:1;background:var(--c)}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-block:20px;font-size:14px;color:var(--muted)}
+.still *{animation-play-state:paused!important}
+
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.quote,.facts{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}.quote pre{padding:22px}#says{min-height:0}}
+@media(max-width:600px){.top nav a:not(:last-child){display:none}.go button{width:100%;justify-content:center}.diff{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulse{display:none}}
 </style>
 </head>
 <body>
-<main>
-<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></svg>PRism</div>
-<h1>Sign in to your workspace</h1><p>Explore sample pull requests, assess customer impact and prepare a review brief.</p>
-<!--message--><!--form-->
-<small>PRism uses your public GitHub identity. No repository permissions requested. The session lasts up to eight hours.</small>
-<p><a href="https://github.com/sredeepak/PRism">View the source</a></p>
-</main>
-<section id="tour" aria-label="What PRism does">
-<svg class="rays" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2a2158" stroke="#5d4fb0" d="M500 250 740 690H260Z"/><path fill="#32286a" d="M500 250v290L260 690Z"/><g stroke="#4a4180"><path id="r0" d="M-20 640 390 455"/><path id="r1" d="M610 455 1020 330"/><path id="r2" d="M630 490 1020 470"/><path id="r3" d="M650 525 1020 610"/><path id="r4" d="M670 560 1020 750"/></g><g class="flow"><path stroke="#fff" d="M-20 640 390 455"/><path stroke="#8fd3ff" d="M610 455 1020 330"/><path stroke="#ffb3ab" d="M630 490 1020 470"/><path stroke="#ffe08a" d="M650 525 1020 610"/><path stroke="#9ef0b8" d="M670 560 1020 750"/></g></svg>
-<div><h2>Understand every pull request before you merge it</h2><p>PRism explains what changed, what could go wrong in production and what to check first. The decision stays with you.</p></div>
-<div class="card">
-<div class="code" aria-label="Sample code change"><div>  def get_product(product_id):</div><div class="d">-     return db.get_product(product_id)</div><div class="a">+     product = cache.get(product_id)</div><div class="a">+     if product is None:</div><div class="a">+         product = db.get_product(…)</div><div class="a">+         cache.set(product_id, product)</div><div class="a">+     return product</div><div> </div><div>  def update_price(product_id, price):</div><div id="beam"></div></div>
-<div class="says">
-<div class="scene"><b>What changed</b><h3>Product lookups try the cache first</h3><p>Every lookup used to query the database. Now a saved copy is returned when there is one, so repeat requests are cheaper.</p></div>
-<div class="scene"><b>What could go wrong</b><h3>Could a shopper see an old price?</h3><p>The saved copy has no expiry, and the change doesn’t show anything removing it when the price is updated.</p></div>
-<div class="scene"><b>Explained at your level</b><ul><li><strong>Beginner</strong>The app keeps a fast copy of each product.</li><li><strong>Intermediate</strong>This is cache-aside: fill the cache on a miss.</li><li><strong>Expert</strong>No TTL bounds a stale write after an update.</li></ul></div>
-<div class="scene check"><b>Before you merge</b><h3>Checks to ask for</h3><ul><li>Read a product right after its price changes.</li><li>Take the cache offline and load a product.</li><li>Confirm the second lookup skips the database.</li></ul></div>
+<svg hidden aria-hidden="true"><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol></svg>
+<div class="hero">
+<div class="wrap">
+<div class="top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#flow">See it work</a><a href="#levels">Reader levels</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav></div>
+<div class="intro"><h1>See what a pull request really does</h1><p>AI agents write code faster than anyone can review it. PRism breaks a change into what a reviewer needs to know before merging.</p>
+<!--message--><div class="go"><!--form--></div><small>Uses your public GitHub identity. No repository permissions requested. Sessions last up to eight hours.</small></div>
+<div id="stage"><svg id="beams" aria-hidden="true"></svg>
+<div class="pr" id="pr"><header><b>Introduce Redis caching</b><span><span class="open">Open</span>app/products.py</span></header><div class="diff mono" id="diff" role="img" aria-label="Sample diff: get_product now reads from a cache before the database"></div></div>
+<svg id="prism" viewBox="0 0 330 300" aria-hidden="true"><defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9d3ff"/><stop offset="1" stop-color="#7a62e6"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8a70f2"/><stop offset="1" stop-color="#4a30b8"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a41c4"/><stop offset="1" stop-color="#2c1c78"/></linearGradient>
+<clipPath id="cut"><path d="M165 12 12 280h306Z"/></clipPath></defs>
+<path fill="url(#g2)" d="M165 12 12 280h306Z"/><path fill="url(#g1)" d="M165 12v168L12 280Z"/><path fill="url(#g3)" d="m165 180 153 100H12Z"/>
+<g clip-path="url(#cut)"><path fill="#fff" opacity=".85" d="M60 166 165 146v8L60 172Z"/><path fill="var(--c0)" opacity=".8" d="M165 146 330 92v36L165 149Z"/><path fill="var(--c1)" opacity=".8" d="M165 149 330 128v36L165 151Z"/><path fill="var(--c2)" opacity=".8" d="M165 151 330 164v36L165 153Z"/><path fill="var(--c3)" opacity=".8" d="M165 153 330 200v40L165 155Z"/></g>
+<path fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".75" d="M165 12 12 280h306Z"/></svg>
+<div class="out" id="out"></div></div>
+<div class="under"><span>Sample review with hand-written explanations.</span><button type="button" id="pause">Pause animation</button></div>
 </div></div>
-<div class="nav" id="nav"><button type="button">Walkthrough</button><button type="button">Risks</button><button type="button">Your level</button><button type="button">Checklist</button><button type="button" id="pause">Pause</button></div>
-<small class="sample">Sample review with hand-written explanations.</small>
-</section>
+
+<section class="band" id="flow"><div class="wrap flow"><div><h2>Watch the change run</h2><p class="lead">Same pull request, seen as a system. Follow one product request and find the problem the diff doesn’t show.</p><div class="seg" id="scenes"></div><div id="says" aria-live="polite"></div></div><svg id="map" role="img" aria-label="Diagram of a request moving between the shopper, the app, the cache and the database"></svg></div></section>
+
+<section class="band levels" id="levels"><div class="wrap"><h2>Explained for the person reading it</h2><p class="lead">New to caching or running it for ten years, you get the same risk in words that fit.</p><div class="seg" id="who"></div>
+<div class="quote"><pre class="mono"><i>app/products.py, line 10</i>+ cache.set(product_id, product)</pre><p id="voice" aria-live="polite"></p></div></div></section>
+
+<section class="band"><div class="wrap"><h2>Built to be checked, not just trusted</h2><div class="facts">
+<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8h32l12 12v36H10ZM18 26h18M18 36h28M18 46h12"/><path d="M42 8v12h12"/></svg><h3>The code shown is your code</h3><p>Explanations cite lines, and PRism copies those lines from the diff itself, never from the model.</p></div>
+<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10h48v34H8ZM22 56h20M32 44v12M17 20l7 7-7 7M30 34h14"/></svg><h3>It runs on your computer</h3><p>The command-line tool only reads from GitHub. Asking Claude for explanations is optional.</p></div>
+<div><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="10"/><path d="M12 56c0-14 9-20 20-20s20 6 20 20M24 50l6 6 12-13"/></svg><h3>You make the decision</h3><p>PRism suggests what to verify. It never approves or merges a pull request.</p></div>
+</div></div></section>
+
+<div class="spec" aria-hidden="true"><i style="--c:var(--c0)"></i><i style="--c:var(--c1)"></i><i style="--c:var(--c2)"></i><i style="--c:var(--c3)"></i></div>
+<section class="band end"><div class="wrap"><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>Your workspace opens with sample reviews. For your own pull requests, it gives you the command to run.</small></div></section>
+<footer class="wrap"><span>PRism is open source under Apache 2.0</span><a href="https://github.com/sredeepak/PRism">View the source</a></footer>
 <script>
 {
-const tour=document.getElementById('tour'),pause=document.getElementById('pause'),beam=document.getElementById('beam');
-const tabs=[...document.querySelectorAll('#nav button:not(#pause)')],scenes=[...document.querySelectorAll('.scene')],lines=[2,5,3,8];
-let at=0,timer;
-const show=i=>{at=i;beam.style.transform='translateY('+lines[i]*26+'px)';scenes.forEach((s,k)=>s.classList.toggle('on',k===i));tabs.forEach((t,k)=>t.setAttribute('aria-pressed',k===i))};
-const play=on=>{clearInterval(timer);timer=on&&setInterval(()=>show((at+1)%4),4500);tour.classList.toggle('paused',!on);pause.textContent=on?'Pause':'Play'};
-tabs.forEach((t,i)=>t.onclick=()=>{play(false);show(i)});
-pause.onclick=()=>play(tour.classList.contains('paused'));
-show(0);play(!matchMedia('(prefers-reduced-motion:reduce)').matches);
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>s.replace(/</g,'&lt;');
+const code=[' def get_product(product_id):','-    return db.get_product(product_id)','+    product = cache.get(product_id)','+    if product is None:','+        product = db.get_product(product_id)','+        cache.set(product_id, product)','+    return product',' ',' def update_price(product_id, price):'];
+const parts=[
+['What changed','Product pages try a saved copy before the database.',[2],'M6 14h32v20H6ZM14 24h12m-5-5 5 5-5 5M32 19v10'],
+['What could go wrong','A shopper could see an old price after an update.',[5],'M22 7 4 37h36ZM22 18v9m0 5v.1'],
+['What you can learn','This is cache-aside: fill the cache on a miss.',[3,4,5],'M22 12q-7-5-16-3v25q9-2 16 3 7-5 16-3V9q-9-2-16 3v25'],
+['What to check first','Read a product right after its price changes.',[8],'M7 7h30v30H7Zm7 15 6 6 11-13']];
+$('diff').innerHTML=code.map(l=>'<div class="'+({'+':'a','-':'d'}[l[0]]||'')+'">'+esc(l[0]+' '+l.slice(1))+'</div>').join('');
+$('out').innerHTML=parts.map((p,i)=>'<button type="button" style="--c:var(--c'+i+')"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="'+p[3]+'"/></svg><b>'+p[0]+'</b><span>'+p[1]+'</span></button>').join('');
+const outs=[...$('out').children],rows=[...$('diff').children],stage=$('stage');
+let at=0,timer,on=!still;
+function focus(i){at=i;outs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));rows.forEach((r,k)=>{r.classList.toggle('lit',parts[i][2].includes(k));r.style.setProperty('--c','var(--c'+i+')')});[...$('beams').children].forEach((g,k)=>g.classList.toggle('hot',k===0||k===i+1))}
+// Beams join the real positions of the cards, so they fit any screen, side by side or stacked.
+function beams(){
+  const s=stage.getBoundingClientRect(),box=e=>{const r=e.getBoundingClientRect();return{l:r.left-s.left,r:r.right-s.left,t:r.top-s.top,b:r.bottom-s.top,x:(r.left+r.right)/2-s.left,y:(r.top+r.bottom)/2-s.top,w:r.width,h:r.height}};
+  const p=box($('pr')),z=box($('prism')),flat=z.l>=p.r-1;
+  const curve=(a,b,c,d)=>flat?`M${a} ${b}C${(a+c)/2} ${b} ${(a+c)/2} ${d} ${c} ${d}`:`M${a} ${b}C${a} ${(b+d)/2} ${c} ${(b+d)/2} ${c} ${d}`;
+  const first=box(outs[0]);
+  const list=[['#fff',flat?curve(p.r,p.y,z.l+z.w*.27,z.y+4):curve(p.x,p.b,z.x,z.t+z.h*.1)]];
+  outs.forEach((o,i)=>{const q=box(o);list.push(['var(--c'+i+')',flat?curve(z.l+z.w*(.68+i*.066),z.t+z.h*(.4+i*.115),q.l,q.y):curve(z.x+(i-1.5)*z.w*.2,z.b-z.h*.07,first.l+first.w*(.14+i*.24),first.t)])});
+  $('beams').innerHTML=list.map(([c,d])=>'<g stroke="'+c+'"><path class="wide" d="'+d+'"/><path class="thin" d="'+d+'"/><path class="pulse" d="'+d+'"/></g>').join('');focus(at)
+}
+function play(v){on=v;clearInterval(timer);if(v)timer=setInterval(()=>focus((at+1)%4),3200);document.body.classList.toggle('still',!v);$('pause').textContent=v?'Pause animation':'Play animation'}
+outs.forEach((b,i)=>b.onclick=()=>{clearInterval(timer);focus(i)});
+$('pause').onclick=()=>play(!on);
+
+// Request flow. Each scene is [button, legs, heading, text, saved price, database price, what the dot carries on each leg].
+const flows=[
+['Before',['sa','ad','da','as'],'Every request reaches the database','Prices are always current, but a busy product means the same query again and again.','','$10',['42','42','$10','$10']],
+['First visit',['sa','ac','ca','ad','da','ac','ca','as'],'The cache is empty, so nothing is saved yet','The app checks the cache, reads the database, then keeps a copy for next time.','none yet','$10',['42','42','–','42','$10','$10','','$10']],
+['Next visit',['sa','ac','ca','as'],'The saved copy answers','The database isn’t asked at all. This is why the change is worth making.','$10','$10',['42','42','$10','$10']],
+['Price update',['sa','ac','ca','as'],'The shopper still sees $10','The database now says $12, but nothing in this diff removes the saved copy or gives it an expiry. This is what to ask the author.','$10','$12',['42','42','$10','$10']]];
+let scene=0,legs=[],leg=0,t0=0,nodes,seen=true;
+const map=$('map');
+function draw(){
+  const w=map.clientWidth>560,f=flows[scene],P=w?{s:[110,210],a:[370,210],c:[650,100],d:[650,320]}:{s:[210,70],a:[210,235],c:[105,420],d:[315,420]};
+  map.setAttribute('viewBox',w?'0 0 780 420':'0 0 420 510');nodes=P;
+  const wire=(a,b,c='')=>`<path class="wire ${c}" d="M${P[a]}L${P[b]}"/>`,off=scene?'':'off',bad=scene===3;
+  const node=(k,name,sub,c='',cls='')=>`<g class="${c}"><rect class="box ${cls}" id="n-${k}" x="${P[k][0]-82}" y="${P[k][1]-44}" width="164" height="88" rx="12"/><text x="${P[k][0]}" y="${P[k][1]-4}">${name}</text><text class="sub" x="${P[k][0]}" y="${P[k][1]+20}">${sub}</text></g>`;
+  map.innerHTML=wire('s','a')+wire('a','c',off)+wire('a','d')+'<g id="dot"><circle r="24" fill="#8f78ff" opacity=".28"/><circle r="17" fill="#5b3fd1"/><text y="5" style="fill:#fff;font-size:13px"></text></g>'+node('s','Shopper',bad?'sees $10':'opens product 42','',bad?'bad':'')+node('a','Product service','get_product(42)')+node('c','Cache',scene?'saved copy: '+f[4]:'not used yet',off,bad?'bad':'')+node('d','Database','price: '+f[5]);
+  $('says').innerHTML='<b>'+f[2]+'</b>'+f[3];legs=f[1];leg=0;t0=0;place(0)
+}
+// Going out, the dot asks for product 42. Coming back, it carries the price it was given.
+function place(k){const[a,b]=legs[leg],A=nodes[a],B=nodes[b],f=flows[scene];$('dot').lastChild.textContent=f[6][leg];$('dot').setAttribute('transform','translate('+(A[0]+(B[0]-A[0])*k)+' '+(A[1]+(B[1]-A[1])*k)+')')}
+function pick(i){scene=i;draw();[...$('scenes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+function tick(t){if(on&&seen){if(!t0)t0=t;const k=Math.min(1,(t-t0)/750);place(k<.5?2*k*k:1-2*(1-k)*(1-k));map.querySelectorAll('.busy').forEach(e=>e.classList.remove('busy'));$('n-'+legs[leg][k>.8?1:0]).classList.add('busy');if(k===1){leg=(leg+1)%legs.length;t0=t+(leg?60:900)}}else t0=0;requestAnimationFrame(tick)}
+$('scenes').innerHTML=flows.map(f=>'<button type="button">'+f[0]+'</button>').join('');[...$('scenes').children].forEach((b,i)=>b.onclick=()=>pick(i));
+
+const voices=[['Beginner','The app keeps a copy of the price so pages load faster. If the price changes and the copy isn’t removed, shoppers keep seeing the old one.'],['Intermediate','The cache write sets no expiry, and the diff doesn’t show update_price clearing the entry. A price change could stay hidden behind a stale value.'],['Expert','No TTL, and invalidation isn’t visible. Even with delete-on-write, a reader that missed before the update can write the old row back after it.']];
+const say=i=>{$('voice').textContent=voices[i][1];[...$('who').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+$('who').innerHTML=voices.map(v=>'<button type="button">'+v[0]+'</button>').join('');[...$('who').children].forEach((b,i)=>b.onclick=()=>say(i));
+
+const size=new ResizeObserver(beams);size.observe(stage);
+let was=0;const fit=new ResizeObserver(()=>{const w=map.clientWidth>560;if(w!==was){was=w;pick(scene)}});fit.observe(map);
+const look=new IntersectionObserver(e=>seen=e[0].isIntersecting);look.observe(map);
+pick(3);say(0);beams();play(on);requestAnimationFrame(tick);
 }
 </script>
 </body>
