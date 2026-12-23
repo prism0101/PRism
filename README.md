@@ -72,7 +72,18 @@ Read [AGENTS.md](AGENTS.md) before contributing. Reusable skills:
 - [PRism development](.agents/skills/prism-development/SKILL.md)
 - [PR review](.agents/skills/prism-review/SKILL.md)
 
-The repository also includes entry-point instructions for Claude, Copilot and Cursor. If your tool does not automatically discover these instructions, explicitly ask it to read AGENTS.md and the relevant skill.
+Codex and Claude Code are first-class contributors with shared instructions, not separate product architectures.
+
+| Tool | Project instructions | Skill invocation |
+| --- | --- | --- |
+| Codex | [AGENTS.md](AGENTS.md) | `$prism-development`, `$prism-review` |
+| Claude Code | [CLAUDE.md](CLAUDE.md) imports AGENTS.md | `/prism-development`, `/prism-review` |
+
+Start either tool from the repository root. Skill discovery depends on client/version and configuration; if a skill is unavailable, ask the tool to read the canonical file explicitly.
+
+For concurrent work, use separate issue scopes, branches and working directories. For handoffs, record the PR, head SHA, changed files, decisions, test evidence and remaining work. Either tool may implement or review, and a human maintainer decides when to merge.
+
+The repository also includes entry-point instructions for Copilot and Cursor.
 
 ## Contributing
 
