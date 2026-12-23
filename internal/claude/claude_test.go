@@ -15,6 +15,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 
 	"github.com/sredeepak/PRism/internal/prism"
+	"github.com/sredeepak/PRism/internal/prompt"
 )
 
 var pr = prism.PullRequest{
@@ -139,16 +140,10 @@ func TestFailuresGiveSafeReasons(t *testing.T) {
 
 func TestLargeChangesAreNotSentOrCut(t *testing.T) {
 	m, _, calls, _ := server(t, 200, "end_turn", goodReply)
-	_, err := m.Analyze(context.Background(), prism.ModelRequest{Body: strings.Repeat("x", maxPromptBytes)})
+	_, err := m.Analyze(context.Background(), prism.ModelRequest{Body: strings.Repeat("x", prompt.MaxBytes)})
 	var reason *prism.ModelError
 	if !errors.As(err, &reason) || !strings.Contains(reason.Reason, "too large") || *calls != 0 {
 		t.Fatal(err, *calls)
-	}
-}
-
-func TestSchemaIsValidJSON(t *testing.T) {
-	if !json.Valid([]byte(responseSchema)) {
-		t.Fatal("invalid schema")
 	}
 }
 

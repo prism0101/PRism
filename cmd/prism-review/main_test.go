@@ -31,16 +31,16 @@ func TestJSONIsRepeatableAndFlagOrderDoesNotMatter(t *testing.T) {
 
 func TestInvalidInputExitsWith2(t *testing.T) {
 	for want, args := range map[string][]string{
-		"stale input":    {example, "--expect-head", strings.Repeat("f", 40)},
-		"no such file":   {"missing-dir"},
-		"not a GitHub":   {"https://example.com/o/r/pull/1"},
-		"unknown format": {example, "--format", "xml"},
-		"Usage":          {},
-		"not both":       {example, "--model", "claude-x", "--model-response", "f"},
-		"only Claude":    {example, "--model", "other"},
-		"unknown level":  {example, "--level", "wizard"},
-		"unknown effort": {example, "--effort", "huge"},
-		"not defined":    {example, "--nope"},
+		"stale input":            {example, "--expect-head", strings.Repeat("f", 40)},
+		"no such file":           {"missing-dir"},
+		"not a GitHub":           {"https://example.com/o/r/pull/1"},
+		"unknown format":         {example, "--format", "xml"},
+		"Usage":                  {},
+		"not both":               {example, "--model", "claude-x", "--model-response", "f"},
+		"only Claude and Gemini": {example, "--model", "other"},
+		"unknown level":          {example, "--level", "wizard"},
+		"unknown effort":         {example, "--effort", "huge"},
+		"not defined":            {example, "--nope"},
 	} {
 		if code, out, errOut := cli(args...); code != 2 || out != "" || !strings.Contains(errOut, want) {
 			t.Errorf("%v: exit %d, stderr %q", args, code, errOut)

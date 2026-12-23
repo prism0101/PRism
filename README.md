@@ -38,8 +38,8 @@ PRism turns a pull request diff into a review you can check against the code. Se
 | --- | --- |
 | [Local directory](cmd/prism-review/main.go) | With no `--model`, the CLI processes files locally. `--learn` and a local `--model-response` work offline too. |
 | [GitHub PR URL](internal/github/github.go) | PRism sends read requests to GitHub for PR data and checks. It uses `GH_TOKEN` or, if empty, `GITHUB_TOKEN` when available, even for public PRs. |
-| [Adding `--model`](internal/claude/claude.go) to either input | PRism also sends the title, description, file paths and diff content to the Claude API. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
-| [Hosted review](service/README.md) on the website, public PRs only | The website sends the PR link to PRism's service, which reads the PR from GitHub, sends the redacted change to the Claude API when explanations are on, and keeps the report for seven days. |
+| Adding `--model` to either input ([Claude](internal/claude/claude.go), [Gemini](internal/gemini/gemini.go)) | PRism also sends the title, description, file paths and diff content to the Claude API or Gemini API, depending on the model you name. On Gemini's free tier, Google may use what it receives to improve its products. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
+| [Hosted review](service/README.md) on the website, public PRs only | The website sends the PR link to PRism's service, which reads the PR from GitHub, sends the redacted change to the Claude or Gemini API when explanations are on (the form says which), and keeps the report for seven days. |
 
 The CLI reads changes without executing the proposed code, posting comments, approving or merging. It writes the report to standard output. Review excerpts and logs before sharing them. Cloning, downloading build dependencies and fetching a PR with Git can use the network separately.
 
@@ -156,15 +156,17 @@ printf 'Open %s/review.md in your editor\n' "$REVIEW_DIR"
 ### Optional model setup
 
 <details>
-<summary><strong>Optional · Use a live Claude model</strong></summary>
+<summary><strong>Optional · Use a live Claude or Gemini model</strong></summary>
 
-This sends the PR title, description and diff to the Claude API, which bills you. Secrets are redacted first, but only on a best-effort basis, so use it only on code you may share.
+This sends the PR title, description and diff to the provider you choose, which may bill you. Secrets are redacted first, but only on a best-effort basis, so use it only on code you may share.
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-Replace `MODEL_NAME` with an ID from the [model list](https://platform.claude.com/docs/en/about-claude/models/overview). `--effort` trades cost for depth.
+For Gemini, set `GEMINI_API_KEY` instead. On its free tier, [Google may use your input and people may read it](https://ai.google.dev/gemini-api/terms), so use that tier for public code only.
+
+Replace `MODEL_NAME` with an ID from the [Claude](https://platform.claude.com/docs/en/about-claude/models/overview) or [Gemini](https://ai.google.dev/gemini-api/docs/models) model list. `--effort` trades cost for depth.
 
 ```bash
 ./prism-review --learn --level intermediate --model MODEL_NAME examples/payment-client

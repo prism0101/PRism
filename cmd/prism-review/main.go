@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/sredeepak/PRism/internal/claude"
+	"github.com/sredeepak/PRism/internal/gemini"
 	"github.com/sredeepak/PRism/internal/github"
 	"github.com/sredeepak/PRism/internal/prism"
 )
@@ -34,7 +35,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	learn := fs.Bool("learn", false, "add learning notes to the Markdown report (on for --level beginner; JSON always has them)")
 	level := fs.String("level", "", "who the model explains to: "+strings.Join(prism.Levels, ", ")+" (default "+prism.Intermediate+"); it does not change the risks it is asked for")
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
-	modelName := fs.String("model", "", "send the redacted change to this Claude `model`")
+	modelName := fs.String("model", "", "send the redacted change to this Claude or Gemini `model`")
 	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))
 	head := fs.String("expect-head", "", "fail if the change is at another head `SHA`")
 	fs.Usage = func() {
@@ -70,8 +71,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	switch {
 	case *modelName != "" && *response != "":
 		return fail(errors.New("use either --model or --model-response, not both"))
-	case *modelName != "" && !strings.HasPrefix(*modelName, "claude-"):
-		return fail(fmt.Errorf("unknown model %q: only Claude models are supported so far", *modelName))
+	case *modelName != "" && !strings.HasPrefix(*modelName, "claude-") && !gemini.ValidModel(*modelName):
+		return fail(fmt.Errorf("unknown model %q: only Claude and Gemini models are supported so far", *modelName))
 	case *level != "" && !slices.Contains(prism.Levels, *level):
 		return fail(fmt.Errorf("unknown level %q: use %s", *level, strings.Join(prism.Levels, ", ")))
 	case !claude.ValidEffort(*effort):
@@ -102,6 +103,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var model prism.Model
 	if *response != "" {
 		model = prism.RecordedModel{Path: *response}
+	} else if gemini.ValidModel(*modelName) {
+		fmt.Fprintf(stderr, "prism-review: sending the redacted change to the Gemini API (%s)\n", *modelName)
+		model = gemini.New(*modelName, *effort, os.Getenv("GEMINI_API_KEY"), stderr)
 	} else if *modelName != "" {
 		fmt.Fprintf(stderr, "prism-review: sending the redacted change to the Claude API (%s)\n", *modelName)
 		model = claude.New(*modelName, *effort, stderr)

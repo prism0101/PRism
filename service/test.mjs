@@ -1,4 +1,4 @@
-// Runs the built service in Cloudflare's runtime. GitHub and Claude are stand-ins, so nothing is sent or billed.
+// Runs the built service in Cloudflare's runtime. GitHub, Claude and Gemini are stand-ins, so nothing is sent or billed.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { generateKeyPairSync, sign } from 'node:crypto'
@@ -28,6 +28,10 @@ async function internet(request) {
       { type: 'content_block_stop', index: 0 },
       { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 700 } }, { type: 'message_stop' }]
     return new Response(events.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''), { headers: { 'Content-Type': 'text/event-stream' } })
+  }
+  if (url.host === 'generativelanguage.googleapis.com') {
+    seen.at(-1).key = request.headers.get('x-goog-api-key')
+    return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: readFileSync(example + 'model-response.json', 'utf8') }] } }], usageMetadata: {}, modelVersion: 'gemini-test' })
   }
   assert.equal(url.host, 'api.github.com')
   const path = url.pathname
@@ -59,6 +63,7 @@ const pr = (n, repo = 'shop') => ({ url: `https://github.com/acme/${repo}/pull/$
 
 const mf = service({ ANTHROPIC_API_KEY: 'claude-fixture' }), call = caller(mf)
 const plain = service({}), callPlain = caller(plain)
+const google = service({ ANTHROPIC_API_KEY: 'claude-fixture', GEMINI_API_KEY: 'gemini-fixture', MODEL: 'gemini-test' }), callGoogle = caller(google)
 try {
   // Only the website's signature is accepted.
   assert.equal((await mf.dispatchFetch('http://service/')).status, 404)
@@ -116,10 +121,18 @@ try {
   assert.match((await call('submit', 'github:2', pr(7))).error, /limit for today/)
   assert.equal((await call('list', 'github:2')).reviews.length, 2)
 
-  // Without a Claude key the service still shows the code, and says it is not explained.
+  // Without a provider key the service still shows the code, and says it is not explained.
   const bare = await finish(callPlain, 'github:1', (await callPlain('submit', 'github:1', pr(1))).id)
-  assert.equal(bare.explains, false)
+  assert.equal(bare.explains, '')
   assert.equal(bare.report.explained_by, null)
   assert.ok(bare.report.limitations.some(l => /No model was used/.test(l)))
+
+  // The model name decides who gets the change, and only that provider's key is used.
+  seen.length = 0
+  const other = await finish(callGoogle, 'github:1', (await callGoogle('submit', 'github:1', pr(1))).id)
+  assert.equal(other.explains, 'Gemini')
+  assert.equal(other.report.explained_by, 'gemini-test')
+  assert.deepEqual(seen.filter(r => r.host !== 'api.github.com').map(r => [r.host, r.key]), [['generativelanguage.googleapis.com', 'gemini-fixture']])
+  assert.ok(!JSON.stringify(seen).includes('claude-fixture'))
   console.log('Hosted review checks passed')
-} finally { await Promise.all([mf.dispose(), plain.dispose()]) }
+} finally { await Promise.all([mf.dispose(), plain.dispose(), google.dispose()]) }
