@@ -540,6 +540,26 @@ func TestRandomKeyLayouts(t *testing.T) {
 			lines = append(lines, code)
 		}
 
+		if rnd.IntN(3) == 0 { // built up piece by piece, with short pieces and other code between them
+			chunks, lines, want = nil, []string{`key = "-----BEGIN PRIVATE KEY-----"`}, 0
+			for range 3 + rnd.IntN(4) {
+				b := make([]byte, 16+rnd.IntN(49))
+				for i := range b {
+					b[i] = alphabet[rnd.IntN(len(alphabet))]
+				}
+				chunks = append(chunks, string(b))
+				line := pick("key += ", "key = key + ", "parts.append(") + `"` + string(b) + `"`
+				if rnd.IntN(3) == 0 {
+					line, want = line+"; "+code, want+1
+				}
+				lines = append(lines, line)
+				if rnd.IntN(3) == 0 {
+					lines, want = append(lines, code), want+1
+				}
+			}
+			lines = append(lines, `key += "-----END PRIVATE KEY-----"`)
+		}
+
 		pr := testPR(gitDiff("a.py", fmt.Sprintf("@@ -1 +1,%d @@\n %s\n", len(lines), strings.Join(lines, "\n+"))))
 		pr.Body = pick("", "secret = \"\\\n", "password: \"") + strings.Join(lines, "\n")
 		m := &fakeModel{reply: `{}`}
@@ -559,6 +579,29 @@ func TestRandomKeyLayouts(t *testing.T) {
 		}
 		if tls != want {
 			t.Fatalf("TLS findings %d, want %d:\n%s", tls, want, pr.Body)
+		}
+	}
+}
+
+func TestTokensInsideNames(t *testing.T) {
+	aws := "AKIA" + strings.Repeat("Q", 16)
+	for _, secret := range []string{token, aws, "github_pat_" + strings.Repeat("a", 45)} {
+		for _, text := range []string{"backup_" + secret + ".py", "x" + secret + "_old/a.py", secret} {
+			if got := redactText(text); strings.Contains(got, secret) {
+				t.Errorf("%q became %q", text, got)
+			}
+		}
+	}
+}
+
+// TestStrayMarkerKeepsCodeReadable: a BEGIN marker with no key must not blank out the file.
+func TestStrayMarkerKeepsCodeReadable(t *testing.T) {
+	m := &fakeModel{reply: `{}`}
+	code := []string{"if ready {", "return", "}", `mode = "fast"`}
+	Build(context.Background(), testPR(added("a.go", append([]string{`marker := "-----BEGIN PRIVATE KEY-----"`, "x := compute(1)"}, code...)...)), m)
+	for i, want := range code {
+		if got := m.seen.Files[0].Lines[i+2].Text; got != want {
+			t.Errorf("%q became %q", want, got)
 		}
 	}
 }

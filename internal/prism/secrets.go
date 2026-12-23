@@ -17,9 +17,10 @@ var (
 	// Lines that can be PEM content, allowing for quoting or comment markers around them (\x60 is a
 	// backtick). Anything else ends the key, so a stray BEGIN does not blank out the code after it.
 	keyBody = regexp.MustCompile(`^[\s"'\x60+,;#>|-]*(?:[A-Za-z0-9+/]*={0,2}|(?:Proc-Type|DEK-Info):.*)(?:\\n)?[\s"'\x60+,;)\\]*$`)
-	tokens  = regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b`)
+	// No word boundaries: file names put tokens beside underscores.
+	tokens = regexp.MustCompile(`(?:AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}`)
 	// Key text sharing a line with code: whole quoted chunks, and runs longer than rule keywords.
-	keyChunk = regexp.MustCompile(`"[A-Za-z0-9+/]+={0,2}(?:\\n)?"|'[A-Za-z0-9+/]+={0,2}(?:\\n)?'|[A-Za-z0-9][A-Za-z0-9+/]{19,}={0,2}`)
+	keyChunk = regexp.MustCompile(`"[A-Za-z0-9+/]{7,}={0,2}(?:\\n)?"|'[A-Za-z0-9+/]{7,}={0,2}(?:\\n)?'|[A-Za-z0-9][A-Za-z0-9+/]{19,}={0,2}`)
 	// Any key text on a line that holds nothing else, leaving comment markers and quotes in place.
 	keyRun = regexp.MustCompile(`[A-Za-z0-9][A-Za-z0-9+/]*={0,2}`)
 	// Enough encoded text to be a key rather than an ordinary identifier.
@@ -98,31 +99,33 @@ func redactFiles(files []*DiffFile) []secretHit {
 			f.Sections[i] = redactText(s)
 		}
 		config := configName.MatchString(f.Path())
-		inOld, inNew := false, false // inside a key block on each side of the diff
-		reported := false            // the current key block already has a hit
+		var blocks [2]keyBlockState // on the old and new side of the diff
+		reported := false           // the current key block already has a hit
 		for i := range f.Lines {
 			l := &f.Lines[i]
-			onOld, onNew := l.Kind != '+', l.Kind != '-'
+			sides := blocks[:]
+			if l.Kind == '+' {
+				sides = blocks[1:]
+			} else if l.Kind == '-' {
+				sides = blocks[:1]
+			}
+			begins := keyBegin.MatchString(l.Text) && !keyEnd.MatchString(l.Text)
 			confidence := ""
-			body := false // the line continues the key block
-			if onOld && inOld || onNew && inNew {
+			if state := max(sides[0], sides[len(sides)-1]); state != noKey {
 				var material bool
-				l.Text, material, body = redactKeyLine(l.Text)
+				l.Text, material, state = redactKeyLine(l.Text, state)
 				if material && !reported {
 					confidence = "high" // the BEGIN line may be unchanged, so new key text counts on its own
 				}
+				for i := range sides {
+					sides[i] = state
+				}
 			}
-			if !body {
-				begins := keyBegin.MatchString(l.Text) && !keyEnd.MatchString(l.Text)
-				if onOld {
-					inOld = begins
+			if begins {
+				for i := range sides {
+					sides[i] = inKey
 				}
-				if onNew {
-					inNew = begins
-				}
-				if begins {
-					reported = false
-				}
+				reported = false
 			}
 			var found string
 			l.Text, found = redact(l.Text, config)
@@ -136,21 +139,33 @@ func redactFiles(files []*DiffFile) []secretHit {
 	return hits
 }
 
-// redactKeyLine redacts a line inside a key block but keeps any code or comment marker beside the
-// key, so a reader still sees them. It reports whether the line held real key text, and whether
-// the block goes on after it.
-func redactKeyLine(text string) (out string, material, goesOn bool) {
+// keyBlockState says where a line is relative to a private key. Higher values redact more.
+type keyBlockState int
+
+const (
+	noKey   keyBlockState = iota
+	nearKey               // after BEGIN, but the last line was not pure key text
+	inKey                 // every line so far was key text
+)
+
+// redactKeyLine redacts a line between BEGIN and END but keeps any code or comment marker beside
+// the key, so a reader still sees them. Only END closes the block, because code can build a key
+// piece by piece. material reports whether the line held real key text.
+func redactKeyLine(text string, state keyBlockState) (out string, material bool, next keyBlockState) {
 	key, rest := text, ""
 	end := keyEnd.FindStringIndex(text)
 	if end != nil {
 		key, rest = text[:end[0]], redacted+text[end[1]:]
 	}
 	material = keyMaterial.MatchString(key)
-	if !keyBody.MatchString(key) {
-		return keyChunk.ReplaceAllString(key, redacted) + rest, material, material && end == nil
+	pure := keyBody.MatchString(key) && (state == inKey || keyChunk.MatchString(key))
+	switch {
+	case end != nil && pure:
+		return keyRun.ReplaceAllString(key, redacted) + rest, material, noKey
+	case end != nil:
+		return keyChunk.ReplaceAllString(key, redacted) + rest, material, noKey
+	case pure:
+		return redacted, material, inKey
 	}
-	if end == nil {
-		return redacted, material, true
-	}
-	return keyRun.ReplaceAllString(key, redacted) + rest, material, false
+	return keyChunk.ReplaceAllString(key, redacted), material, nearKey
 }
