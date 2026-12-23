@@ -2,6 +2,10 @@
 
 Deploy this directory as a Vercel Node project with the included vercel.json. Only public/ is a static output directory. Keep workspace.html and signin.html outside public/. The server checks a signed-in session before serving the workspace. The open-source example code remains public.
 
+## Explore a real review
+
+Open **A real review** on the landing page to explore PRism #3. The three reading levels use short editorial summaries. Expand **View original AI summary** to compare with the captured model output. The walkthrough shows one step and its source excerpt. Use the risk list to inspect evidence and the checklist to mark checks you would request. These selections reset on reload and never run tests or post feedback.
+
 ## Try the team handoff
 
 On the public landing page, select **Try the team handoff**. Switch between **Brief**, **Jira** and **Slack** to compare the same sample risk. These examples do not contact external services.
