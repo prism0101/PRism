@@ -1,6 +1,17 @@
 # How a PRism review works
 
-Follow the [payment example](../examples/payment-client/pr.json) and its [diff](../examples/payment-client/change.diff) through the CLI.
+```mermaid
+flowchart TD
+    A["pr.json + change.diff"] --> B["Parse revisions and diff"]
+    B --> C["Local rules and verification gaps"]
+    B --> D["Optional recorded response or live Claude"]
+    D --> E["Check cited lines"]
+    C --> F["Markdown or JSON report"]
+    E --> F
+    F --> G["Human verifies evidence and decides"]
+```
+
+[Run a review](reviewer-guide.md) or follow the [payment example](../examples/payment-client/pr.json) and its [diff](../examples/payment-client/change.diff) through the CLI.
 
 1. **Read the change.** The [CLI](../cmd/prism-review) accepts a fixture directory. The metadata describes the PR and checks. The diff supplies the actual lines. Use `--expect-head` when you know the revision you intend to review.
 2. **Collect evidence.** The [Go core](../internal/prism) parses the diff, tracks file and line locations, applies text rules and identifies verification gaps. Missing context limits what a reviewer can conclude.
