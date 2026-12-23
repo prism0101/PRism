@@ -143,7 +143,12 @@ func Markdown(r Review, learn bool) string {
 	}
 	if learn {
 		line("\n## Learning\n")
-		bullets(r.Learning, "No learning notes for this change.")
+		for _, n := range r.InferredLearning {
+			line("- From the model, not verified: %s", mdText(n))
+		}
+		if len(r.Learning) > 0 || len(r.InferredLearning) == 0 {
+			bullets(r.Learning, "No learning notes for this change.")
+		}
 	}
 	line("\n## Limitations\n")
 	bullets(r.Limitations, "")

@@ -1,4 +1,5 @@
 // Command prism-review reviews a local PR fixture. It is read-only: it never posts, approves or merges.
+// It uses the network only when --model is given.
 package main
 
 import (
@@ -10,7 +11,9 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"strings"
 
+	"github.com/sredeepak/PRism/internal/claude"
 	"github.com/sredeepak/PRism/internal/prism"
 )
 
@@ -27,6 +30,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	format := fs.String("format", "markdown", "output format: markdown or json")
 	learn := fs.Bool("learn", false, "add learning notes (JSON always has them)")
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
+	modelName := fs.String("model", "", "send the redacted change to this Claude `model`")
+	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))
 	head := fs.String("expect-head", "", "fail if the fixture is for another head `SHA`")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: prism-review [options] DIR\n\nDIR holds pr.json and change.diff.")
@@ -58,6 +63,15 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return fail(fmt.Errorf("unknown format %q", *format))
 	}
 
+	switch {
+	case *modelName != "" && *response != "":
+		return fail(errors.New("use either --model or --model-response, not both"))
+	case *modelName != "" && !strings.HasPrefix(*modelName, "claude-"):
+		return fail(fmt.Errorf("unknown model %q: only Claude models are supported so far", *modelName))
+	case !claude.ValidEffort(*effort):
+		return fail(fmt.Errorf("unknown effort %q", *effort))
+	}
+
 	pr, err := prism.FixtureSource{Dir: dirs[0]}.Load()
 	if err != nil {
 		return fail(err)
@@ -68,6 +82,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var model prism.Model
 	if *response != "" {
 		model = prism.RecordedModel{Path: *response}
+	} else if *modelName != "" {
+		fmt.Fprintf(stderr, "prism-review: sending the redacted change to the Claude API (%s)\n", *modelName)
+		model = claude.New(*modelName, *effort, stderr)
 	}
 	review := prism.Build(ctx, pr, model)
 	if *format == "json" {

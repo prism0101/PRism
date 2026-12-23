@@ -46,13 +46,11 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	}
 
 	var res modelResult
-	modelName := ""
 	if model != nil {
-		modelName = model.Name()
 		res = runModel(ctx, model, ModelRequest{pr.BaseSHA, pr.HeadSHA, title, body, files})
 	}
 
-	findings := buildFindings(pr.HeadSHA, matches, res.findings, modelName)
+	findings := buildFindings(pr.HeadSHA, matches, res.findings, res.name)
 	changes, kinds := []FileChange{}, map[string]bool{}
 	limitations, unreviewed := incomplete, len(incomplete) > 0
 	if hidden > 0 {
@@ -97,7 +95,7 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	return Review{
 		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
-		Files: changes, Findings: findings, Learning: dedupe(learning), Reliability: dedupe(reliability),
+		Files: changes, Findings: findings, Learning: dedupe(learning), InferredLearning: dedupe(res.learning), Reliability: dedupe(reliability),
 		Checks: append([]Check{}, pr.Checks...), VerificationGaps: gaps, Limitations: limitations,
 		Recommendation: recommend(pr, findings, gaps, unreviewed),
 	}

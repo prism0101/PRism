@@ -18,7 +18,7 @@ PRism complements existing code review tools (including AI reviewers), rather th
 - Self-hostable, privacy-conscious, accessible, extensible and reproducible. Never require one paid model or a specific vendor.
 
 ## Product scope and status
-This is an early-stage repository. **Implemented:** the offline part of item 1, a CLI that reviews a local PR fixture (see [README](README.md)). It has no GitHub adapter and no live model provider. Everything else below is a proposed roadmap, not existing functionality.
+This is an early-stage repository. **Implemented:** most of item 1, a CLI that reviews a local PR fixture (see [README](README.md)). It can send the redacted change to the Claude API when `--model` is given (see [decision 0003](docs/decisions/0003-live-model.md)). It has no GitHub adapter. Everything else below is a proposed roadmap, not existing functionality.
 1. MVP: accept a PR diff and metadata (local fixture or GitHub adapter); produce a structured, evidence-linked review with change explanation, code-level findings, optional learning, verification gaps and production-risk considerations.
 2. Normalize findings from external reviewers; deduplicate and keep provenance. Add bounded retrieval from repository history, tests and approved documentation.
 3. Extend to additional repository providers/languages, dependency analysis, configurable review policies and authorized deployment/incident feedback.
@@ -57,7 +57,7 @@ Both tools are equal contributors: either can plan, implement, test or independe
 - Validate/sanitize model output before publishing. Do not grant model output direct tool authority or allow it to modify merge policies.
 
 ## Commands
-Go 1.24+, standard library only. Run from the repository root:
+Go 1.25+. The core (`internal/prism`) uses only the standard library; provider SDKs stay in their own packages. Tests must not call a live provider. Run from the repository root:
 - Test: `go vet ./... && go test ./...`
 - Fuzz after changing parsing or redaction: `go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 30s`
 - Try it: `go run ./cmd/prism-review --learn examples/payment-client`
