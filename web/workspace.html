@@ -32,7 +32,7 @@ a.btn:not(.primary){color:var(--ink)}.btn:hover{background:var(--soft);text-deco
 .bar{position:sticky;top:0;z-index:4;height:56px;padding:0 16px;background:var(--subtle);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;font-weight:600}.brand:hover{text-decoration:none}
 .brand svg{width:24px;height:24px;stroke:none}
-.crumb{color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}
+.crumb{color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}.crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand,.bar .btn{flex:none}
 aside{position:fixed;top:56px;bottom:0;left:0;width:240px;padding:16px 12px;display:flex;flex-direction:column;overflow:auto;background:var(--bg);border-right:1px solid var(--line);z-index:3}
 aside nav{display:grid;gap:2px;margin-top:16px}
 aside nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:6px;color:var(--ink);position:relative}
@@ -46,7 +46,8 @@ aside nav a[aria-current]:before{content:"";position:absolute;left:-8px;top:6px;
 .bottom strong{color:var(--ink);font-size:14px}.bottom form{margin:10px 0}.bottom form .btn{width:100%}
 .avatar{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:600;text-transform:uppercase}
 main{margin-left:240px;padding:24px 32px 48px}.closed main{margin-left:0}.closed aside{display:none}
-section{max-width:1280px;margin:auto}.head{margin-bottom:16px;flex-wrap:wrap}.head p{margin-top:4px}
+section{max-width:1280px;margin:auto}#home .ask{border-color:var(--brand);box-shadow:0 0 0 4px var(--tint)}.try{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}.try b{font-weight:500}
+#home h1{font-size:28px;letter-spacing:-.01em}.head{margin-bottom:16px;flex-wrap:wrap}.head p{margin-top:4px}
 
 /* Integrations and the compose dialog */
 .brandmark{fill:currentColor;stroke:none}.tool{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 16px;padding:16px;align-items:center}.tool+.tool{border-top:1px solid var(--line)}.tool>svg{width:24px;height:24px}
@@ -67,7 +68,7 @@ dialog .pair{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}#said{margin-
 code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:12px}
 .filter{display:flex;gap:4px;flex-wrap:wrap}.filter button{height:32px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
 .filter button:hover{background:var(--soft)}.filter [aria-pressed=true]{color:var(--ink);font-weight:600}
-.item{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:4px 12px;padding:14px 16px;align-items:start}
+.item{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:4px 12px;padding:14px 16px;align-items:start;position:relative}.item .name:after{content:"";position:absolute;inset:0}
 .item+.item{border-top:1px solid var(--soft)}.item:hover{background:var(--subtle)}
 .item>svg{margin-top:3px;color:var(--green)}.item .name{font-size:16px;font-weight:600;color:var(--ink);margin-right:6px}.item .name:hover{color:var(--link)}
 .item p{margin-top:2px}.item .side{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px;white-space:nowrap;min-height:28px}
@@ -77,12 +78,23 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 .meter{width:56px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--green)}
 
 /* Hosted report */
+#report{max-width:1440px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:32px;align-items:start}
+.rail{position:sticky;top:80px;display:grid;gap:24px;max-height:calc(100dvh - 100px);overflow:auto;padding:2px}.rail>div>b{display:block;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.toc{display:grid;border-left:1px solid var(--line)}.toc button{display:flex;gap:8px;padding:6px 12px;margin-left:-1px;border:0;border-left:2px solid transparent;background:none;text-align:left;cursor:pointer}.toc .count{align-self:start}
+.toc button:hover{color:var(--link)}.toc [aria-current]{border-color:var(--brand);font-weight:600}
+.rail .seg{display:flex}.rail .seg button{flex:auto;padding:0 6px;white-space:nowrap}.rail .seg button:disabled{cursor:default}
+.checks{display:grid;gap:6px;margin:0;padding:0;list-style:none}.checks li{display:flex;gap:8px;justify-content:space-between}.checks .ok{color:var(--green)}.checks .no{color:var(--red)}
+.lead{font-size:16px;line-height:1.55;padding:18px 20px}.lead b{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.first{padding:16px 20px;border-top:1px solid var(--line);background:var(--tint)}.first b{display:block;font-size:12px;color:var(--muted)}.first h3{font-size:16px;margin:2px 0 4px}
+.words code,.lead code,.first code,.facts code,.task code,.plain code,.terms code{padding:1px 5px;border-radius:4px;background:var(--soft);font-size:.9em;overflow-wrap:anywhere}
+.words p,.facts p{max-width:80ch}
 #level{height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-#report h2{margin:28px 0 10px}#report h2:first-child{margin-top:0}.wait{padding:40px 16px;text-align:center}.wait .meter{width:200px;margin:16px auto 0}
+#report h2{margin:32px 0 12px;font-size:18px;scroll-margin-top:76px;outline:none}#report h2:first-child{margin-top:0}.wait{padding:40px 16px;text-align:center}.wait .meter{width:200px;margin:16px auto 0}
 .wait .meter i{width:40%;background:var(--brand);animation:slide 1.6s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(150%)}}
 .step+.step{margin-top:16px}.step .words{padding:14px 16px;border-bottom:1px solid var(--line)}.step .words:last-child{border-bottom:0}.step .words h3{font-size:16px;margin:6px 0 4px}
 .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}.sides>div+div{border-left:1px solid var(--line)}.sides small{display:block;padding:6px 16px;color:var(--muted);border-bottom:1px solid var(--soft)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}.facts h3{font-size:14px;margin-bottom:4px}.facts p+p{margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px}.facts h3{font-size:14px;margin-bottom:4px}.facts p+p{margin-top:6px}
 .plain{margin:0;padding-left:20px}.plain li+li{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.wait .meter i{animation:none}}
 
@@ -98,7 +110,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 .seg button{height:28px;padding:0 10px;border:0;border-radius:5px;background:none;font-size:12px;cursor:pointer;color:var(--muted)}
 .seg [aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:600}
 .code{padding:4px 0;line-height:22px}
-.ln{display:flex;white-space:pre-wrap;padding-right:16px}.ln span{flex:1;overflow-wrap:anywhere}.ln i{flex:none;width:48px;padding-right:12px;text-align:right;font-style:normal;color:var(--muted);user-select:none}.ln u{flex:none;width:20px;text-decoration:none;user-select:none}
+.ln{display:flex;white-space:pre-wrap;tab-size:4;padding-right:16px}.ln span{flex:1;overflow-wrap:anywhere}.ln i{flex:none;width:48px;padding-right:12px;text-align:right;font-style:normal;color:var(--muted);user-select:none}.ln u{flex:none;width:20px;text-decoration:none;user-select:none}
 .add{background:var(--greenbg)}.del{background:var(--redbg)}.hit{background:var(--hit);box-shadow:inset 3px 0 var(--brand)}
 .ln b{font-weight:400;color:var(--red)}.ln strong{font-weight:400;color:var(--link)}
 #detail{padding:16px;min-height:236px}#detail h3{margin:10px 0 6px}#detail p{color:var(--ink)}
@@ -108,6 +120,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 .foot{padding:12px 16px;border-top:1px solid var(--line);background:var(--subtle)}
 #ends{margin-top:16px;flex-wrap:wrap;color:var(--muted)}
 
+@media(max-width:1200px){.layout{grid-template-columns:minmax(0,1fr);gap:20px}.rail{position:static;order:-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));max-height:none}.rail .contents{display:none}}
 @media(max-width:1100px){.split{grid-template-columns:minmax(0,1fr)}#detail{min-height:0}}
 @media(max-width:800px){main{margin:0;padding:16px 16px 40px}aside{display:none;box-shadow:0 8px 24px #0003}.closed aside{display:flex}
 #url{font-size:16px}.btn,.filter button,.seg button{min-height:40px}.icon{width:40px}aside nav a{height:42px}}
@@ -158,18 +171,20 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 </aside>
 <main>
 <section id="home" hidden>
-<div class="head"><h1>Overview</h1><p class="muted">Understand a change, its trade-offs and what to verify before you merge.</p></div>
-<div class="box"><header class="row"><h2>Review a pull request</h2></header>
+<div class="head"><h1>What do you need to understand?</h1><p class="muted">Paste a pull request. PRism explains the change, its trade-offs and what to verify before you merge.</p></div>
+<div class="box ask">
 <div class="pad"><form id="generate"><label for="url">GitHub pull request or GitLab merge request URL</label>
 <div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><select id="level" aria-label="Explain for"></select><button class="btn primary" id="start">Review</button></div>
 <p class="muted"><small><span id="terms">Public pull requests only.</span> For private code, <button type="button" class="link" id="local">run PRism on your computer</button></small></p></form>
+<div class="try"><b>Or try a public one:</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
 <div id="response" role="status" hidden></div></div></div>
 <div class="box gap" id="minebox" hidden><header class="row spread"><h2>Your reviews</h2><small class="muted" id="left"></small></header><div id="mine"></div></div>
 <div class="box gap"><header class="row spread"><h2>Sample reviews</h2><a href="#queue">View all</a></header><div id="recent"></div></div>
 </section>
 <section id="queue" hidden>
-<div class="head"><h1>Reviews</h1><p class="muted">Sample pull requests with hand-written explanations.</p></div>
-<div class="box"><header class="row"><div class="filter" id="filter"></div></header><div id="items"></div></div>
+<div class="head"><h1>Reviews</h1><p class="muted">Your reviews are kept for seven days.</p></div>
+<div class="box"><header class="row spread"><h2>Your reviews</h2><a href="#home">New review</a></header><div id="allmine"></div></div>
+<div class="box gap"><header class="row spread"><h2>Samples <small class="muted" style="font-weight:400">Hand-written explanations</small></h2><div class="filter" id="filter"></div></header><div id="items"></div></div>
 </section>
 <section id="briefs" hidden>
 <div class="head"><h1>Decision briefs</h1><p class="muted">The customer impact, next step and chosen checks for each review, ready to share.</p></div>
@@ -248,7 +263,7 @@ notes:[[
 ['Bound the retry by what is known','Retry only responses known to be safe, with a stable key per charge intent. If the outcome is ambiguous, query the charge before sending again.','Also check this line','verify=False allows interception of payment traffic. If a private CA is the reason, pass its bundle instead.']]],
 tasks:['Confirm the gateway deduplicates repeated attempts for one order.','Restore certificate verification and test an invalid certificate.','Check that no deployed reader still depends on legacy_ref before the SQL migration drops it.']}];
 reviews.forEach(r=>{r.done=new Set;r.line=r.lines[1];r.sample=true;r.source='https://github.com/sredeepak/PRism/blob/main/examples/'+r.id+'/change.diff'});
-let current=reviews[0],step=0,mode=0,filter=0,level=1;
+let own=0,current=reviews[0],step=0,mode=0,filter=0,level=1;
 try{level=Math.max(0,LEVELS.indexOf(localStorage.getItem('prism-level')||'Intermediate'))}catch{}
 
 const count=(r,op)=>r.diff.filter(x=>x[0]===op).length;
@@ -263,7 +278,7 @@ function choices(id,names,on,go,attr='aria-pressed'){
 }
 const paint=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replace(/\b(def|return|from|import|if|is|None|for|in|False)\b/g,'<b>$1</b>').replace(/(\w+)(?=\()/g,'<strong>$1</strong>');
 function lists(){
-  $('total').textContent=reviews.length;
+  $('total').textContent=own;$('total').hidden=!own;
   $('recent').innerHTML=reviews.map(item).join('');
   const kinds=['All',...new Set(reviews.map(r=>r.status))];
   choices('filter',kinds.map((k,i)=>k+' <span class="count">'+(i?reviews.filter(r=>r.status===k).length:reviews.length)+'</span>'),filter,i=>{filter=i;lists()});
@@ -356,36 +371,69 @@ const STATE={queued:'Waiting',running:'Reviewing',failed:'Not completed'};
 const verdict=v=>VERDICT[v]||['Reviewed',''];
 const pill=([text,tone])=>'<span class="badge '+tone+'">'+esc(text)+'</span>';
 const short=url=>url.replace(/^https:\/\/git(hub|lab)\.com\//,'').replace('/pull/','#').replace('/-/merge_requests/','!');
-let shown=null,watching=0;
+let shown=null,watching=0,seen;
 async function mine(){
   let got;try{got=await post('review',{do:'list'})}catch{return}
   $('terms').textContent=got.explains?'Public pull requests only. PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'Public pull requests only. AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
   $('minebox').hidden=!got.reviews.length;$('left').textContent=got.left+' left today';
-  $('mine').innerHTML=got.reviews.map(r=>'<div class="item">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+esc(r.title||short(r.url))+'</a>'+pill(r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':''])+'<p class="muted">'+esc(short(r.url))+'</p></div><div class="side"><span>'+esc(r.level)+'</span><span>'+new Date(r.created).toLocaleDateString()+'</span></div></div>').join('');
+  own=got.reviews.length;$('total').textContent=own;$('total').hidden=!own;
+  const rows=got.reviews.map(r=>'<div class="item">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+esc(r.title||short(r.url))+'</a>'+pill(r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':''])+'<p class="muted">'+esc(short(r.url))+'</p></div><div class="side"><span class="badge">'+esc(r.level[0].toUpperCase()+r.level.slice(1))+'</span><span>'+new Date(r.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</span></div></div>');
+  $('mine').innerHTML=rows.slice(0,5).join('');$('allmine').innerHTML=rows.join('')||'<p class="pad muted">You have no reviews yet. Paste a pull request link on the overview page to start one.</p>';
 }
-function side(name,start,lines,kind){
-  return lines.length?'<div><small>'+name+'</small><div class="code">'+lines.map((l,i)=>'<div class="ln '+kind+'"><i>'+(start+i)+'</i><span>'+(esc(l)||' ')+'</span></div>').join('')+'</div></div>':'';
+// Model text marks code with backticks.
+const rich=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+// Lines found in both versions, in order. Only the others are coloured, so the eye goes to the real change.
+function same(a,b){
+  const t=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1)),kept=[new Set,new Set];
+  for(let i=a.length;i--;)for(let j=b.length;j--;)t[i][j]=a[i]===b[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+  for(let i=0,j=0;i<a.length&&j<b.length;)if(a[i]===b[j]){kept[0].add(i++);kept[1].add(j++)}else t[i+1][j]>=t[i][j+1]?i++:j++;
+  return kept;
+}
+function side(name,start,lines,kind,kept){
+  return lines.length?'<div><small>'+name+'</small><div class="code">'+lines.map((l,i)=>'<div class="ln '+(kept.has(i)?'':kind)+'"><i>'+(start+i)+'</i><span>'+(esc(l)||' ')+'</span></div>').join('')+'</div></div>':'';
 }
 const at=e=>e&&e.path?'<span class="path muted">'+esc(e.path)+':'+esc(e.line)+'</span>':'';
-const part=(title,html)=>html?'<h2>'+title+'</h2>'+html:'';
+const part=(title,html,n)=>html?'<h2 data-part="'+(n||'')+'">'+title+'</h2>'+html:'';
 const facts=list=>list.length?'<div class="facts">'+list.map(x=>'<div class="box pad">'+x+'</div>').join('')+'</div>':'';
-const bullets=list=>list.length?'<ul class="plain">'+list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+const bullets=list=>list.length?'<ul class="plain">'+list.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>':'';
+const sides=c=>{const [a,b]=same(c.before,c.after);return side('Before',c.old_start,c.before,'del',a)+side('After',c.new_start,c.after,'add',b)};
+const CHECK={passed:['Passed','ok'],failed:['Failed','no'],skipped:['Skipped',''],neutral:['Neutral',''],unavailable:['No result','']};
+function rail(job){
+  const c=job.report.checks;
+  return '<div class="rail"><div class="contents"><b>On this page</b><nav class="toc" aria-label="On this page"></nav></div>'+
+    (job.report.explained_by?'<div><b id="r-for">Explain for</b><div class="seg" role="group" aria-labelledby="r-for" id="r-levels">'+LEVELS.map(n=>'<button type="button" aria-pressed="'+(n.toLowerCase()===job.level)+'"'+(n.toLowerCase()===job.level?' disabled':'')+'>'+n+'</button>').join('')+'</div><p class="muted" id="r-note" role="status" style="margin-top:6px"><small>Same risks, different wording. A new level can use one of today’s reviews.</small></p></div>':'')+
+    '<div><b>Results from the pull request</b>'+(c.length?'<ul class="checks">'+c.slice(0,8).map(x=>{const [word,tone]=CHECK[x.status]||[x.status,''],old=x.sha!==job.report.head_sha;return '<li><span>'+esc(x.name)+'</span><span class="'+(old?'':tone)+'">'+esc(old?word+', other commit':word)+'</span></li>'}).join('')+'</ul>'+(c.length>8?'<p class="muted" style="margin-top:6px"><small>And '+(c.length-8)+' more</small></p>':''):'<p class="muted">None were found.</p>')+'</div></div>';
+}
+// Links to each section, and the switch that asks for the same review at another level.
+function guide(job){
+  const body=$('r-body'),toc=body.querySelector('.toc'),heads=[...body.querySelectorAll('[data-part]')];
+  heads.forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=h.textContent;
+    if(h.dataset.part){const n=document.createElement('span');n.className='count';n.textContent=h.dataset.part;b.append(n)}
+    b.onclick=()=>{h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});h.tabIndex=-1;h.focus({preventScroll:true})};toc.append(b)});
+  seen=()=>{let on=-1;heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<140)on=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)on=heads.length-1;[...toc.children].forEach((b,i)=>i===on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))};seen();
+  const group=$('r-levels');if(group)[...group.children].forEach((b,i)=>b.onclick=async()=>{
+    const turn=watching;for(const x of group.children)x.disabled=true;$('r-note').textContent='Starting…';
+    try{const made=await post('review',{do:'submit',url:job.url,level:LEVELS[i].toLowerCase()});if(turn===watching)location.hash='pr/'+made.id}
+    catch(e){if(turn!==watching)return;$('r-note').textContent=e.message;[...group.children].forEach(x=>x.disabled=x.getAttribute('aria-pressed')==='true')}
+  });
+}
 function draw(job){
   const p=job.report,[status,tone]=verdict(p.recommendation.status),risk=p.risks[0],worst=p.findings[0],cite=(risk||worst||{}).evidence||{};
   const tasks=p.checklist.map(c=>c.action),own=p.checklist.find(c=>c.source!=='policy');
   shown={id:short(job.url).replace(/[^\w.-]+/g,'-'),title:p.title,status,tone,question:(risk||worst||{title:p.recommendation.reasons[0]||''}).title,impact:(risk||worst||{}).impact||p.inferred_summary||p.recommendation.reasons.join('; ')||'No impact was identified.',advice:own?own.action:tasks[0]||'',file:cite.path||'',line:cite.line||0,tasks,done:new Set,source:job.url};
   $('r-title').textContent=p.title;
   $('r-meta').innerHTML=pill([status,tone])+'<a href="'+esc(job.url)+'">'+esc(short(job.url))+'</a><span class="path">'+esc(p.head_sha.slice(0,7))+'</span><span>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</span>'+(p.explained_by?'<span>Explained for: '+esc(job.level)+'</span>':'');
-  $('r-body').innerHTML=(p.explained_by?'<div class="box pad"><b>What changed</b><p>'+esc(p.inferred_summary)+'</p></div>':'<p class="told">This review has no AI explanation. It shows the changed code and automatic checks.</p>')+
+  $('r-body').innerHTML='<div class="layout"><div>'+(p.explained_by?'<div class="box"><div class="lead"><b>What changed</b>'+rich(p.inferred_summary)+'</div>'+(risk?'<div class="first"><b>Look at this first</b><h3>'+rich(risk.title)+'</h3><p>'+rich(risk.impact)+'</p></div>':'')+'</div>':'<p class="told">This review has no AI explanation. It shows the changed code and automatic checks.</p>')+
     (p.terms.length?part('Words to know','<div class="box pad"><dl class="terms" style="margin:0">'+p.terms.map(t=>'<dt>'+esc(t.term)+'</dt><dd>'+esc(t.meaning)+'</dd>').join('')+'</dl></div>'):'')+
-    part('Walkthrough',p.walkthrough.map((s,i)=>'<div class="box step"><div class="words"><span class="path muted">'+(i+1)+'. '+esc(s.path)+'</span>'+(s.title?'<h3>'+esc(s.title)+'</h3>':'')+(s.explanation?'<p>'+esc(s.explanation)+'</p>':'')+(s.why_it_matters?'<div class="note"><b>Why it matters</b>'+esc(s.why_it_matters)+'</div>':'')+'</div>'+(s.code?'<div class="sides">'+side('Before',s.code.old_start,s.code.before,'del')+side('After',s.code.new_start,s.code.after,'add')+'</div>'+(s.code.truncated?'<div class="foot"><small class="muted">Shortened. Open the pull request for the rest.</small></div>':''):'')+'</div>').join(''))+
-    part('What could go wrong in production',facts(p.risks.map(r=>'<h3>'+esc(r.title)+'</h3><p>'+esc(r.trigger)+'</p><p>'+esc(r.impact)+'</p><p><b>Check:</b> '+esc(r.check)+'</p><p>'+at(r.evidence)+'</p>')))+
-    part('Problems to confirm',facts(p.findings.map(f=>pill([f.severity,['critical','high'].includes(f.severity)?'red':'amber'])+'<h3 style="margin-top:6px">'+esc(f.title)+'</h3><p>'+esc(f.failure_scenario)+'</p><p>'+esc(f.suggestion)+'</p><p>'+at(f.evidence)+'</p>')))+
-    part('Trade-offs',facts(p.trade_offs.map(t=>'<h3>'+esc(t.choice)+'</h3><p><b>Gains:</b> '+esc(t.benefit)+'</p><p><b>Costs:</b> '+esc(t.cost)+'</p><p><b>Alternative:</b> '+esc(t.alternative)+'</p>')))+
-    part('What you can learn',facts(p.inferred_learning.map(c=>'<h3>'+esc(c.concept)+'</h3><p>'+esc(c.explanation)+'</p><p><b>Trade-off:</b> '+esc(c.trade_off)+'</p>')))+
-    part('Before merging','<div class="box pad"><p class="muted">Tick the checks you want in your brief. No tests run here.</p>'+tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'">'+esc(t)+'</label>').join('')+'</div>')+
+    part('Walkthrough',p.walkthrough.map((s,i)=>'<div class="box step"><div class="words"><span class="path muted">'+(i+1)+'. '+esc(s.path)+'</span>'+(s.title?'<h3>'+rich(s.title)+'</h3>':'')+(s.explanation?'<p>'+rich(s.explanation)+'</p>':'')+(s.why_it_matters?'<div class="note"><b>Why it matters</b>'+rich(s.why_it_matters)+'</div>':'')+'</div>'+(s.code?'<div class="sides">'+sides(s.code)+'</div>'+(s.code.truncated?'<div class="foot"><small class="muted">Shortened. Open the pull request for the rest.</small></div>':''):'')+'</div>').join(''),p.walkthrough.length)+
+    part('What could go wrong in production',facts(p.risks.map(r=>'<h3>'+rich(r.title)+'</h3><p><b>When:</b> '+rich(r.trigger)+'</p><p><b>Effect:</b> '+rich(r.impact)+'</p><p><b>Check:</b> '+rich(r.check)+'</p><p>'+at(r.evidence)+'</p>')),p.risks.length)+
+    part('Problems to confirm',facts(p.findings.map(f=>pill([f.severity,['critical','high'].includes(f.severity)?'red':'amber'])+'<h3 style="margin-top:6px">'+rich(f.title)+'</h3><p>'+rich(f.failure_scenario)+'</p><p>'+rich(f.suggestion)+'</p><p>'+at(f.evidence)+'</p>')),p.findings.length)+
+    part('Trade-offs',facts(p.trade_offs.map(t=>'<h3>'+rich(t.choice)+'</h3><p><b>Gains:</b> '+rich(t.benefit)+'</p><p><b>Costs:</b> '+rich(t.cost)+'</p><p><b>Alternative:</b> '+rich(t.alternative)+'</p>')),p.trade_offs.length)+
+    part('What you can learn',facts(p.inferred_learning.map(c=>'<h3>'+rich(c.concept)+'</h3><p>'+rich(c.explanation)+'</p><p><b>Trade-off:</b> '+rich(c.trade_off)+'</p>')),p.inferred_learning.length)+
+    part('Before merging','<div class="box pad"><p class="muted">Tick the checks you want in your brief. No tests run here.</p>'+tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'"><span>'+rich(t)+'</span></label>').join('')+'</div>',tasks.length)+
     part('Limits of this review','<div class="box pad">'+bullets([...p.verification_gaps,...p.limitations])+'</div>')+
-    '<p class="muted" style="margin-top:16px"><small>'+(p.explained_by?'The code shown comes from the pull request itself. ':'')+'PRism never approves or merges. That decision is yours.</small></p>';
+    '<p class="muted" style="margin-top:16px"><small>'+(p.explained_by?'The code shown comes from the pull request itself. ':'')+'PRism never approves or merges. That decision is yours.</small></p></div>'+rail(job)+'</div>';
+  guide(job);
   for(const b of $('r-body').querySelectorAll('[data-task]'))b.onchange=()=>b.checked?shown.done.add(+b.dataset.task):shown.done.delete(+b.dataset.task);
 }
 // Opens a hosted review and checks on it until it finishes or the reader leaves the page.
@@ -412,18 +460,19 @@ function route(){
   if(found&&found!==current){current=found;step=mode=0}
   if(matchMedia('(max-width:800px)').matches)document.body.classList.remove('closed');
   $('compose').close();for(const p of ['home','queue','briefs','integrations','view','report'])$(p).hidden=p!==page;
-  for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===(hosted?'home':found?'queue':page)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===(hosted||found?'queue':page)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('crumb').textContent=hosted?'Review':found?found.title:{home:'Overview',queue:'Reviews',briefs:'Decision briefs',integrations:'Integrations'}[page];
   lists();connections(name==='integrations'?id:'');if(found)render();
-  watching++;shown=null;if(hosted)watch(id);else if(page==='home')mine();
+  watching++;shown=null;seen=null;if(hosted)watch(id);else mine();
   scrollTo(0,0);
 }
-addEventListener('hashchange',route);
+addEventListener('hashchange',route);addEventListener('scroll',()=>seen&&seen(),{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(b)brief(reviews.find(r=>r.id===b.dataset.save));const d=e.target.closest('[data-do]');if(d)compose(d.dataset.do)});
 $('save').onclick=()=>brief(current);$('r-save').onclick=()=>brief(shown);
 $('toggle').onclick=()=>document.body.classList.toggle('closed');
 $('back').onclick=()=>{step--;mode=0;render()};
 $('next').onclick=()=>{if(step===3){step=0;location.hash='briefs'}else{step++;mode=0;render()}};
+for(const b of document.querySelectorAll('[data-try]'))b.onclick=()=>{$('url').value=b.dataset.try;$('response').hidden=true;$('url').focus()};
 $('new').onclick=()=>{$('generate').reset();$('response').hidden=true;setTimeout(()=>$('url').focus())};
 $('url').oninput=()=>$('response').hidden=true;
 $('level').append(...LEVELS.map((n,i)=>new Option(n,i,false,i===level)));
