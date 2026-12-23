@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title">
+  <title id="title">PRism — Understand. Learn. Verify. Merge.</title>
+  <defs>
+    <radialGradient id="sky" cx="72%" cy="48%" r="75%">
+      <stop stop-color="#20385c"/><stop offset="1" stop-color="#081120"/>
+    </radialGradient>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#94f9ff"/><stop offset=".5" stop-color="#588bdb"/><stop offset="1" stop-color="#ba99ff"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.3" fill="#c1ddff" opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="300" rx="20" fill="url(#sky)"/>
+  <path d="M600 0H1180Q1200 0 1200 20V280Q1200 300 1180 300H600Z" fill="url(#dots)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="62" y="165" font-weight="700" font-size="124" letter-spacing="-5" fill="#f6f9ff">PR<tspan fill="#74e7df">ism</tspan></text>
+    <text x="70" y="230" font-size="32" fill="#d4e4ff">Understand. Learn. Verify. Merge.</text>
+  </g>
+  <g stroke="#f1fbff" stroke-width="5" fill="none">
+    <circle cx="641" cy="151" r="9"/><path d="M650 151H775"/>
+  </g>
+  <path d="M849 37L719 258H979Z" fill="url(#glass)" fill-opacity=".22" stroke="url(#glass)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M849 37L846 194L719 258ZM846 194L979 258L913 146Z" fill="url(#glass)" opacity=".48"/>
+  <path d="M775 151L846 194L913 146Z" fill="#c1edff" opacity=".7"/>
+  <path d="M775 151L913 146" stroke="white" stroke-width="4"/>
+  <g stroke-width="6" fill="none" stroke-linecap="round">
+    <path stroke="#5fe7d8" d="M913 146L1032 78H1197"/>
+    <path stroke="#79bbff" d="M913 146H1090"/>
+    <path stroke="#c39dff" d="M913 146L1032 214H1197"/>
+    <circle cx="1102" cy="146" r="10" stroke="#79bbff"/>
+  </g>
+</svg>
