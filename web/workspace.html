@@ -56,6 +56,7 @@ aside nav a[aria-current]:before{content:"";position:absolute;left:-8px;top:6px;
 .face{flex:none;padding:2px;border:0;border-radius:50%;background:none;cursor:pointer}.face:hover{box-shadow:0 0 0 3px var(--soft)}
 .pop{position:fixed;inset:52px 16px auto auto;width:min(288px,calc(100vw - 32px));margin:0;padding:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 12px 32px #0004}
 .who{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;overflow-wrap:anywhere}.who strong{color:var(--ink);font-size:14px}
+#data{inset:0;margin:auto;height:fit-content;width:min(440px,calc(100vw - 32px));padding:20px 24px}#data b{font-size:16px}#data p{margin-top:8px}#data::backdrop{background:#0006}
 #themebox{width:232px}.cap{display:block;font-size:12px;font-weight:600;color:var(--muted)}#themebox .cap{padding:12px 16px 6px}
 #quick button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 16px;border:0;background:none;text-align:left;cursor:pointer}#quick button:hover{background:var(--soft)}#quick [aria-pressed=true]{font-weight:600}#quick button svg{color:var(--muted)}#quick .tick{margin-left:auto;visibility:hidden}#quick [aria-pressed=true] .tick{visibility:visible;color:var(--link)}
 .quick{padding:12px 16px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
@@ -235,7 +236,8 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <div class="box ask">
 <div class="pad"><form id="generate"><label for="url">GitHub pull request or GitLab merge request URL</label>
 <div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><select id="level" aria-label="Explain for"></select><button class="btn primary" id="start">Review</button></div>
-<p class="muted"><small><span id="terms">Public pull requests only.</span> For private code, <button type="button" class="link" id="local">run PRism on your computer</button></small></p></form>
+<p class="muted"><small>Public pull requests only. <button type="button" class="link" id="local">Review private code on your computer</button> · <button type="button" class="link" popovertarget="data">How your data is used</button></small></p></form>
+<div id="data" class="pop" popover><b>How your data is used</b><p id="terms">PRism reviews public pull requests only.</p></div>
 <div class="try"><b>Or try a public one:</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
 <div id="response" role="status" hidden></div></div></div>
 <div class="box gap" id="minebox" hidden><header class="row spread"><h2>Your reviews</h2><small class="muted" id="left"></small></header><div id="mine"></div></div>
@@ -459,7 +461,7 @@ let shown=null,watching=0,seen;
 function here(){for(const a of $('recents').children)a.hash===location.hash?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 async function mine(){
   let got;try{got=await post('review',{do:'list'})}catch{return}
-  $('terms').textContent=got.explains?'Public pull requests only. PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'Public pull requests only. AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
+  $('terms').textContent=got.explains?'PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
   $('minebox').hidden=!got.reviews.length;$('left').textContent=got.left+' left today';
   own=got.reviews.length;$('total').textContent=own;$('total').hidden=!own;
   $('today').hidden=!got.daily;if(got.daily){$('leftof').textContent=got.left+' of '+got.daily;$('today').querySelector('i').style.width=100*got.left/got.daily+'%'}
