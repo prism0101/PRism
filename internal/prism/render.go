@@ -58,7 +58,7 @@ func mdCode(s string) string {
 	return fence + pad + s + pad + fence
 }
 
-// Markdown renders a review for people. learn adds the learning notes.
+// Markdown renders a review for people. learn adds selected code comparisons and learning notes.
 func Markdown(r Review, learn bool) string {
 	var b strings.Builder
 	line := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
@@ -84,8 +84,9 @@ func Markdown(r Review, learn bool) string {
 	bullets(r.Recommendation.Reasons, "")
 	line("\nReviewed %s → %s. Diff complete: %s.", mdCode(r.BaseSHA[:12]), mdCode(r.HeadSHA[:12]), complete)
 
-	line("\n## Summary\n")
+	line("\n## What changed\n")
 	line("- **Size:** %d file(s), +%d −%d", len(r.Files), added, removed)
+	line("- **Review focus:** %d finding(s), %d verification gap(s). Findings are claims to verify, not proven defects.", len(r.Findings), len(r.VerificationGaps))
 	if r.StatedIntent != nil {
 		line("- **Author's stated intent (not verified):** %s", mdText(truncate(*r.StatedIntent, maxIntent, "…")))
 	} else {
@@ -96,6 +97,7 @@ func Markdown(r Review, learn bool) string {
 	}
 
 	line("\n## Walkthrough\n")
+	line("Start with the affected files and compare the author’s intent with the actual behavior.\n")
 	for _, f := range r.Files {
 		moved := ""
 		if f.OldPath != nil {
@@ -114,6 +116,10 @@ func Markdown(r Review, learn bool) string {
 		}
 	}
 
+	if learn {
+		writeCodeComparisons(&b, r.changeExamples)
+	}
+
 	line("\n## Findings\n")
 	if len(r.Findings) == 0 {
 		line("None. This is not a guarantee of quality.")
@@ -129,6 +135,7 @@ func Markdown(r Review, learn bool) string {
 	}
 
 	line("\n## Reliability\n")
+	line("These are checks to consider, not observed production failures.\n")
 	bullets(r.Reliability, "No path-based considerations. Blast radius was not assessed.")
 	line("\n## Verification\n")
 	for _, c := range r.Checks {
@@ -141,8 +148,10 @@ func Markdown(r Review, learn bool) string {
 	for _, g := range r.VerificationGaps {
 		line("- Gap: %s", mdText(g))
 	}
+	writeReviewerChecklist(&b, r)
 	if learn {
 		line("\n## Learning\n")
+		line("Optional learning, separate from merge requirements.\n")
 		for _, n := range r.InferredLearning {
 			line("- From the model, not verified: %s", mdText(n))
 		}

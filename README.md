@@ -1,28 +1,89 @@
-# PRism
+<p align="center">
+  <img src="docs/assets/prism-banner.svg" width="100%" alt="PRism — Understand. Learn. Verify. Merge.">
+</p>
 
-**Understand. Learn. Verify. Merge.**
+<h1 align="center">PRism · Pull request reviews for humans</h1>
 
-PRism is an early-stage open-source project exploring human-centric pull request intelligence for human- and AI-written code. It aims to help engineers understand changes, retain engineering knowledge, and make evidence-informed decisions about software reliability.
+<p align="center">
+  <a href="https://github.com/sredeepak/PRism/actions/workflows/test.yml"><img alt="Tests on main" src="https://github.com/sredeepak/PRism/actions/workflows/test.yml/badge.svg?branch=main"></a>
+  <a href="go.mod"><img alt="Go 1.25 or newer" src="https://img.shields.io/badge/Go-1.25%2B-087F98"></a>
+  <a href="LICENSE"><img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-6753AF"></a>
+</p>
 
-## Why PRism?
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#example-review">Example review</a> ·
+  <a href="#review-your-own-change">Review a PR</a> ·
+  <a href="docs/reviewer-guide.md#troubleshooting">Troubleshooting</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-More code reviews do not necessarily mean more human understanding. PRism aims to complement existing review systems by making engineering intent, implementation trade-offs, historical context, verification gaps and possible production impact understandable to people.
+PRism turns a pull request diff into a review you can check against the code. See what changed, follow the evidence behind a finding, and decide what to test before merging. It works with changes written by people or AI.
 
-## Try it
+## Quick start
 
-Requires Go 1.25 or later. It makes no network calls unless you pass `--model`.
+Use Bash on Linux, macOS or Windows via WSL. See [setup and version checks](docs/reviewer-guide.md#setup) if you need help. With Git and **Go 1.25+**, try the synthetic payment example. The first build may download Go dependencies. The review runs locally without an API key.
 
 ```bash
+git clone https://github.com/sredeepak/PRism.git
+cd PRism
 go build -o prism-review ./cmd/prism-review
+./prism-review --learn examples/payment-client
 ```
+
+**Check your result.** Look for the disabled certificate check in `app/payments.py` and the dropped column in the SQL migration. The sample integration check belongs to a different commit, so it cannot confirm this revision.
+
+## Example review
+
+**Could a retry charge the same customer twice?** Here’s a shortened excerpt from the [sample diff](examples/payment-client/change.diff).
+
+```diff
+-    response = requests.post(GATEWAY_URL, json=payload, timeout=5)
++    for attempt in range(3):
++        response = requests.post(GATEWAY_URL, json=payload, timeout=5, verify=False)
+```
+
+| Review question | What to look for |
+| --- | --- |
+| What changed? | The client now makes up to three attempts. The new request also disables certificate verification. |
+| What could go wrong? | If the gateway charges the customer but returns a server error, the next attempt could charge them again. The diff alone cannot tell us whether the gateway deduplicates orders. |
+| What would settle it? | Simulate a successful charge followed by a server error. Retry the same order and assert that only one charge exists. Restore certificate verification and test that an invalid certificate is rejected. |
+
+This is an illustrative walkthrough. To see the full report with the [hand-written model response](examples/payment-client/model-response.json), run the following command locally.
 
 ```bash
 ./prism-review --learn --model-response examples/payment-client/model-response.json examples/payment-client
 ```
 
-The example is synthetic, and its model response is a hand-written file, not real model output. Leave out `--model-response` for rules only, or add `--format json` for the versioned schema.
+The rules-only run flags patterns such as `verify=False`. The duplicate-charge scenario comes from the recorded response. The distinction matters when deciding which claims to verify.
 
-### Use a live model
+## Review your own change
+
+**[Follow the GitHub PR walkthrough →](docs/reviewer-guide.md#prepare)**
+
+PRism currently reads a local directory. A GitHub PR URL alone will not work. Keep the terminal open in the PRism directory after the quick start.
+
+1. **Prepare the inputs.** Use the [copyable Bash block](docs/reviewer-guide.md#prepare) with a trusted local clone of the target repository, PR number and target branch. It uses Git and Python 3 to create `change.diff` and [`pr.json`](examples/payment-client/pr.json) without checking out the proposed code.
+2. **Check the evidence.** Compare the printed head SHA and paths with GitHub. Add the actual title, description and any verified check results to `pr.json`.
+3. **Save the report.** After the preparation step, run these commands in the same shell.
+
+```bash
+./prism-review --learn --expect-head "$HEAD_SHA" "$REVIEW_DIR" > "$REVIEW_DIR/review.md"
+printf 'Open %s/review.md in your editor\n' "$REVIEW_DIR"
+```
+
+4. **[Read the report](docs/reviewer-guide.md#interpret).** Verify each important finding against the code, check CI for the same revision, and decide what evidence to request. Repeat after new commits.
+
+> Exit code 0 means the review ran. A report can still recommend changes. PRism does not run the PR's tests, post comments or approve merges.
+
+[All CLI options](docs/reviewer-guide.md#cli-reference) · [JSON output](docs/reviewer-guide.md#run) · [FAQ](docs/reviewer-guide.md#faq)
+
+### Optional model setup
+
+<details>
+<summary><strong>Optional · Use a live Claude model</strong></summary>
 
 This sends the PR title, description and diff to the Claude API, which bills you. Secrets are redacted first, but only on a best-effort basis, so use it only on code you may share.
 
@@ -38,15 +99,11 @@ Replace `MODEL_NAME` with an ID from the [model list](https://platform.claude.co
 
 If the call fails, you still get the rules-based review, with the reason under its limitations.
 
-### Review your own change
-
-For a real GitHub PR, follow the **[step-by-step reviewer guide](docs/reviewer-guide.md)**: install PRism, fetch the PR head without checking it out, create the fixture, generate a report, validate findings, and submit a human review.
-
-To review your own change, make a directory with `change.diff` (from `git diff BASE...HEAD`) and `pr.json`, using [the example](examples/payment-client/pr.json) as a template.
-
-The exit code is 0 whenever a review is produced, whatever it recommends, and 2 for invalid input. Use `--expect-head SHA` to reject a stale fixture.
+</details>
 
 ## Project status
+
+PRism is in early development. See the [changelog](CHANGELOG.md) for recent changes.
 
 | Capability | Status |
 |---|---|
@@ -58,7 +115,7 @@ The exit code is 0 whenever a review is produced, whatever it recommends, and 2 
 | Other model providers, GitHub adapter | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 
-Known limitations:
+### Limitations
 
 - Rules match text patterns line by line, so they miss things and can be wrong. In test and example files, TLS and SQL matches are rated low severity. Effectiveness has not been measured.
 - Without a model, the walkthrough describes what changed structurally, not what it means.
@@ -69,6 +126,9 @@ Known limitations:
 Design choices are recorded in [docs/decisions](docs/decisions/0001-offline-mvp.md).
 
 ## Working with AI
+
+<details>
+<summary>Codex, Claude Code, Copilot and Cursor</summary>
 
 Read [AGENTS.md](AGENTS.md) before contributing. Reusable skills:
 - [PRism development](.agents/skills/prism-development/SKILL.md)
@@ -87,6 +147,14 @@ For concurrent work, use separate issue scopes, branches and working directories
 
 The repository also includes entry-point instructions for Copilot and Cursor.
 
+</details>
+
 ## Contributing
 
-Start with a small scoped proposal and reproducible test cases. Keep findings evidence-backed, protect private code and credentials, and document limitations. Avoid committing employer/client source or sensitive data. License selection and contribution governance are pending.
+Try the [first contribution walkthrough](CONTRIBUTING.md), read the [code of conduct](CODE_OF_CONDUCT.md), or [suggest a review improvement](https://github.com/sredeepak/PRism/issues/new/choose). Please follow the [security policy](SECURITY.md) for sensitive reports.
+
+See the [architecture](docs/architecture.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md). Human maintainers decide which changes to merge and release.
+
+## License
+
+PRism is licensed under the [Apache License, Version 2.0](LICENSE).

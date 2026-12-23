@@ -23,6 +23,9 @@ type DiffFile struct {
 	Binary           bool
 	Sections         []string
 	Lines            []Line
+
+	// Parsed hunk boundaries are presentation metadata, not model or JSON data.
+	hunkStarts []int
 }
 
 // Path is the head path, or the base path for a deleted file.
@@ -135,6 +138,7 @@ func (p *diffParser) readHunk(header string, f *DiffFile) bool {
 		n[i] = v
 	}
 	oldNo, oldLeft, newNo, newLeft := n[0], n[1], n[2], n[3]
+	f.hunkStarts = append(f.hunkStarts, len(f.Lines))
 	if m[5] != "" {
 		f.Sections = append(f.Sections, m[5])
 	}

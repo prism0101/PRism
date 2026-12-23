@@ -17,6 +17,13 @@ Use when analyzing a pull request or designing/testing PRism's review output. Fo
 7. Report test/CI evidence for the reviewed head SHA; distinguish passed, failed, unavailable and not run. Identify missing checks. State limits of dependency or production analysis.
 8. Return a concise advisory merge recommendation: no blocking concerns found in reviewed scope, needs investigation, or changes recommended. Never approve or merge automatically.
 
+## Reviewer-first experience
+- Make the explanation and learning experience the product priority; bug detection is supporting evidence, not the entire review.
+- Present a concise change summary and review focus first. Show bounded before/after excerpts with real base/head line numbers when requested, never invented code or complete files by default.
+- Separate confirmed observations, inferred meaning, potential production risks, required verification and optional educational notes. Mark model-generated explanations as unverified.
+- Prefer an actionable checklist derived from actual findings and gaps over a long generic report; human reviewers retain merge authority.
+- See [review experience decision](../../../docs/decisions/0005-human-review-experience.md) for the implementation and boundaries.
+
 ## Output contract
 - Summary: change, intended purpose (or unknown), and key behavior.
 - Walkthrough: relevant files/symbols, before/after, and how they interact.
