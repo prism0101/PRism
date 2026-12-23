@@ -57,6 +57,7 @@ aside nav a[aria-current]:before{content:"";position:absolute;left:-8px;top:6px;
 .pop{position:fixed;inset:52px 16px auto auto;width:min(288px,calc(100vw - 32px));margin:0;padding:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 12px 32px #0004}
 .who{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;overflow-wrap:anywhere}.who strong{color:var(--ink);font-size:14px}
 #data{inset:0;margin:auto;height:fit-content;width:min(440px,calc(100vw - 32px));padding:20px 24px}#data b{font-size:16px}#data p{margin-top:8px}#data::backdrop{background:#0006}
+#look .moon{width:18px;height:18px;fill:currentColor;stroke:none}
 #themebox{width:232px}.cap{display:block;font-size:12px;font-weight:600;color:var(--muted)}#themebox .cap{padding:12px 16px 6px}
 #quick button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 16px;border:0;background:none;text-align:left;cursor:pointer}#quick button:hover{background:var(--soft)}#quick [aria-pressed=true]{font-weight:600}#quick button svg{color:var(--muted)}#quick .tick{margin-left:auto;visibility:hidden}#quick [aria-pressed=true] .tick{visibility:visible;color:var(--link)}
 .quick{padding:12px 16px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
@@ -191,7 +192,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M3 3h18v18H3Zm5 9 3 3 5-6"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.500 14.300A8.800 8.800 0 1 1 9.700 3.500a7 7 0 0 0 10.800 10.800Z"/></symbol>
 <symbol id="i-screen" viewBox="0 0 24 24"><path d="M3 4h18v12H3Zm5 16h8m-4-4v4"/></symbol>
 <symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
@@ -204,7 +205,7 @@ code,.code,.path{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consola
 <div class="row"><button class="btn icon" id="toggle" aria-label="Toggle sidebar"><svg><use href="#i-menu"/></svg></button>
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></svg>PRism</a>
 <span class="crumb">/ <b id="crumb"></b></span></div>
-<div class="row"><button class="btn icon" id="look" popovertarget="themebox" aria-label="Change theme" title="Theme"><svg><use href="#i-screen"/></svg></button>
+<div class="row"><button class="btn icon" id="look" popovertarget="themebox" aria-label="Change theme" title="Theme"><svg class="moon"><use href="#i-moon"/></svg></button>
 <button class="face" id="face" popovertarget="menu" aria-label="Your account"><span class="avatar" aria-hidden="true"><!--initial--></span></button></div>
 <div id="themebox" class="pop" popover><b class="cap">Theme</b><div id="quick" role="group" aria-label="Theme"></div></div>
 <div id="menu" class="pop" popover><div class="who"><!--account--></div>
@@ -298,7 +299,6 @@ function setTheme(name,keep=true){
   document.documentElement.dataset.theme=name;if(keep)try{localStorage.setItem('prism-theme',name)}catch{}
   for(const r of document.querySelectorAll('#themes input'))r.checked=r.value===name;
   [...$('quick').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.name===name));
-  $('look').innerHTML=icon(glyph(name));
 }
 const glyph=name=>name==='system'?'screen':name.startsWith('dark')?'moon':'sun';
 const ACCENTS=[['coral','Coral','#e07a5f'],['blue','Blue','#3b82f6'],['violet','Violet','#8b8cff'],['green','Green','#10b981']];

@@ -7,44 +7,48 @@
 <meta name="description" content="PRism explains a pull request, its risks and what to verify before you merge.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0a1c);--ink:light-dark(#1b1733,#f4f2ff);--muted:light-dark(#5b5674,#b7b0d6);--line:light-dark(#dcd8ec,#3a3163);--soft:light-dark(#f5f3fc,#17122e);--brand:light-dark(#5b3fd1,#a793ff);
---c0:#7cc8ff;--c1:#ff9b91;--c2:#ffd66b;--c3:#83ecaa}
+--c0:light-dark(#1f7ad1,#7cc8ff);--c1:light-dark(#d5473a,#ff9b91);--c2:light-dark(#b07800,#ffd66b);--c3:light-dark(#178a49,#83ecaa);--beam:light-dark(#8a76e0,#fff)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
-:focus-visible{outline:2px solid #c9bfff;outline-offset:3px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .wrap{width:min(1320px,100%);margin:auto;padding-inline:clamp(16px,4vw,48px)}
 h2{font-size:clamp(28px,3.4vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:680;text-wrap:balance}
 .lead{font-size:clamp(16px,1.3vw,19px);color:var(--muted);max-width:44em;margin-top:14px;text-wrap:pretty}
-.go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.go button{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border:0;border-radius:8px;background:#fff;color:#1b1340;font-weight:650}.go button:hover{background:#e6e0ff}.go svg{width:20px;height:20px;fill:currentColor}
+.go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:640px;margin-inline:auto}.go button{display:grid;grid-template-columns:52px 1fr;align-items:center;width:308px;min-height:52px;padding:0 16px 0 0;text-align:left;white-space:nowrap;border:0;border-radius:8px;background:light-dark(#1b1340,#fff);color:light-dark(#fff,#1b1340);font-weight:650}.go button:hover{background:light-dark(#3a2c78,#e6e0ff)}.go button{column-gap:16px}.go svg{width:22px;height:22px;justify-self:center;fill:currentColor}.go button{background-image:linear-gradient(light-dark(#ffffff38,#1b134030) 0 0);background-size:1px 24px;background-position:52px 50%;background-repeat:no-repeat}
+.quick{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);visibility:hidden;opacity:0;transition:opacity .2s}.away .quick:has(form){visibility:visible;opacity:1}.quick button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);font-size:0}.quick button:hover{border-color:var(--brand)}.quick svg{width:20px;height:20px;fill:currentColor}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:550}
 .seg button:hover{border-color:var(--brand)}.seg [aria-pressed=true]{background:light-dark(#5b3fd1,#6e56cf);border-color:transparent;color:#fff}
 
 /* Hero */
-.hero{color-scheme:dark;position:relative;background:#0f0a26;color:#f7f5ff;overflow:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}.top nav{display:flex;gap:24px;font-size:15px}.top nav a{text-decoration:none;color:#cbc4ea}.top nav a:hover{color:#fff}
+.hero{position:relative;background:radial-gradient(60% 50% at 50% 62%,light-dark(#dcd0ff,#2a1c66),transparent) light-dark(#f3efff,#0f0a26);color:light-dark(#1b1440,#f7f5ff);overflow:hidden}
+.head{position:sticky;top:0;z-index:5;background:light-dark(#f3efffd9,#0f0a26d9);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}.head.moved{border-color:var(--line)}[id]{scroll-margin-top:72px}
+.top{display:flex;align-items:center;gap:20px;padding-block:12px}.top nav{margin-left:12px}.logo{flex:none}.quick{margin-left:auto}.top nav{display:flex;gap:24px;font-size:15px}.top nav a{text-decoration:none;color:light-dark(#4d4574,#cbc4ea)}.top nav a:hover{color:var(--ink)}
+#look{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg)}#look:hover{border-color:var(--brand)}#look svg{width:20px;fill:currentColor}
+#themes{position:fixed;inset:68px max(16px,calc(50vw - 612px)) auto auto;width:200px;margin:0;padding:12px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:0 16px 40px #0004}#themes b{display:block;padding:0 12px 6px;font-size:13px;color:var(--muted)}#themes button{display:flex;justify-content:space-between;width:100%;min-height:42px;align-items:center;padding:0 12px;border:0;border-radius:8px;background:none}#themes button:hover{background:var(--soft)}#themes [aria-pressed=true]{font-weight:650}#themes [aria-pressed=true]:after{content:"✓";color:var(--brand)}
 .logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:650}.logo svg{width:30px}
 .intro{text-align:center;padding-block:clamp(20px,4vh,52px) clamp(20px,3vh,36px)}
 h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font-weight:720;text-wrap:balance}
-.intro p{font-size:clamp(16px,1.4vw,20px);color:#cbc4ea;max-width:36em;margin:16px auto 22px}
-.intro small,.end small{display:block;margin-top:12px;font-size:13px;color:#aaa1d2}
-.intro p[role=alert]{width:fit-content;margin:0 auto 16px;padding:10px 16px;border-radius:8px;background:#3d3113;color:#ffdf8a;font-size:15px}
+.intro p{font-size:clamp(16px,1.4vw,20px);color:light-dark(#4d4574,#cbc4ea);max-width:36em;margin:16px auto 22px}
+.intro small,.end small{display:block;margin-top:12px;font-size:13px;color:light-dark(#615889,#aaa1d2)}
+.intro p[role=alert]{width:fit-content;margin:0 auto 16px;padding:10px 16px;border-radius:8px;background:light-dark(#fff3cf,#3d3113);color:light-dark(#6a4700,#ffdf8a);font-size:15px}
 #stage{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(200px,.85fr) minmax(0,1fr);align-items:center;padding-bottom:20px}
 #beams{position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none;overflow:visible}
 #beams path{stroke-linecap:round}.wide{stroke-width:14;opacity:.13;transition:opacity .5s}.thin{stroke-width:2;opacity:.5;transition:opacity .5s}.pulse{stroke-width:4;stroke-dasharray:46 420;animation:run 2.6s linear infinite;opacity:.55}
 #beams .hot .wide{opacity:.34}#beams .hot .thin{opacity:1}#beams .hot .pulse{stroke-width:6;opacity:1}
 @keyframes run{from{stroke-dashoffset:466}to{stroke-dashoffset:0}}
-.pr{position:relative;border:1px solid #453a7c;border-radius:12px;background:#150f31;overflow:hidden;box-shadow:0 30px 70px #0007}
-.pr header{padding:14px 18px;border-bottom:1px solid #342b61}.pr header b{display:block;font-size:17px}.pr header span{font-size:13px;color:#b5add8}
+.pr{position:relative;border:1px solid light-dark(#cfc5f2,#453a7c);border-radius:12px;background:light-dark(#ffffff,#150f31);overflow:hidden;box-shadow:0 30px 70px light-dark(#3a2a8030,#0007)}
+.pr header{padding:14px 18px;border-bottom:1px solid light-dark(#e3dcf7,#342b61)}.pr header b{display:block;font-size:17px}.pr header span{font-size:13px;color:light-dark(#615889,#b5add8)}
 .open{display:inline-block;margin-right:8px;padding:1px 10px;border-radius:20px;background:#1d6b3a;color:#fff!important;font-weight:600}
 .diff{padding:10px 0;font-size:clamp(11px,.92vw,14px);line-height:2.05}.diff div{white-space:pre;overflow:hidden;padding-left:14px;border-left:4px solid transparent;transition:background .5s,border-color .5s}
-.diff .a{background:#0f3020;color:#b0f3c6}.diff .d{background:#3b181f;color:#ffbdb7}.diff .lit{background:color-mix(in srgb,var(--c) 32%,#150f31);border-color:var(--c);color:#fff}
+.diff .a{background:light-dark(#dcfbe5,#0f3020);color:light-dark(#0b5426,#b0f3c6)}.diff .d{background:light-dark(#ffe6e3,#3b181f);color:light-dark(#8c1d18,#ffbdb7)}.diff .lit{background:color-mix(in srgb,var(--c) 32%,light-dark(#ffffff,#150f31));border-color:var(--c);color:var(--ink)}
 #prism{position:relative;display:block;width:min(100%,330px);margin:auto;overflow:visible;animation:float 7s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px)}}
 .out{position:relative;display:grid;gap:12px}
-.out button{display:grid;grid-template-columns:44px 1fr;gap:2px 14px;align-items:center;text-align:left;padding:14px 16px;border:1px solid #453a7c;border-radius:12px;background:#150f31;transition:border-color .4s,transform .4s,background .4s}
+.out button{display:grid;grid-template-columns:44px 1fr;gap:2px 14px;align-items:center;text-align:left;padding:14px 16px;border:1px solid light-dark(#cfc5f2,#453a7c);border-radius:12px;background:light-dark(#ffffff,#150f31);transition:border-color .4s,transform .4s,background .4s}
 .out button svg{grid-row:1/3;width:44px;height:44px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.out b{font-size:17px;line-height:1.3}.out span{font-size:14px;line-height:1.4;color:#c4bce4}
-.out [aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,#150f31);transform:translateX(-10px)}
-.under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px;font-size:13px;color:#aaa1d2}.under button{min-height:44px;padding:0 14px;border:0;background:none;color:#d9d2f7}.under button:hover{color:#fff}
+.out b{font-size:17px;line-height:1.3}.out span{font-size:14px;line-height:1.4;color:light-dark(#4d4574,#c4bce4)}
+.out [aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,light-dark(#ffffff,#150f31));transform:translateX(-10px)}
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px;font-size:13px;color:light-dark(#615889,#aaa1d2)}.under button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:light-dark(#43396f,#d9d2f7)}.under button:hover{color:var(--ink)}
 
 /* Request flow */
 .band{padding-block:clamp(52px,7vw,104px)}
@@ -69,23 +73,36 @@ h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font
 .fine{margin-top:14px;font-size:14px;color:var(--muted)}
 
 /* Trust and end */
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:44px}.facts svg{width:64px;height:64px;fill:none;stroke:var(--brand);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.facts h3{font-size:20px;margin:12px 0 4px}.facts p{color:var(--muted)}
-.end{color-scheme:dark;background:#0f0a26;color:#f7f5ff;text-align:center}.end .go{margin-top:26px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:44px}.facts>div{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}.facts h3{font-size:20px;margin:20px 24px 4px}.facts p{color:var(--muted);margin:0 24px 24px}
+.show{display:grid;align-content:center;gap:10px;height:210px;padding:0 24px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}
+.show .ln{padding:8px 12px;border-radius:8px;background:light-dark(#dafbe1,#12301c);border-left:4px solid var(--c3);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.show .ln i{margin-right:12px;font-style:normal;color:var(--muted)}
+.show .says{position:relative;margin-left:28px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.show .says:before{content:"";position:absolute;left:-17px;top:-11px;width:16px;height:32px;border:2px solid var(--brand);border-width:0 0 2px 2px;border-bottom-left-radius:10px}
+.term{border:1px solid #453a7c;padding:14px 16px;border-radius:10px;background:#0f0a26;color:#d9d2f7;font-size:13px;line-height:1.9;overflow-wrap:anywhere}.term b{color:#83ecaa;font-weight:400}
+.show label{display:flex;gap:10px;align-items:center}.show label i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--c3)}.show label.ok i{background:var(--c3)}.show label.ok i:after{content:"";width:10px;height:5px;margin-top:-3px;border:solid var(--bg);border-width:0 0 2px 2px;transform:rotate(-45deg)}.show .you{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);font-weight:650}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,56px);align-items:end}.ask p{color:var(--muted);margin-bottom:8px}.ask blockquote{margin:0;text-wrap:balance}.ask .dim{font-size:clamp(20px,2vw,28px);line-height:1.3;color:var(--muted)}.ask .big2{font-size:clamp(30px,3.9vw,54px);line-height:1.1;letter-spacing:-.025em;font-weight:680}
+.end{background:light-dark(#f3efff,#0f0a26);color:light-dark(#1b1440,#f7f5ff);text-align:center;position:relative;overflow:hidden}.end>.wrap{position:relative}.end .go{margin-top:26px}.fan{position:absolute;inset:0;width:100%;height:100%}.end h2{font-size:clamp(34px,4.6vw,64px)}.mark{width:96px;margin-bottom:20px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px;margin:44px auto 0;padding:0;list-style:none;text-align:left}.steps li{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--muted);font-size:15px}.steps b{display:block;color:var(--ink);font-size:17px}
 .spec{display:flex;height:6px}.spec i{flex:1;background:var(--c)}
-footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-block:20px;font-size:14px;color:var(--muted)}
-.still *{animation-play-state:paused!important}
+footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:underline}footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}footer{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;padding-block:28px;font-size:14px;color:var(--muted)}
+.still *{animation-play-state:paused!important}.swap *{transition:none!important}
 
-@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.facts,.stepbox,.risks{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}#says{min-height:0}}
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.two>div+div{border-left:0;border-top:1px solid var(--line)}#views button{padding:0 8px;font-size:15px}.app .seg button{padding:0 11px}.top nav a:not(:last-child){display:none}.go{flex-direction:column}.go button{width:100%;justify-content:center}.diff{font-size:11px}}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.facts,.stepbox,.risks,.ask{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}#says{min-height:0}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.top nav{display:none}#look{margin-left:auto}.two{grid-template-columns:minmax(0,1fr)}.two>div+div{border-left:0;border-top:1px solid var(--line)}#views button{padding:0 8px;font-size:15px}.app .seg button{padding:0 11px}.go{flex-direction:column}.go form{width:min(320px,100%);margin:auto}.go button{width:100%}.quick span{display:none}.quick,.top{gap:6px}.quick~#look{margin-left:0}.diff{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulse{display:none}}
 </style>
-<script>try{const t=localStorage.getItem('prism-theme')||'';if(/^(light|dark)/.test(t))document.documentElement.style.colorScheme=t.split('-')[0]}catch{}</script>
+<script>
+// The workspace has more themes. Here each one is shown as light or dark.
+function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t=(/^(light|dark)/.exec(t)||[''])[0];document.documentElement.style.colorScheme=t;return t||'system'}theme()
+</script>
 </head>
 <body>
 <svg hidden aria-hidden="true"><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol><symbol id="azure" viewBox="0 0 24 24"><path d="M0 8.877 2.247 5.91l8.405-3.416V.022l7.37 5.393L2.966 8.338v8.225L0 15.707zm24-4.45v14.651l-5.753 4.9-9.303-3.057v3.056l-5.978-7.416 15.057 1.798V5.415z"/></symbol><symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="gitlab" viewBox="0 0 24 24"><path d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"/></symbol><symbol id="bitbucket" viewBox="0 0 24 24"><path d="M.778 1.213a.768.768 0 00-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 00.77-.646l3.27-20.03a.768.768 0 00-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z"/></symbol></svg>
+<header class="head"><div class="wrap top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#real">A real review</a><a href="#flow">See it work</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav>
+<div class="quick"><span>Sign in</span><!--form--></div>
+<button type="button" id="look" popovertarget="themes" aria-label="Change theme" title="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.300A8.800 8.800 0 1 1 9.700 3.500a7 7 0 0 0 10.800 10.800Z"/></svg></button></div></header>
+<div id="themes" popover><b>Theme</b><div role="group" aria-label="Theme"><button type="button" data-name="system">System</button><button type="button" data-name="light">Light</button><button type="button" data-name="dark">Dark</button></div></div>
 <div class="hero">
 <div class="wrap">
-<div class="top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#real">A real review</a><a href="#flow">See it work</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav></div>
 <div class="intro"><h1>See what a pull request really does</h1><p>AI agents write code faster than anyone can review it. PRism breaks a change into what a reviewer needs to know before merging.</p>
 <!--message--><div class="go"><!--form--></div><small>PRism reads your profile, not your repositories. Sessions last up to eight hours.</small></div>
 <div id="stage"><svg id="beams" aria-hidden="true"></svg>
@@ -111,15 +128,17 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
 
 
 
+<section class="band real"><div class="wrap ask"><div><p>Most review bots ask</p><blockquote class="dim">Is something wrong with this code?</blockquote></div><div><p>PRism also asks</p><blockquote class="big2">Do you understand this change well enough to merge it?</blockquote></div></div></section>
+
 <section class="band"><div class="wrap"><h2>Built to be checked, not just trusted</h2><div class="facts">
-<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8h32l12 12v36H10ZM18 26h18M18 36h28M18 46h12"/><path d="M42 8v12h12"/></svg><h3>The code shown is your code</h3><p>Explanations cite lines, and PRism copies those lines from the diff itself, never from the model.</p></div>
-<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10h48v34H8ZM22 56h20M32 44v12M17 20l7 7-7 7M30 34h14"/></svg><h3>Private code can stay with you</h3><p>Reviews here are for public pull requests. For private code, run the open source tool on your computer.</p></div>
-<div><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="18" r="10"/><path d="M12 56c0-14 9-20 20-20s20 6 20 20M24 50l6 6 12-13"/></svg><h3>You make the decision</h3><p>PRism suggests what to verify. It never approves or merges a pull request.</p></div>
+<div><div class="show" aria-hidden="true"><div class="ln mono"><i>9</i>cache.set(product_id, product)</div><div class="says">This saved copy has no expiry.</div></div><h3>The code shown is your code</h3><p>Explanations cite lines, and PRism copies those lines from the diff itself, never from the model.</p></div>
+<div><div class="show" aria-hidden="true"><div class="term mono"><b>$</b> prism-review ./my-change<br>Report ready</div></div><h3>Private code can stay with you</h3><p>Reviews here are for public pull requests. For private code, run the open source tool on your computer.</p></div>
+<div><div class="show" aria-hidden="true"><label class="ok"><i></i>Read the price after an update</label><label class="ok"><i></i>Try it with the cache down</label><label><i></i>Send two requests at once</label><div class="you">Ready to merge? You decide.</div></div><h3>You make the decision</h3><p>PRism suggests what to verify. It never approves or merges a pull request.</p></div>
 </div></div></section>
 
 <div class="spec" aria-hidden="true"><i style="--c:var(--c0)"></i><i style="--c:var(--c1)"></i><i style="--c:var(--c2)"></i><i style="--c:var(--c3)"></i></div>
-<section class="band end"><div class="wrap"><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>Paste a public GitHub pull request or GitLab merge request, or start with the sample reviews.</small></div></section>
-<footer class="wrap"><span>PRism is open source under Apache 2.0</span><a href="https://github.com/sredeepak/PRism">View the source</a></footer>
+<section class="band end"><svg class="fan" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--c0)" opacity=".13" d="M600 90-200 300v360Z"/><path fill="var(--c1)" opacity=".13" d="M600 90-200 660h800Z"/><path fill="var(--c2)" opacity=".13" d="M600 90v570h800Z"/><path fill="var(--c3)" opacity=".13" d="M600 90l800 210v360Z"/></svg><div class="wrap"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><ol class="steps"><li><b>1. Paste a link</b>A public GitHub pull request or GitLab merge request.</li><li><b>2. Choose your level</b>Beginner, intermediate or expert.</li><li><b>3. Read the report</b>What changed, what could go wrong and what to check.</li></ol></div></section>
+<footer class="wrap"><span>PRism is open source under Apache 2.0</span><nav aria-label="Footer"><a href="https://github.com/sredeepak/PRism/blob/main/docs/reviewer-guide.md">Reviewer guide</a><a href="https://github.com/sredeepak/PRism#before-you-run-prism">Privacy and trust</a><a href="https://github.com/sredeepak/PRism#quick-start">Install the CLI</a><a href="https://github.com/sredeepak/PRism">Source code</a></nav></footer>
 <script>
 {
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -141,7 +160,7 @@ function beams(){
   const p=box($('pr')),z=box($('prism')),flat=z.l>=p.r-1;
   const curve=(a,b,c,d)=>flat?`M${a} ${b}C${(a+c)/2} ${b} ${(a+c)/2} ${d} ${c} ${d}`:`M${a} ${b}C${a} ${(b+d)/2} ${c} ${(b+d)/2} ${c} ${d}`;
   const first=box(outs[0]);
-  const list=[['#fff',flat?curve(p.r,p.y,z.l+z.w*.27,z.y+4):curve(p.x,p.b,z.x,z.t+z.h*.1)]];
+  const list=[['var(--beam)',flat?curve(p.r,p.y,z.l+z.w*.27,z.y+4):curve(p.x,p.b,z.x,z.t+z.h*.1)]];
   outs.forEach((o,i)=>{const q=box(o);list.push(['var(--c'+i+')',flat?curve(z.l+z.w*(.68+i*.066),z.t+z.h*(.4+i*.115),q.l,q.y):curve(z.x+(i-1.5)*z.w*.2,z.b-z.h*.07,first.l+first.w*(.14+i*.24),first.t)])});
   $('beams').innerHTML=list.map(([c,d])=>'<g stroke="'+c+'"><path class="wide" d="'+d+'"/><path class="thin" d="'+d+'"/><path class="pulse" d="'+d+'"/></g>').join('');focus(at)
 }
@@ -188,6 +207,14 @@ function review(){
   if(view===1)presses('which',r.risks.map(x=>rich(x[0])),risk,i=>{risk=i;review()});
   $('shown').textContent='Written by AI and shown unedited. This page has the summary, 1 of '+r.steps+' walkthrough steps, all '+r.risks.length+' risks and the checklist, where 3 items are PRism’s standard checks. AI can be wrong, so PRism cites the line behind each risk.';
 }
+
+const marks=[...$('themes').querySelectorAll('button')],mark=()=>{const now=theme();marks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.name===now))};
+marks.forEach(b=>b.onclick=()=>{const c=document.documentElement.classList;c.add('swap');setTimeout(()=>c.remove('swap'),60);try{localStorage.setItem('prism-theme',b.dataset.name);mark()}catch{document.documentElement.style.colorScheme=b.dataset.name==='system'?'':b.dataset.name}});
+addEventListener('storage',mark);mark();
+const top=document.querySelector('.head'),moved=()=>top.classList.toggle('moved',scrollY>8);addEventListener('scroll',moved,{passive:true});moved();
+// Once the main sign-in buttons scroll away, the header offers them as icons.
+document.querySelectorAll('.quick button').forEach(b=>b.title=b.textContent);
+new IntersectionObserver(e=>top.classList.toggle('away',!e[0].isIntersecting),{rootMargin:'-70px 0px 0px'}).observe(document.querySelector('.intro .go'));
 
 const size=new ResizeObserver(beams);size.observe(stage);
 let was=0;const fit=new ResizeObserver(()=>{const w=map.clientWidth>560;if(w!==was){was=w;pick(scene)}});fit.observe(map);

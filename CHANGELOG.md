@@ -13,6 +13,7 @@
 - `--same-risks-as` rewords an earlier review's risks and findings for another reader without changing which are reported. Hosted reviews do this automatically.
 - Gemini models as a second provider for explanations, with `--model gemini-...` and `GEMINI_API_KEY`.
 - Reviews of a gitlab.com merge request by URL, including its pipeline, on the command line and the website.
+- The landing page has a theme button, a light version of every section, and a header that stays in view.
 - Four accent colors, a theme button in the header, and a sidebar with recent reviews, reviews left today and an icons-only mode.
 - Themes for the website: System, Light, Dark, Dark dimmed and two high contrast ones, in the profile menu and Settings.
 - The page for a running review shows which stage it is in and how long it has taken.
