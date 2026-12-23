@@ -74,9 +74,12 @@ export default async function handle(req, res) {
     try { return await unsealData(value, { password, ttl }) }
     catch { return {} }
   }
+  const closed = message => signIn(message).replace(/<form.*?<\/form>/g, '')
+  // A pull request's preview shows the landing page, so a build can be checked before it goes live.
+  if (process.env.VERCEL_ENV === 'preview') return send(200, closed('This is a preview. Sign in at prism.deepak.live.'))
   if (req.headers.host !== 'prism.deepak.live') return redirect(origin + '/')
   if (!ready(accounts).length || !password || password.length < 32)
-    return send(503, signIn('Sign-in is awaiting configuration.').replace(/<form.*?<\/form>/g, ''))
+    return send(503, closed('Sign-in is awaiting configuration.'))
 
   if (req.method === 'GET' && query.get('action') === 'key')
     return send(200, createPublicKey(signingKey(password)).export({ format: 'jwk' }).x, 'text/plain')
