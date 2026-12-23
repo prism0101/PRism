@@ -25,6 +25,10 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	}
 
 	// Redact before any other step so rules, models and output never see the raw value.
+	for i, warning := range incomplete { // warnings name files
+		incomplete[i] = redactText(warning)
+	}
+	hidden := redactPaths(files)
 	var matches []match
 	for _, h := range redactFiles(files) {
 		m := match{rule: secretRule, file: h.file, line: h.line, severity: secretRule.severity, confidence: h.confidence}
@@ -47,6 +51,9 @@ func Build(ctx context.Context, pr PullRequest, model Model) Review {
 	findings := buildFindings(pr.HeadSHA, matches, res.findings, res.name)
 	changes, kinds := []FileChange{}, map[string]bool{}
 	limitations, unreviewed := incomplete, len(incomplete) > 0
+	if hidden > 0 {
+		limitations, unreviewed = append(limitations, fmt.Sprintf("Likely credentials in %d file name(s) were hidden; check whether they are live.", hidden)), true
+	}
 	for _, f := range files {
 		c := FileChange{
 			Path: f.Path(), Status: f.Status, Kind: classify(f.Path()), Added: f.count('+'), Removed: f.count('-'),

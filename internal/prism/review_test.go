@@ -464,3 +464,26 @@ func (m *answeredBy) Analyze(ctx context.Context, req ModelRequest) (ModelReply,
 	reply.Model = "actual"
 	return reply, err
 }
+
+func TestSecretsInFileNames(t *testing.T) {
+	other := "ghp_" + strings.Repeat("Z", 36)
+	pr := testPR(gitDiff("keys/"+token+".txt", "@@ -1 +1 @@\n-a\n+first\n") + gitDiff("keys/"+other+".txt", "@@ -1 +1 @@\n-a\n+second\n") +
+		"diff --git a/" + token + ".bin b/plain.bin\nsimilarity index 100%\nrename from " + token + ".bin\nrename to plain.bin\n" +
+		gitDiff(token+".go", "@@ -1,9 +1,9 @@\n cut short\n"))
+	missing := []string{"gone/" + token + ".txt"}
+	pr.ChangedFiles = &missing
+	m := &fakeModel{reply: `{"head_sha":"` + headSHA + `"}`}
+	r := Build(context.Background(), pr, m)
+	sent := toJSON(t, m.seen)
+	for name, text := range map[string]string{"report": toJSON(t, r) + Markdown(r, true), "model request": sent} {
+		if strings.Contains(text, token) || strings.Contains(text, other) {
+			t.Errorf("a secret in a file name reached the %s:\n%s", name, text)
+		}
+	}
+	if len(r.Files) != 4 || r.Files[0].Path == r.Files[1].Path {
+		t.Errorf("files must stay distinct so citations are unambiguous: %+v", r.Files)
+	}
+	if r.Recommendation.Status == NoBlocking || !strings.Contains(strings.Join(r.Limitations, "\n"), "file name") {
+		t.Errorf("the credential must be reported: %+v %q", r.Recommendation, r.Limitations)
+	}
+}
