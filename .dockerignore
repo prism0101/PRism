@@ -1,0 +1,11 @@
+# Only what the build needs, so local files and secrets never enter it.
+*
+!go.mod
+!go.sum
+!LICENSE
+!cmd
+!internal
+!web
+web/*
+!web/embed.go
+!web/workspace.html

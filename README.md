@@ -14,6 +14,7 @@
   <a href="https://prism.deepak.live/"><strong>Try the interactive demo</strong></a> ·
   <a href="#before-you-run-prism">Privacy &amp; trust</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#run-prism-with-docker">Docker</a> ·
   <a href="#example-review">Example review</a> ·
   <a href="#review-a-github-pull-request">Review a PR</a> ·
   <a href="docs/reviewer-guide.md#troubleshooting">Troubleshooting</a> ·
@@ -60,6 +61,7 @@ Your chat handles the code under its own data policies. The separate hosted revi
 | [GitHub PR URL](internal/github/github.go) | PRism sends read requests to GitHub for PR data and checks. It uses `GH_TOKEN` or, if empty, `GITHUB_TOKEN` when available, even for public PRs. |
 | [GitLab MR URL](internal/gitlab/gitlab.go) | PRism sends read requests to gitlab.com for the merge request, its diff and its pipeline. It uses `GITLAB_TOKEN` when set. |
 | Adding `--model` to any input ([Claude](internal/claude/claude.go), [Gemini](internal/gemini/gemini.go)) | PRism also sends the title, description, file paths and diff content to the Claude API or Gemini API, depending on the model you name. On Gemini's free tier, Google may use what it receives to improve its products. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
+| [Local workspace](cmd/prism-review/serve.go), with Docker or `prism-review serve` | The same as the URL and `--model` rows above, depending on the link and model. Reports stay in memory on your machine until it stops. |
 | [Hosted review](service/README.md) on the website, public PRs only | The website sends the PR link to PRism's service, which reads the PR from GitHub or GitLab, sends the redacted change to the Claude or Gemini API when explanations are on (the form says which), and keeps the report for seven days. |
 
 The CLI reads changes without executing the proposed code, posting comments, approving or merging. It writes the report to standard output. Review excerpts and logs before sharing them. Cloning, downloading build dependencies and fetching a PR with Git can use the network separately.
@@ -94,6 +96,38 @@ go build -o prism-review ./cmd/prism-review
 ```
 
 **Check your result.** Look for the disabled certificate check in `app/payments.py` and the dropped column in the SQL migration. The sample integration check belongs to a different commit, so it cannot confirm this revision.
+
+## Run PRism with Docker
+
+Open the review workspace on your own computer, with no account. You need only Docker. This downloads [`prism0101/prism`](https://hub.docker.com/r/prism0101/prism) from Docker Hub and starts it.
+
+```bash
+docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism
+```
+
+Open **http://localhost:8080** and paste a GitHub pull request or GitLab merge request link, or [choose two files](docs/docker.md#review-a-change-from-files) for a change that is on neither. Press Ctrl+C to stop. Reports are kept in memory, so stopping deletes them. Use **Download brief** to keep one.
+
+Pass any of these with `-e`.
+
+| Variable | What it does |
+| --- | --- |
+| `GH_TOKEN`, `GITLAB_TOKEN` | Reads private changes, and raises GitHub's limit for public ones |
+| `PRISM_MODEL` with `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | Adds AI explanations. This [sends the redacted change](#before-you-run-prism) to that provider, which may bill you |
+
+```bash
+export GH_TOKEN=$(gh auth token)
+docker run --rm -p 127.0.0.1:8080:8080 -e GH_TOKEN prism0101/prism
+```
+
+To update, run `docker pull prism0101/prism`. The same image is also the command line tool: give it a link or a mounted folder instead.
+
+```bash
+docker run --rm -e GH_TOKEN prism0101/prism https://github.com/OWNER/REPO/pull/NUMBER
+```
+
+To build it from source, clone this repository and run `docker compose up --build`. Compose reads the same variables from your shell or a `.env` file, which Git ignores here.
+
+If port 8080 is taken, use `-p 127.0.0.1:9000:8080` and open http://localhost:9000. **Keep the `127.0.0.1:` part.** There is no sign-in, so without it, others on your network could read your reviews and use your tokens. With Go installed, `./prism-review serve` opens the same workspace without Docker.
 
 ## Example review
 
@@ -202,6 +236,7 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Capability | Status |
 |---|---|
 | Local fixture to Markdown or JSON review | Implemented |
+| Review workspace in a local browser, with Docker or `prism-review serve` | Implemented |
 | Read a pull request and its checks from github.com | Implemented |
 | Read a merge request and its pipeline from gitlab.com | Implemented |
 | Before-and-after code and a pre-merge checklist | Implemented, with or without a model |

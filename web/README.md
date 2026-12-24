@@ -10,6 +10,10 @@ Open `/#chat` without signing in. Choose a focus and depth, then copy the genera
 
 On the public landing page, select **Jira & Slack** or open `/#handoff`. Switch between **Brief**, **Jira** and **Slack** to compare the same sample risk. These examples do not contact external services.
 
+## On your own computer
+
+`prism-review serve` embeds `workspace.html` and fills in the same placeholders as `api/auth.mjs`. It also sets `LOCAL`, which removes what needs an account. When you add a placeholder, fill it in `cmd/prism-review/serve.go` too. See [Run PRism with Docker](../README.md#run-prism-with-docker).
+
 ## Prepare a release update
 
 1. For live delivery, connect Jira or Slack in **Integrations** before you draft. Connecting reloads the page. Open **Decision briefs** and choose **My completed reviews** for your last seven days of reports. With no completed reports, the workspace starts with **Sample reviews**. The two sources have separate counts.

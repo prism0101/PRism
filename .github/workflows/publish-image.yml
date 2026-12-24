@@ -1,0 +1,54 @@
+# Publishes prism0101/prism on Docker Hub. A maintainer starts it by hand from the Actions tab, on main.
+# It needs the repository secret DOCKERHUB_TOKEN: a Docker Hub access token for prism0101 with Read & Write permission.
+name: Publish container image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, such as 0.2.0 or 0.2.0-alpha.1. It also becomes "latest".
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: publish-image
+
+jobs:
+  publish:
+    if: github.repository == 'sredeepak/PRism' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: prism0101/prism
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the version
+        run: |
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "Use a version such as 0.2.0"; exit 1; }
+          if docker manifest inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then echo "$VERSION is already published"; exit 1; fi
+      - name: Build for Intel and Arm, and push
+        env:
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$TOKEN" ] || { echo "Add the repository secret DOCKERHUB_TOKEN first"; exit 1; }
+          echo "$TOKEN" | docker login --username prism0101 --password-stdin
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 --push \
+            --tag "$IMAGE:$VERSION" \
+            --label "org.opencontainers.image.source=https://github.com/sredeepak/PRism" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" .
+      - name: Pull it without signing in, as anyone would
+        run: |
+          export DOCKER_CONFIG=$(mktemp -d)
+          docker run --rm --pull always --network none --volume "$PWD/examples:/examples:ro" "$IMAGE:$VERSION" /examples/payment-client | grep 'Changes recommended'
+      - name: Make it the default download
+        run: docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$VERSION"
+      - if: always()
+        run: docker logout
