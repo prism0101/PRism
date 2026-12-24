@@ -1,0 +1,7 @@
+{
+  "name": "prism",
+  "version": "0.1.0",
+  "description": "Pull requests explained for humans, not agents. Follow the request from its entry point to the changed code, in chat.",
+  "repository": "https://github.com/sredeepak/PRism",
+  "license": "Apache-2.0"
+}
