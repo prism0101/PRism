@@ -33,6 +33,13 @@ async function check(browser,width){
   const fits=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await page.goto('https://example.org/#home')
   await page.waitForSelector('#priority a')
+  await page.locator('[data-try]').first().click()
+  assert.equal(await page.inputValue('#url'),await page.locator('[data-try]').first().getAttribute('data-try'))
+  if(!await page.locator('#recent').isVisible())await page.click('#home-samples summary')
+  await page.click('#recent .example h3 a')
+  await page.waitForSelector('#view')
+  await page.goto('https://example.org/#home')
+  await page.waitForSelector('#priority a')
   await fits()
   assert.deepEqual(await page.locator('#priority b').allInnerTexts(),['2','2','1','1'])
   await page.click('[data-scope=action]')
@@ -73,9 +80,29 @@ async function check(browser,width){
   await page.close()
 }
 
+async function landing(browser,width){
+  const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme:width===390?'dark':'light'})
+  page.setDefaultTimeout(4000)
+  await page.route('**/*',route=>route.fulfill({path:join(__dirname,'signin.html'),contentType:'text/html'}))
+  await page.goto('https://example.org/')
+  for(const [i,path] of ['Database read','Cache miss → Database','Cache hit','Cache hit · stale price'].entries()){
+    await page.locator('#price-tabs button').nth(i).click()
+    assert.equal(await page.textContent('#price-path'),path)
+    assert.equal(await page.locator('#scenes button').nth(i).getAttribute('aria-pressed'),'true')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  assert.equal(await page.textContent('#catalog-price'),'$12')
+  assert.equal(await page.textContent('#shopper-price'),'$10')
+  await page.locator('#scenes button').first().click()
+  assert.equal(await page.textContent('#price-path'),'Database read')
+  assert(await page.locator('.shortcuts a').evaluateAll(links=>links.length===4&&links.every(a=>document.querySelector(a.hash))))
+  await page.close()
+}
+
 async function main(){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   try{
+    for(const width of [1360,390,320])await landing(browser,width)
     for(const width of [1360,390,800,320,1024])await check(browser,width)
   }finally{await browser.close()}
 }

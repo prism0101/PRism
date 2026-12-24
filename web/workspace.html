@@ -7,9 +7,9 @@
 <meta name="description" content="Understand a pull request, its trade-offs and what to verify before merging.">
 <style>
 :root{color-scheme:light dark}
-:root,[data-theme]{--bg:light-dark(#fff,#0d1117);--subtle:light-dark(#f1f7f7,#151b23);--line:light-dark(#d4e2e4,#3d444d);--soft:light-dark(#e4e8ec,#2a313a);
---ink:light-dark(#112f3c,#f0f6fc);--muted:light-dark(#486270,#9198a1);
---brand:light-dark(#5b3fd1,#6e56cf);--link:light-dark(#5b3fd1,#b3a4ff);--tint:light-dark(#f1eeff,#241f3d);
+:root,[data-theme]{--bg:light-dark(#fff,#0d1117);--subtle:light-dark(#f4f6fc,#151b23);--line:light-dark(#dce1ee,#3d444d);--soft:light-dark(#e4e8ec,#2a313a);
+--ink:light-dark(#151934,#f0f6fc);--muted:light-dark(#515b74,#9198a1);
+--brand:light-dark(#5441cb,#6e56cf);--link:light-dark(#5441cb,#b3a4ff);--tint:light-dark(#f1eeff,#241f3d);
 --red:light-dark(#c4212b,#ff8d86);--redbg:light-dark(#ffebe9,#3c1b1f);--amber:light-dark(#855a00,#e3b341);--amberbg:light-dark(#fff8c5,#332a12);
 --green:light-dark(#18712f,#56d364);--greenbg:light-dark(#dafbe1,#12301c);--hit:light-dark(#e3dcff,#39306a)}
 [data-theme^=light]{color-scheme:light}[data-theme^=dark]{color-scheme:dark}
@@ -273,7 +273,7 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 .work-row>svg{color:var(--link);margin:0}
 #home-samples summary{cursor:pointer;font-size:16px;font-weight:600;padding:16px}
 #home-samples summary small{font-weight:400;margin-left:8px}
-#home-samples[open] summary{border-bottom:1px solid var(--line)}
+
 @media(max-width:1100px){#priority{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){
 #find-open{width:38px;padding:0;flex:none}
@@ -287,8 +287,47 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 #generate .row{flex-direction:column}
 #generate #url{flex:none;width:100%}
 }
+/* Keep the navigation and review surface separate across themes. */
+body{background:color-mix(in srgb,var(--subtle) 58%,var(--bg))}
+main .head h1,#home h1{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.035em;line-height:1.25}
+main .head{margin-bottom:22px}
+aside nav a,.btn{border-radius:8px}
+aside nav a{height:38px}
+#new{height:40px;font-weight:600}
+#home .ask{background:linear-gradient(110deg,var(--bg) 42%,var(--tint));border-top:3px solid var(--brand)}
+#generate .entry{position:relative}
+.entry>svg{position:absolute;left:15px;top:15px;pointer-events:none;color:var(--muted);width:18px;height:18px}
+#generate #url{height:48px;padding-left:42px;font-size:15px;background:var(--bg)}
+#generate #start{height:48px;font-weight:600;padding-inline:20px}
+#generate #start span{font-size:19px}
+.try{align-items:center;gap:8px;margin-top:14px;font-size:13px}
+.try button.link{background:var(--bg);border:1px solid var(--line);padding:5px 10px;border-radius:8px;font-size:13px;min-height:32px}
+.try button:hover{border-color:var(--link)}
+#home #home-samples{background:none;box-shadow:none;border:none;overflow:visible}
+#home-samples summary{padding:6px 0 14px;border:none}
+#recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:16px}
+.example{display:flex;flex-direction:column;position:relative;background:var(--bg);border-radius:14px;border:1px solid var(--line);padding:20px;box-shadow:0 3px 10px #15193405}
+.example:hover,.example:focus-within{border-color:var(--link);box-shadow:0 6px 18px #29285410}
+.example .row{flex-wrap:wrap;gap:8px}
+.example .area,.example-meta{display:flex;align-items:center;gap:9px;color:var(--muted);font-weight:550;font-size:13px}
+.example .area svg{color:var(--link)}
+.example h3{font-size:18px;letter-spacing:-.02em;margin:18px 0 4px}
+.example h3 a{color:var(--ink)}
+.example h3 a:after{content:"";position:absolute;inset:0}
+.example p{flex:1;margin-bottom:20px}
+.example-meta{border-top:1px solid var(--soft);padding-top:12px;flex-wrap:wrap;gap:14px;font-size:12px}
+.example-meta>span:last-child{margin-left:auto;color:var(--link);font-size:20px}
+@media(max-width:600px){
+  .example{padding:15px}
+  main .head{margin-bottom:16px}
+  #generate #url{font-size:16px}
+  #generate #start{width:100%;justify-content:center}
+  .try{flex-direction:row}
+  .try b{width:100%}
+  .try button.link{min-height:40px;flex:auto;justify-content:center}
+}
 </style>
-<script>{let t='system';try{t=localStorage.getItem('prism-theme')||t}catch{}const d=document.documentElement.dataset;d.theme=t;try{d.accent=localStorage.getItem('prism-accent')||'green'}catch{}}</script>
+<script>{let t='system';try{t=localStorage.getItem('prism-theme')||t}catch{}const d=document.documentElement.dataset;d.theme=t;try{d.accent=localStorage.getItem('prism-accent')||'violet'}catch{}}</script>
 </head>
 <body>
 <svg hidden aria-hidden="true">
@@ -355,17 +394,17 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 </aside>
 <main>
 <section id="home" hidden>
-<div class="head"><h1>Review overview</h1><p class="muted">Start a review or pick up where you left off.</p></div>
+<div class="head"><h1>Review overview</h1><p class="muted">Trace a change, check the risks and decide what to verify.</p></div>
 <div class="box ask">
 <div class="pad"><form id="generate"><label for="url">Review a public GitHub PR or GitLab merge request</label>
-<div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><button class="btn primary" id="start">Start review</button></div>
+<div class="row entry"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" placeholder="Paste a PR or MR link" autocomplete="off" spellcheck="false" required><button class="btn primary" id="start">Start review <span aria-hidden="true">→</span></button></div>
 <p class="muted"><small>Public pull requests only. <button type="button" class="link" id="local">Review private code on your computer</button><span class="dot"> · </span><button type="button" class="link" popovertarget="data">How your data is used</button></small></p></form>
 <div id="data" class="pop" popover><b>How your data is used</b><p id="terms">PRism reviews public pull requests only.</p></div>
-<div class="try"><b>Example links</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
+<div class="try"><b>Try a public example</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
 <div id="response" role="status" hidden></div></div></div>
 <nav id="priority" aria-label="Filter reviews from the last seven days" hidden></nav>
 <div class="box gap" id="minebox" hidden><header class="row spread"><h2>Recent reviews</h2><div class="row"><a id="pm-jump" hidden href="#briefs">Decision briefs</a><a id="view-all" href="#queue">View all →</a></div></header><div id="mine"></div></div>
-<details class="box gap" id="home-samples" open><summary>Explore sample reviews <small class="muted">Hand-written · No quota used</small></summary><div id="recent"></div></details>
+<details class="box gap" id="home-samples" open><summary>Explore sample reviews <small class="muted">No quota used</small></summary><div id="recent"></div></details>
 </section>
 <section id="queue" hidden>
 <div class="head"><h1>Reviews</h1><p class="muted">Your reviews are kept for seven days.</p></div>
@@ -449,7 +488,7 @@ function setTheme(name,keep=true){
 const glyph=name=>name==='system'?'screen':name.startsWith('dark')?'moon':'sun';
 const ACCENTS=[['coral','Coral','#e07a5f'],['blue','Blue','#3b82f6'],['violet','Violet','#8b8cff'],['green','Green','#10b981']];
 function setAccent(name,keep=true){
-  if(!ACCENTS.some(a=>a[0]===name))name='green';
+  if(!ACCENTS.some(a=>a[0]===name))name='violet';
   document.documentElement.dataset.accent=name;if(keep)try{localStorage.setItem('prism-accent',name)}catch{}
   for(const b of document.querySelectorAll('.accents button'))b.setAttribute('aria-pressed',b.dataset.name===name);
 }
@@ -508,7 +547,11 @@ function choices(id,names,on,go,attr='aria-pressed'){
 const paint=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replace(/\b(def|return|from|import|if|is|None|for|in|False)\b/g,'<b>$1</b>').replace(/(\w+)(?=\()/g,'<strong>$1</strong>');
 function lists(){
   $('total').textContent=own;$('total').hidden=!own;
-  $('recent').innerHTML=reviews.map(item).join('');
+  $('recent').innerHTML=reviews.map(r=>
+    '<article class="example"><div class="row spread"><span class="area">'+icon('pr')+r.area+'</span>'+badge(r)+'</div>'+
+    '<h3><a href="#review/'+r.id+'">'+r.title+'</a></h3><p class="muted">'+r.question+'</p>'+
+    '<div class="example-meta">'+changes(r)+meter(r)+'<span aria-hidden="true">→</span></div></article>'
+  ).join('');
   const kinds=['All',...new Set(reviews.map(r=>r.status))];
   choices('filter',kinds.map((k,i)=>k+' <span class="count">'+(i?reviews.filter(r=>r.status===k).length:reviews.length)+'</span>'),filter,i=>{filter=i;lists()});
   $('items').innerHTML=reviews.filter(r=>!filter||r.status===kinds[filter]).map(item).join('');
@@ -974,7 +1017,7 @@ const SCENE='<svg viewBox="0 0 560 260" aria-hidden="true"><rect x="10" y="20" w
   [[70,'l'],[110,'l'],[90,'d'],[120,'a'],[80,'a'],[130,'a'],[60,'l'],[104,'l'],[84,'a']].map(([w,k],i)=>'<rect class="row-'+k+'" x="26" y="'+(38+i*22)+'" width="'+w+'" height="9" rx="4"/>').join('')+
   '<g class="beam"><rect x="10" y="30" width="170" height="26" fill="#a793ff" opacity=".22"/><path d="M10 56h170" stroke="#d9d3ff" stroke-width="2"/></g>'+
   '<path d="M180 130H262" stroke="#fff" stroke-width="3" opacity=".3"/><path class="ray" d="M180 130H262" stroke="#fff" stroke-width="3"/>'+
-  '<path fill="#5b3fd1" d="M290 62 222 184h136Z"/><path fill="#a793ff" d="M290 62v76l-68 46Z"/><path fill="#33218a" d="m290 138 68 46H222Z"/>'+
+  '<path fill="#5441cb" d="M290 62 222 184h136Z"/><path fill="#a793ff" d="M290 62v76l-68 46Z"/><path fill="#33218a" d="m290 138 68 46H222Z"/>'+
   ['#7cc8ff','#ff9b91','#ffd66b','#83ecaa'].map((c,i)=>'<path d="M'+(306+i*9)+' '+(100+i*19)+'L420 '+(44+i*58)+'" stroke="'+c+'" stroke-width="3" opacity=".3"/><path class="ray" d="M'+(306+i*9)+' '+(100+i*19)+'L420 '+(44+i*58)+'" stroke="'+c+'" stroke-width="3" style="animation-delay:'+(i*.3)+'s"/><g class="card" style="animation-delay:'+(i*.4)+'s"><rect x="422" y="'+(24+i*58)+'" width="128" height="40" rx="8" fill="#150f31" stroke="'+c+'" stroke-width="1.500"/><rect x="434" y="'+(36+i*58)+'" width="'+(70+i%2*20)+'" height="6" rx="3" fill="'+c+'"/><rect x="434" y="'+(47+i*58)+'" width="'+(96-i%3*14)+'" height="5" rx="2.500" fill="#453a7c"/></g>').join('')+'</svg>';
 function progress(job){
   const site=job.url.startsWith('https://gitlab.com/')?'GitLab':'GitHub',list=['Wait for a free slot',job.localFile?'Read the files':'Read the change from '+site];
