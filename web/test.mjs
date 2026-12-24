@@ -20,6 +20,12 @@ assert.match(landing,/id="trace"/)
 assert.match(landing,/href="#chat"/)
 assert.match(landing,/<textarea id="chat-text"[^>]+readonly/)
 assert.match(landing,/id="chat-copy"/)
+assert.match(landing,/popovertarget="browse-links"/)
+for(const panel of ['in-chat','in-editor','in-shell']){
+  assert.ok(landing.includes('aria-controls="'+panel+'"'))
+  assert.ok(landing.includes('id="'+panel+'"'))
+}
+assert.ok(landing.indexOf('id="flow"')<landing.indexOf('id="stage"'))
 assert.match(landing,/Watch the change run/)
 assert.match(landing,/id="price-tabs"[^]*?id="catalog-price"[^]*?id="shopper-price"/)
 assert.doesNotMatch(landing,/id="pm-summary"/)
