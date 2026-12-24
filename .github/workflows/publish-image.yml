@@ -1,0 +1,35 @@
+# Publishes ghcr.io/sredeepak/prism. A maintainer starts it by hand from the Actions tab, on a tag such as v0.2.0.
+name: Publish container image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.repository == 'sredeepak/PRism' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build for Intel and Arm, and push
+        env:
+          TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          image=ghcr.io/sredeepak/prism
+          tags=(--tag "$image:${VERSION#v}")
+          # Alphas and betas do not become the default download.
+          case $VERSION in *-*) ;; *) tags+=(--tag "$image:latest") ;; esac
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 --push "${tags[@]}" \
+            --label "org.opencontainers.image.source=https://github.com/sredeepak/PRism" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" .

@@ -61,6 +61,23 @@ jobs:
         working-directory: service
       - run: node --test vscode/extension.test.js plugins/prism/check-citations.test.mjs cli/install.test.mjs
       - run: node vscode/package.mjs
+  image:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --detach
+      - name: Open the workspace, and refuse other names
+        run: |
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8080/ | grep -q 'const LOCAL=true;'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --header 'Host: example.com' http://localhost:8080/)" = 403
+      - name: Run a review from the command line
+        run: docker run --rm --network none --volume "$PWD/examples:/examples:ro" prism /examples/payment-client | grep 'Changes recommended'
+      - if: failure()
+        run: docker compose logs
   macos:
     name: Install on macOS
     runs-on: macos-latest

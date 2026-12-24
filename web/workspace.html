@@ -427,6 +427,15 @@ const $=id=>document.getElementById(id);
 const icon=name=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 // The server fills this in with what is set up and connected for the signed-in person.
 const tools=/*tools*/null||{jira:{},slack:{}};
+// prism-review serve sets this. There is no account, quota or connected service on the reader's own computer.
+const LOCAL=/*local*/false;
+if(LOCAL){
+  document.querySelector('[for=url]').textContent='Review a GitHub PR or GitLab merge request';
+  $('local').parentElement.innerHTML='Runs on this computer. <button type="button" class="link" popovertarget="data">How your data is used</button>';
+  document.querySelector('#queue .head p').textContent='Your reviews are kept until PRism stops.';
+  document.querySelector('#menu form').remove();
+  document.querySelector('#integrations small').textContent='You can still draft a Jira ticket or Slack message from a review and copy it.';
+}
 const TITLE=document.title;
 const THEMES=[['system','System'],['light','Light'],['light-contrast','Light high contrast'],['dark','Dark'],['dark-dimmed','Dark dimmed'],['dark-contrast','Dark high contrast']];
 const shot=t=>'<span class="shot" data-theme="'+t+'"><span class="t"></span><span class="n"><i></i><i></i><i></i></span><span class="m"><i></i><i class="r"></i><i class="g"></i><i class="g"></i><i class="p"></i></span></span>';
@@ -550,7 +559,7 @@ function connections(result){
   const said={jira:'Jira is connected.',slack:'Slack is connected.',cancelled:'Nothing was connected.',failed:'That connection did not complete. Please try again.'}[result];
   $('told').hidden=!said;$('told').textContent=said||'';$('told').classList.toggle('bad',result==='failed');
   $('toolbox').innerHTML=Object.entries(TOOLS).map(([k,[name,what]])=>{const t=tools[k];return '<div class="tool"><svg class="brandmark" aria-hidden="true"><use href="#b-'+k+'"/></svg><div><b>'+name+'</b><p class="muted">'+(t.label?'Connected to <span></span>':what)+'</p></div>'+
-    (t.ready?'<form method="post" action="/api/auth?action='+(t.label?'disconnect':'connect')+'&amp;with='+k+'"><button class="btn'+(t.label?'':' primary')+'">'+(t.label?'Disconnect':'Connect')+'</button></form>':'<span class="muted">Not set up on this site yet</span>')+'</div>'}).join('');
+    (t.ready?'<form method="post" action="/api/auth?action='+(t.label?'disconnect':'connect')+'&amp;with='+k+'"><button class="btn'+(t.label?'':' primary')+'">'+(t.label?'Disconnect':'Connect')+'</button></form>':'<span class="muted">'+(LOCAL?'Not available on your computer':'Not set up on this site yet')+'</span>')+'</div>'}).join('');
   [...$('toolbox').children].forEach((row,i)=>{const s=row.querySelector('span:not(.muted)');if(s)s.textContent=Object.values(tools)[i].label});
 }
 async function post(action,data){
@@ -648,7 +657,7 @@ function board(){
   const demo=$('pm-source').value==='demo';
   const rows=demo?reviews:portfolio;
   $('pm-status').textContent=demo?'Sample data only · These examples are separate from your reviews.':
-    pmError?'Could not load reviews.': 'Last seven days · Completed reports only. Recommendations are advisory.';
+    pmError?'Could not load reviews.': (LOCAL?'Since PRism started':'Last seven days')+' · Completed reports only. Recommendations are advisory.';
   const matches=(r,i)=>!i||(r.sample?category(r.tone):r.group)===i;
   const counts=categories.map((_,i)=>rows.filter(r=>matches(r,i)).length);
   const [total,changes,investigate,clear]=counts;
@@ -805,7 +814,7 @@ function inbox(){
   $('results').textContent=listFailed?'':rows.length+' of '+library.length+(library.length===1?' review':' reviews');
   $('allmine').innerHTML=listFailed?retryMessage:rows.map(reviewRow).join('')||
     (library.length?'<div class="pad">No matching reviews. <button class="link" data-clear>Clear filters</button></div>':
-      '<div class="pad">Your first review will appear here. <a href="#home">Review a public PR</a></div>');
+      '<div class="pad">Your first review will appear here. <a href="#home">Review a '+(LOCAL?'':'public ')+'PR</a></div>');
 }
 const retryMessage='<div class="pad">Could not load your reviews. <button class="link" data-retry>Try again</button></div>';
 $('scope').innerHTML=buckets.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('');
@@ -881,6 +890,7 @@ document.addEventListener('keydown',e=>{
 });
 
 let mineTurn=0;
+const KEPT=LOCAL?'in memory until it stops':'for seven days';
 async function mine(){
   const ticket=++mineTurn;
   let got;try{got=await post('review',{do:'list'})}catch{if(ticket===mineTurn){
@@ -890,7 +900,7 @@ async function mine(){
   if(ticket!==mineTurn)return;
   got.reviews.sort((a,b)=>b.created-a.created);
   updatePortfolio(got.reviews);
-  $('terms').textContent=got.explains?'PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
+  $('terms').textContent=got.explains?'PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report '+KEPT+'.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'AI explanations are '+(LOCAL?'off':'not switched on yet')+', so you get the changed code and automatic checks. Reports are kept '+KEPT+'.';
   loadLibrary(got.reviews);
   own=got.reviews.length;$('total').textContent=own;$('total').hidden=!own;
   $('today').hidden=!got.daily;if(got.daily){$('leftof').textContent=got.left+' of '+got.daily;$('today').querySelector('i').style.width=100*got.left/got.daily+'%'}
@@ -1052,7 +1062,7 @@ $('generate').onsubmit=async e=>{
   catch(x){$('response').hidden=false;$('response').textContent=x.message}
   $('start').disabled=false;
 };
-$('local').onclick=()=>{
+if(!LOCAL)$('local').onclick=()=>{
   const url=link();if(!url)return;
   const cmd='./prism-review --detail '+url,box=$('response');box.hidden=false;
   box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/sredeepak/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts '+(url.includes('gitlab.com')?'GitLab and uses GITLAB_TOKEN':'GitHub and uses GH_TOKEN or GITHUB_TOKEN')+' if set. This command does not call an AI provider.</small></p>';

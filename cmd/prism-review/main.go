@@ -1,5 +1,6 @@
 // Command prism-review reviews a GitHub pull request, a GitLab merge request or a local fixture. It is read-only: it never
-// posts, approves or merges. It uses the network only for a URL or when --model is given.
+// posts, approves or merges. It uses the network only for a URL or when --model is given. "prism-review serve" shows the same
+// reviews in a browser on this computer.
 package main
 
 import (
@@ -15,6 +16,7 @@ import (
 	"os/signal"
 	"slices"
 	"strings"
+	"syscall"
 
 	"github.com/sredeepak/PRism/internal/claude"
 	"github.com/sredeepak/PRism/internal/gemini"
@@ -24,9 +26,25 @@ import (
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if len(os.Args) > 1 && os.Args[1] == "serve" {
+		os.Exit(serve(ctx, os.Args[2:], os.Stderr))
+	}
 	os.Exit(run(ctx, os.Args[1:], os.Stdout, os.Stderr))
+}
+
+// open picks the code host from the link.
+func open(link string, log io.Writer) (prism.Source, error) {
+	if u, _ := url.Parse(link); u != nil && strings.HasSuffix(u.Host, "gitlab.com") {
+		return gitlab.New(link, os.Getenv("GITLAB_TOKEN"), log)
+	}
+	token := cmp.Or(os.Getenv("GH_TOKEN"), os.Getenv("GITHUB_TOKEN")) // same order as the gh CLI
+	return github.New(link, token, log)
+}
+
+func knownModel(name string) bool {
+	return name == "" || strings.HasPrefix(name, "claude-") || gemini.ValidModel(name)
 }
 
 // run returns 0 whenever a review is produced, whatever it recommends, and 2 for invalid input.
@@ -43,7 +61,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	effort := fs.String("effort", claude.DefaultEffort, "how hard the model thinks: "+strings.Join(claude.Efforts, ", "))
 	head := fs.String("expect-head", "", "fail if the change is at another head `SHA`")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: prism-review [options] URL|DIR\n\nURL is https://github.com/OWNER/REPO/pull/NUMBER or\nhttps://gitlab.com/GROUP/PROJECT/-/merge_requests/NUMBER. DIR holds pr.json and change.diff.")
+		fmt.Fprintln(stderr, "Usage: prism-review [options] URL|DIR\n       prism-review serve [--listen ADDRESS] [--model MODEL]\n\nURL is https://github.com/OWNER/REPO/pull/NUMBER or\nhttps://gitlab.com/GROUP/PROJECT/-/merge_requests/NUMBER. DIR holds pr.json and change.diff.")
 		fs.PrintDefaults()
 	}
 
@@ -75,7 +93,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	switch {
 	case *modelName != "" && *response != "":
 		return fail(errors.New("use either --model or --model-response, not both"))
-	case *modelName != "" && !strings.HasPrefix(*modelName, "claude-") && !gemini.ValidModel(*modelName):
+	case !knownModel(*modelName):
 		return fail(fmt.Errorf("unknown model %q: only Claude and Gemini models are supported so far", *modelName))
 	case *same != "" && *modelName == "" && *response == "":
 		return fail(errors.New("--same-risks-as needs --model or --model-response"))
@@ -117,13 +135,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var source prism.Source = prism.FixtureSource{Dir: inputs[0]}
 	if strings.Contains(inputs[0], "://") {
 		var err error
-		if u, _ := url.Parse(inputs[0]); u != nil && strings.HasSuffix(u.Host, "gitlab.com") {
-			source, err = gitlab.New(inputs[0], os.Getenv("GITLAB_TOKEN"), stderr)
-		} else {
-			token := cmp.Or(os.Getenv("GH_TOKEN"), os.Getenv("GITHUB_TOKEN")) // same order as the gh CLI
-			source, err = github.New(inputs[0], token, stderr)
-		}
-		if err != nil {
+		if source, err = open(inputs[0], stderr); err != nil {
 			return fail(err)
 		}
 	}
