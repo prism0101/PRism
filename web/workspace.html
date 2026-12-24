@@ -362,6 +362,7 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <p class="muted"><small>Public pull requests only. <button type="button" class="link" id="local">Review private code on your computer</button><span class="dot"> · </span><button type="button" class="link" popovertarget="data">How your data is used</button></small></p></form>
 <div id="data" class="pop" popover><b>How your data is used</b><p id="terms">PRism reviews public pull requests only.</p></div>
 <div class="try"><b>Example links</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
+<!--local-form-->
 <div id="response" role="status" hidden></div></div></div>
 <nav id="priority" aria-label="Filter reviews from the last seven days" hidden></nav>
 <div class="box gap" id="minebox" hidden><header class="row spread"><h2>Recent reviews</h2><div class="row"><a id="pm-jump" hidden href="#briefs">Decision briefs</a><a id="view-all" href="#queue">View all →</a></div></header><div id="mine"></div></div>
@@ -553,7 +554,10 @@ function connections(result){
     (t.ready?'<form method="post" action="/api/auth?action='+(t.label?'disconnect':'connect')+'&amp;with='+k+'"><button class="btn'+(t.label?'':' primary')+'">'+(t.label?'Disconnect':'Connect')+'</button></form>':'<span class="muted">Not set up on this site yet</span>')+'</div>'}).join('');
   [...$('toolbox').children].forEach((row,i)=>{const s=row.querySelector('span:not(.muted)');if(s)s.textContent=Object.values(tools)[i].label});
 }
+let localClient=null;
+/*local-client*/
 async function post(action,data){
+  if(localClient)return localClient(action,data);
   let reply;try{reply=await fetch('/api/auth?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data||{})})}catch{throw Error('No answer from PRism. '+(action==='review'?'Please try again.':'Check '+(action==='notify'?'the channel':'Jira')+' before retrying.'))}
   const body=await reply.json().catch(()=>({}));if(!reply.ok)throw Error(body.error||'Something went wrong. Please retry.');return body;
 }
@@ -648,7 +652,7 @@ function board(){
   const demo=$('pm-source').value==='demo';
   const rows=demo?reviews:portfolio;
   $('pm-status').textContent=demo?'Sample data only · These examples are separate from your reviews.':
-    pmError?'Could not load reviews.': 'Last seven days · Completed reports only. Recommendations are advisory.';
+    pmError?'Could not load reviews.': (localClient?'This tab':'Last seven days')+' · Completed reports only. Recommendations are advisory.';
   const matches=(r,i)=>!i||(r.sample?category(r.tone):r.group)===i;
   const counts=categories.map((_,i)=>rows.filter(r=>matches(r,i)).length);
   const [total,changes,investigate,clear]=counts;
@@ -850,7 +854,7 @@ function searchResults(){
   const query=$('find').value;
   const matches=matching(library,query);
   const pages=[['home','Start a review'],['queue','All reviews'],['briefs','Decision briefs'],['integrations','Integrations'],['settings','Settings']]
-    .filter(([,label])=>label.toLowerCase().includes(query.trim().toLowerCase()));
+    .filter(([key,label])=>(!localClient||key!=='integrations')&&label.toLowerCase().includes(query.trim().toLowerCase()));
   $('found').innerHTML=matches.slice(0,8).map(r=>'<a href="#pr/'+esc(r.id)+'">'+icon('pr')+'<span>'+esc(r.title||short(r.url))+
     '<small>'+esc(short(r.url))+'</small></span></a>').join('')+
     pages.map(([page,label])=>'<a href="#'+page+'">'+icon('out')+label+'</a>').join('')||
@@ -890,7 +894,7 @@ async function mine(){
   if(ticket!==mineTurn)return;
   got.reviews.sort((a,b)=>b.created-a.created);
   updatePortfolio(got.reviews);
-  $('terms').textContent=got.explains?'PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
+  if(!localClient)$('terms').textContent=got.explains?'PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
   loadLibrary(got.reviews);
   own=got.reviews.length;$('total').textContent=own;$('total').hidden=!own;
   $('today').hidden=!got.daily;if(got.daily){$('leftof').textContent=got.left+' of '+got.daily;$('today').querySelector('i').style.width=100*got.left/got.daily+'%'}
@@ -941,7 +945,7 @@ function draw(job,id){
   shown=reportBrief(job,id);
   $('pm-open').onclick=()=>openBrief(id,'mine');
   $('r-title').textContent=p.title;
-  $('r-meta').innerHTML=pill([status,tone])+'<a href="'+esc(job.url)+'">'+esc(short(job.url))+'</a><span class="path">'+esc(p.head_sha.slice(0,7))+'</span><span>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</span>';
+  $('r-meta').innerHTML=pill([status,tone])+(job.localFile?'<span>Local files</span>':'<a href="'+esc(job.url)+'">'+esc(short(job.url))+'</a>')+'<span class="path">'+esc(p.head_sha.slice(0,7))+'</span><span>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</span>';
   $('r-body').innerHTML='<div class="layout"><div>'+(p.explained_by?'<div class="box"><div class="lead"><b>What changed</b>'+rich(p.inferred_summary)+'</div>'+(risk?'<div class="first"><b>Look at this first</b><h3>'+rich(risk.title)+'</h3><p>'+rich(risk.impact)+'</p></div>':'')+'</div>':'<p class="told">This review has no AI explanation. It shows the changed code and automatic checks.</p>')+
     (p.terms.length?part('Words to know','<div class="box pad"><dl class="terms" style="margin:0">'+p.terms.map(t=>'<dt>'+esc(t.term)+'</dt><dd>'+esc(t.meaning)+'</dd>').join('')+'</dl></div>'):'')+
     part('Walkthrough',p.walkthrough.map((s,i)=>'<div class="box step"><div class="words"><span class="path muted">'+(i+1)+'. '+esc(s.path)+'</span>'+(s.title?'<h3>'+rich(s.title)+'</h3>':'')+(s.explanation?'<p>'+rich(s.explanation)+'</p>':'')+(s.why_it_matters?'<div class="note"><b>Why it matters</b>'+rich(s.why_it_matters)+'</div>':'')+'</div>'+(s.code?'<div class="sides">'+sides(s.code)+'</div>'+(s.code.truncated?'<div class="foot"><small class="muted">Shortened. Open the pull request for the rest.</small></div>':''):'')+'</div>').join(''),p.walkthrough.length)+
@@ -1052,7 +1056,7 @@ $('generate').onsubmit=async e=>{
   catch(x){$('response').hidden=false;$('response').textContent=x.message}
   $('start').disabled=false;
 };
-$('local').onclick=()=>{
+if(!localClient)$('local').onclick=()=>{
   const url=link();if(!url)return;
   const cmd='./prism-review --detail '+url,box=$('response');box.hidden=false;
   box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/sredeepak/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts '+(url.includes('gitlab.com')?'GitLab and uses GITLAB_TOKEN':'GitHub and uses GH_TOKEN or GITHUB_TOKEN')+' if set. This command does not call an AI provider.</small></p>';

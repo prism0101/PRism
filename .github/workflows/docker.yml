@@ -1,0 +1,31 @@
+name: Local Docker workspace
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and start the local UI
+        run: docker compose up --build --wait --wait-timeout 90
+      - name: Check the interface, file review and CLI
+        run: |
+          set -eu
+          test "$(docker compose port prism 8080)" = "127.0.0.1:8080"
+          url=http://127.0.0.1:8080
+          curl -fsS "$url/" -o /tmp/ui
+          grep -q 'id="files-form"' /tmp/ui
+          jq -n --rawfile metadata examples/payment-client/pr.json --rawfile diff examples/payment-client/change.diff '{metadata:$metadata,diff:$diff}' > /tmp/request
+          curl -fsS -H "Origin: $url" -H 'Content-Type: application/json' --data-binary @/tmp/request "$url/api/local" -o /tmp/report
+          jq -e '.findings | length > 0' /tmp/report
+          docker run --rm --network none --read-only -v "$PWD/examples/payment-client:/input:ro" --entrypoint /usr/local/bin/prism-review prism-local:dev --format json /input > /tmp/cli
+          diff <(jq -S . /tmp/report) <(jq -S . /tmp/cli)
+      - if: always()
+        run: docker compose down

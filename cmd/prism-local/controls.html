@@ -1,0 +1,11 @@
+<details class="gap" id="files-panel">
+<summary style="cursor:pointer;font-weight:600">Review local files without contacting a code host</summary>
+<form id="files-form">
+<p>Choose a PRism metadata file and its Git diff, up to 5 MB each. Both stay on this machine. <a href="https://github.com/sredeepak/PRism/blob/main/docs/docker.md">How to prepare them</a></p>
+<div class="row" style="flex-wrap:wrap;margin:14px 0">
+<label>pr.json <input type="file" required id="metadata"></label>
+<label>change.diff <input type="file" required id="patch"></label>
+<button class="btn primary">Review files</button>
+</div>
+</form>
+</details>

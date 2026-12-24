@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://prism.deepak.live/"><strong>Try the interactive demo</strong></a> ·
   <a href="#before-you-run-prism">Privacy &amp; trust</a> ·
+  <a href="#local-workspace-with-docker">Docker</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
   <a href="#review-a-github-pull-request">Review a PR</a> ·
@@ -81,6 +82,20 @@ Both commands should produce a report. Compare the findings with the [diff](exam
 4. **Check the limits.** [Known limitations](#limitations) explain what the review can miss. CI exercises specific cases. It cannot guarantee safety for your repository. [Report security concerns privately](https://github.com/sredeepak/PRism/security/advisories/new) under the [security policy](SECURITY.md).
 
 </details>
+
+## Local workspace with Docker
+
+Run the review UI on Linux, macOS or Windows with Docker Compose v2.
+
+```sh
+git clone https://github.com/sredeepak/PRism.git
+cd PRism
+docker compose up --build -d
+```
+
+Open [localhost:8080](http://localhost:8080). Paste a public GitHub or GitLab link or select the two local files from `examples/payment-client`. The local UI uses rules without AI or sign-in. Refreshing clears your review history. Stop with `docker compose down`.
+
+[Local files, alternate ports, privacy and CLI usage](docs/docker.md)
 
 ## Quick start
 

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Local Docker workspace with public URL and local file reviews, tab-only history and an offline CLI. See [Docker setup](docs/docker.md).
+
 - `install.sh` for macOS, Linux and other Unix systems, with a `prism-pr` command that starts a review in the AI tool you have.
 - The VS Code extension has an icon and a Marketplace page, and can be packaged and installed. It includes the skill and explains a pull request from the Command Palette or GitHub's pull request list.
 - Copy a focused review prompt into any text chat and trace a PR, MR, local change or pasted diff without installing a binary.
