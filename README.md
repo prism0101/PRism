@@ -42,7 +42,7 @@ No binary needed. In Claude Code, in the terminal or VS Code, follow a request f
 /prism:understand-pr 128
 ```
 
-Full detail is the default; add `--brief` for less. Then ask about any numbered step. For Codex and other agents, see [the plugin guide](plugins/prism/README.md). To step through callers in the editor yourself, try the [VS Code prototype](vscode/README.md).
+Full detail is the default; add `--brief` for less. Then ask about any numbered step. For Codex and other agents, see [the plugin guide](https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md) and [how we tested request tracing](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md). To step through callers in the editor yourself, try the [VS Code prototype](vscode/README.md).
 
 This is new and needs feedback from real reviews.
 
