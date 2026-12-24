@@ -1,0 +1,59 @@
+#!/bin/sh
+# prism-pr: explain a pull request with the AI tool you already use.
+# It starts that tool with one sentence asking for the understand-pr skill. It reads and sends nothing itself.
+set -eu
+
+tools='claude codex gemini copilot cursor-agent opencode'
+usage() {
+  cat <<'USAGE'
+Usage: prism-pr [PR number, URL, branch, route or function] [--brief] [--with TOOL]
+
+  prism-pr 128                 explain pull request 128
+  prism-pr 128 --brief         only the flow and what to check before approving
+  prism-pr --with codex 128    choose the tool, or set PRISM_TOOL=codex
+  prism-pr                     explain the current branch
+
+Run it inside a clone of the repository. TOOL is one of:
+  claude, codex, gemini, copilot, cursor-agent, opencode
+USAGE
+}
+stop() { echo "prism-pr: $1" >&2; exit 1; }
+
+target='' brief='' tool=${PRISM_TOOL:-}
+while [ $# -gt 0 ]; do
+  case $1 in
+    -h | --help) usage; exit 0 ;;
+    --brief) brief=' --brief' ;;
+    --with) [ $# -gt 1 ] || stop '--with needs a tool name'; tool=$2; shift ;;
+    -*) usage >&2; stop "unknown option $1" ;;
+    *) target="$target${target:+ }$1" ;;
+  esac
+  shift
+done
+
+git rev-parse --git-dir >/dev/null 2>&1 || stop 'run this inside a clone of the repository you are reviewing'
+if [ -n "$tool" ]; then
+  case " $tools " in *" $tool "*) ;; *) stop "unknown tool $tool. Choose one of: $tools" ;; esac
+  command -v "$tool" >/dev/null 2>&1 || stop "$tool is not installed"
+else
+  for t in $tools; do if command -v "$t" >/dev/null 2>&1; then tool=$t; break; fi; done
+  [ -n "$tool" ] || stop "no AI tool found. Install one of: $tools. Or copy a prompt from https://prism.deepak.live/#chat"
+fi
+
+case $target in
+  '') what='the current branch' ;;
+  *[!0-9]*) what=$target ;;
+  *) what="PR $target" ;;
+esac
+ask="Use the understand-pr skill to explain $what$brief"
+# These two can be told to use the skill, instead of deciding for themselves. Claude Code needs the copy install.sh makes.
+case $tool in
+  claude) if [ -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/understand-pr/SKILL.md" ]; then ask="/understand-pr $what$brief"; fi ;;
+  codex) ask="\$understand-pr $what$brief" ;;
+esac
+echo "Asking $tool: $ask" >&2
+case $tool in
+  gemini | copilot) exec "$tool" -i "$ask" ;;
+  opencode) exec "$tool" --prompt "$ask" ;;
+  *) exec "$tool" "$ask" ;;
+esac

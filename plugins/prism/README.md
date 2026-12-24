@@ -11,9 +11,33 @@ Follow a request from a route, command or job to the changed code and back. Ask 
 
 The prompt picker works without sign-in and takes no code. Your chat's permissions and data policies apply. No PRism binary or additional model key is required.
 
+## macOS, Linux and other Unix systems
+
+This installs the skill for the AI tools you have, and a `prism-pr` command that starts a review. Read [install.sh](https://github.com/sredeepak/PRism/blob/main/install.sh) first; it copies three text files into your home folder and needs only Git.
+
+```bash
+git clone https://github.com/sredeepak/PRism.git
+```
+
+```bash
+sh PRism/install.sh
+```
+
+Then, in a clone of the repository you review:
+
+```bash
+prism-pr 128
+```
+
+It starts Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor's agent or OpenCode, whichever it finds first. Add `--with codex` to choose, or `--brief` for less. Pull the clone and run `install.sh` again to update; `sh PRism/install.sh --uninstall` removes it.
+
+## VS Code
+
+[Build and install the extension](https://github.com/sredeepak/PRism/blob/main/vscode/README.md). It includes the skill, and adds **PRism: Explain a Pull Request** to the Command Palette and to GitHub's pull request list.
+
 ## Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and others
 
-Inspect the skill first. Then run this in the repository you review, and pick your tools when asked:
+This works on any system with Node.js, including Windows. Inspect the skill first. Then run this in the repository you review, and pick your tools when asked:
 
 ```bash
 npx skills add sredeepak/PRism --skill understand-pr

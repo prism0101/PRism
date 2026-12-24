@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {trace} = require('./extension')
+const {trace, explain} = require('./extension')
 function mock(picks) {
   const uri = {scheme:'file',path:'src/lib.rs'}
   const node = line => ({name:'handler',uri,selectionRange:{start:{line}}})
@@ -79,4 +79,44 @@ test('untrusted workspaces and unsafe filenames cannot populate the clipboard',a
     await trace(v)
     assert.equal(v.text,undefined)
   }
+})
+function reviewer(place, typed) {
+  const v = {sent:[], opened:[], asked:0,
+    workspace:{isTrusted:true, workspaceFolders:[{uri:'repo'}]},
+    window:{
+      showInputBox:async how=>{v.asked++;v.check=how.validateInput;return typed},
+      showQuickPick:async options=>{v.first=options[0].label;return options.find(o=>o.label===place)},
+      createTerminal:o=>({show(){},sendText:t=>v.sent.push([o.cwd,t])}),
+      showInformationMessage:async m=>{v.said=m}
+    },
+    commands:{executeCommand:async(name,arg)=>{if(v.broken)throw Error();v.opened.push(arg.query)}},
+    env:{clipboard:{writeText:async t=>{v.text=t}}}}
+  return v
+}
+test('explains a listed pull request without asking, in the chosen terminal tool',async()=>{
+  const v=reviewer('Codex'),saved=new Map(),memory={get:k=>saved.get(k),update:async(k,x)=>saved.set(k,x)}
+  await explain(v,{pullRequestModel:{number:7,html_url:'https://github.com/o/r/pull/7'}},memory,'/x/SKILL.md')
+  assert.equal(v.asked,0)
+  assert.deepEqual(v.sent,[['repo','codex "Use the understand-pr skill to explain https://github.com/o/r/pull/7. If it is not installed, follow /x/SKILL.md"']])
+  await explain(v,{number:8},memory,'/a$b/SKILL.md')
+  assert.equal(v.first,'Codex')
+  assert.equal(v.sent[1][1],'codex "Use the understand-pr skill to explain PR 8."')
+})
+test('opens chat, and copies the prompt when chat cannot be opened',async()=>{
+  const v=reviewer('Chat in VS Code',' 128 ')
+  await explain(v)
+  assert.deepEqual(v.opened,['/understand-pr 128'])
+  v.broken=true
+  await explain(v)
+  assert.equal(v.text,'Use the understand-pr skill to explain PR 128.')
+})
+test('text that a shell could act on never reaches the terminal',async()=>{
+  for(const bad of ['1"; rm x','$(x)','`x`','%PATH%','a!b','a\nb','-x',"it's",'a&b','a|b','a\\b']){
+    const v=reviewer('Codex',undefined)
+    await explain(v,{html_url:bad})
+    assert.equal(v.asked,1);assert.ok(v.check(bad));assert.deepEqual(v.sent,[])
+  }
+  const v=reviewer('Codex','1');v.workspace.isTrusted=false
+  await explain(v)
+  assert.deepEqual([v.sent,v.asked],[[],0])
 })
