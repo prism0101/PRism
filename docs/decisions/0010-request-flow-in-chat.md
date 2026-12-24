@@ -34,14 +34,19 @@ We checked a sample of cited lines and the main claims against the source. We di
 
 **Opening a PR can run it.** Language servers can execute build scripts and macros. The skill therefore reads the PR with `git show` and does not check it out.
 
-**Models misplace lines.** The skill now ends by running [a small script](../../plugins/prism/skills/understand-pr/check-citations.sh) that looks up each cited line in Git at the PR's commit. We ran the skill again on axum #3465 and warehouse #21051 with it. All axum citations were right the first time. In warehouse, 2 of 29 pointed one or two lines away from the code they named, and the skill corrected them before answering. The model supplies the list, so a citation it leaves out is not checked.
+**Models misplace lines.** The skill now ends by running [a small script](../../plugins/prism/skills/understand-pr/scripts/check-citations.sh) that looks up each cited line in Git at the PR's commit. We ran the skill again on axum #3465 and warehouse #21051 with it. All axum citations were right the first time. In warehouse, 2 of 29 pointed one or two lines away from the code they named, and the skill corrected them before answering. The model supplies the list, so a citation it leaves out is not checked.
 
 The script is plain shell rather than part of the Go tool, so that the skill still needs no binary and can be read in a minute.
 
+## Any AI tool
+
+The skill follows the open [Agent Skills](https://agentskills.io/specification) format and fetches changes with plain Git, so it is not tied to one assistant or code host. There is one copy, in `plugins/prism/skills/understand-pr`. Short pointer files with the same name used to sit in `.agents/skills` and `.claude/skills`. An installer for other tools took those instead of the real skill, so they are gone, and a test keeps it that way.
+
 ## Limits
 
+- Codex, Gemini CLI and OpenCode find the skill, but no full run has used a GPT or Gemini model.
 - Runs took about one to two minutes and each one costs model usage.
-- One trial used a PR number; the others passed commits. PR URLs, Codex and Claude Code's VS Code extension have not been tried.
+- One trial used a PR number; the others passed commits. PR URLs and Claude Code's VS Code extension have not been tried.
 - Quality depends on the model. A script checks that cited lines are real; nothing checks the explanations.
 
 ## Next

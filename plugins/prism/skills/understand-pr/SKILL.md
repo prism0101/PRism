@@ -2,7 +2,9 @@
 name: understand-pr
 description: Explain a pull request to the human reviewing it by following a request from its entry point (route, command, job) to the changed code, then walking through each changed function and argument. Use when someone asks to understand, walk through, trace or explain a PR, branch or diff. Not for finding bugs or approving.
 argument-hint: "[PR URL, number, branch, route or symbol] [--brief]"
-allowed-tools: Bash("${CLAUDE_SKILL_DIR}/check-citations.sh" *)
+license: Apache-2.0
+compatibility: Works with any AI assistant that can read the repository. Best with Git and a shell. No model, vendor or API key is assumed.
+allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" *)
 ---
 
 # Understand a pull request
@@ -17,9 +19,28 @@ Full detail is the default. With `--brief`, give only "In one line", "The flow" 
 - Do not build, test, install or run the PR's code. Do not check it out yourself: a language server can run build scripts and macros from the code it opens. Read it with `git show <sha>:<path>` and `git grep <pattern> <sha>`.
 - Never repeat a secret you come across. Say where it is.
 
+## What you need
+
+Nothing here depends on one assistant, language or code host. Use whatever your tool offers for reading files, searching and running commands.
+
+- **Git and a shell:** follow every step.
+- **Files but no shell:** read and search with your own tools, and say which version of the code you read.
+- **Only a pasted diff:** explain what it shows, mark every link outside it `[not proven]`, and say first that you could not trace the callers. Ask for the one or two files that would help most.
+
 ## 1. Get the change
 
-Accept a PR, a branch, or a route, symbol or `file:line` inside one. With no target, use the current branch and say that you did. Find the base and head commits; never assume them silently. For a GitHub PR, `gh pr view <n> --json title,body,baseRefOid,headRefOid`, then `git fetch origin pull/<n>/head`. Compare from the merge base: `git diff $(git merge-base <base> <head>) <head>`. Read the commit messages: they often hold the reason. If you cannot get the whole diff, say so first.
+Accept a PR, a branch, or a route, symbol or `file:line` inside one. With no target, use the current branch and say that you did. Find the base and head commits; never assume them silently. Fetch the change with plain Git. The remote may not be called `origin`.
+
+| Host | Command |
+|---|---|
+| GitHub, Gitea, Forgejo | `git fetch origin pull/<n>/head` |
+| GitLab | `git fetch origin merge-requests/<n>/head` |
+| Azure DevOps | `git fetch origin pull/<n>/merge` (a test merge: its second parent is the head) |
+| Bitbucket and others | `git fetch origin <source branch>` |
+
+If your tool blocks the network, ask the person to run the fetch. If the host's command line tool is installed and signed in, use it to read the title, description and target branch, for example `gh pr view <n> --json title,body,baseRefOid,headRefOid` or `glab mr view <n>`. Without it, compare with the default branch and say that you have not read the description.
+
+Compare from the merge base: `git diff $(git merge-base <base> <head>) <head>`. Read the commit messages: they often hold the reason. If you cannot get the whole diff, say so first.
 
 List the changed functions, types and arguments. Set aside generated files, snapshots and lock files, and name them once.
 
@@ -70,13 +91,15 @@ End with one line inviting a question about any numbered step. When answering on
 ## Before you answer
 
 - Open every `file:line` you cite and confirm it says what you claim, at the head commit.
-- Then check every citation with the script next to this file. Give the full path, one line number, and a name or short piece of code copied from that line:
+- Then check every citation with `scripts/check-citations.sh`, in the same folder as this file. Give the full path, one line number, and a name or short piece of code copied from that line:
 
   ```
-  "${CLAUDE_SKILL_DIR}/check-citations.sh" <head sha> <<'CITED'
+  sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" <head sha> <<'CITED'
   src/cache.py:42 get_product
   CITED
   ```
+
+  `${CLAUDE_SKILL_DIR}` means the folder this file is in. Some tools fill it in. If yours has not, type the folder's full path instead. Run the script from inside the repository. If your tool refuses this way of passing the lines, pipe them in with `printf '%s\n' '<line>' '<line>' | sh ...`.
 
   Check lines cited from before the change in a second run, with the base commit. Fix or remove each `WRONG` one, then run it again. List every citation in your answer, not only the ones you are sure of. If you cannot run the script, look each one up with `git grep -n` instead.
 - Just before the closing invitation, add one line with the script's count: "Citations: 14 of 14 point to real lines. That does not prove the explanation." If the script did not run, say "Citations were not checked by the script" instead. Lines outside this repository cannot be checked; say which they are.

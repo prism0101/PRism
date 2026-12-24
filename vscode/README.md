@@ -8,6 +8,7 @@ Install the [understand-pr skill](../plugins/prism/README.md). It needs nothing 
 
 - Claude Code — `/prism:understand-pr POST /path`
 - Codex — `$understand-pr POST /path`
+- Other AI tools — `Use the understand-pr skill to trace POST /path`
 - Any repository-aware chat — use the skill text as instructions, then give it a route, symbol or PR link.
 
 Detail is on by default. Try `--brief` for a quick pass. Ask “Where is the response header actually written?” in the same conversation. You should get evidence inline. No new document per PR.
