@@ -4,7 +4,7 @@ Deploy this directory as a Vercel Node project with the included vercel.json. On
 
 ## Try the team handoff
 
-On the public landing page, select **Try the team handoff**. Switch between **Brief**, **Jira** and **Slack** to compare the same sample risk. These examples do not contact external services.
+On the public landing page, select **Jira & Slack** or open `/#handoff`. Switch between **Brief**, **Jira** and **Slack** to compare the same sample risk. These examples do not contact external services.
 
 ## Prepare a release update
 
@@ -43,8 +43,8 @@ A Jira or Slack connection is stored only in an encrypted cookie in the reviewer
 
 Existing copied sessions cannot be individually revoked. Rotate SESSION_SECRET and redeploy to invalidate all sessions and connections.
 
-Review examples are synthetic. Each has hand-written explanations for beginner, intermediate and expert readers, and the cited line stays the same at every level. The chosen level is kept in the browser. Check selections reset on reload.
+The workspace uses one explanation without a reader selector. Sample checks reset on reload. The landing page includes a static source trace of Axum #3465 at `/#trace`, a real PRism review with an edited overview at `/#real` and the animated cache example at `/#flow`.
 
 ## Hosted reviews
 
-The Review button sends the pull request link, reader level, and the visitor's service and account ID to the [review service](../service/README.md). Set `REVIEWS_URL` to use another address. The link to run PRism on your computer only builds a command in the browser.
+The Review button sends the pull request link, the fixed legacy service value `intermediate`, and the visitor's service and account ID to the [review service](../service/README.md). Set `REVIEWS_URL` to use another address. The link to run PRism on your computer only builds a command in the browser.
