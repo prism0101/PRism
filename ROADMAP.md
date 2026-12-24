@@ -1,6 +1,6 @@
 # PRism roadmap
 
-See the [README](README.md) for shipped capabilities. These priorities are proposals without promised dates. Suggest changes through [issues](https://github.com/sredeepak/PRism/issues).
+See the [README](README.md) for shipped capabilities. These priorities are proposals without promised dates. Suggest changes through [issues](https://github.com/prism0101/PRism/issues).
 
 ## Next
 

@@ -18,7 +18,7 @@ Compare the two reports with [the synthetic diff](examples/payment-client/change
 
 ## Make a change
 
-1. Check [issues](https://github.com/sredeepak/PRism/issues) and [open PRs](https://github.com/sredeepak/PRism/pulls) for overlap. Discuss larger design changes early. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+1. Check [issues](https://github.com/prism0101/PRism/issues) and [open PRs](https://github.com/prism0101/PRism/pulls) for overlap. Discuss larger design changes early. Follow the [code of conduct](CODE_OF_CONDUCT.md).
 2. Read [the project instructions](AGENTS.md). Keep changes focused. Use synthetic examples and fake providers. Follow [the security policy](SECURITY.md) for sensitive reports.
 3. For behavior changes, add a test that demonstrates the problem and a case that should stay unchanged. Include a failure case where applicable. Explain any change to JSON compatibility or evidence handling.
 4. Format changed Go files with `gofmt -w` followed by the file paths. Run the relevant checks below. Race tests require a supported platform, cgo and a C compiler.
@@ -38,6 +38,6 @@ go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 30s
 
 ## Send a pull request
 
-Commit the intended files, push your branch with `git push -u origin HEAD`, and open a PR against `sredeepak/PRism:main`. Explain the reviewer problem, show a small before/after example, and list checks run and skipped. For docs, verify links and commands. Credit substantive contributors, including AI assistance as described in AGENTS.md.
+Commit the intended files, push your branch with `git push -u origin HEAD`, and open a PR against `prism0101/PRism:main`. Explain the reviewer problem, show a small before/after example, and list checks run and skipped. For docs, verify links and commands. Credit substantive contributors, including AI assistance as described in AGENTS.md.
 
 Maintainers review evidence, compatibility and privacy before deciding whether to merge. Address feedback on the same branch. If a check fails, share a sanitized reproduction. A passing check or a PRism recommendation alone does not approve a change.

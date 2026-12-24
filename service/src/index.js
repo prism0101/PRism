@@ -58,7 +58,7 @@ export class Desk extends DurableObject {
 
   async submit(owner, { url, level }) {
     const pull = address(url)
-    if (!pull) return { status: 400, error: 'Enter a GitHub pull request or GitLab merge request link, such as https://github.com/sredeepak/PRism/pull/11' }
+    if (!pull) return { status: 400, error: 'Enter a GitHub pull request or GitLab merge request link, such as https://github.com/prism0101/PRism/pull/11' }
     if (!LEVELS.includes(level)) return { status: 400, error: 'Choose a reader level.' }
     const now = Date.now(), model = this.model()
     const [same] = this.sql(`SELECT id FROM reviews WHERE url = ? COLLATE NOCASE AND level = ? AND model = ?

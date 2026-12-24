@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sredeepak/PRism/internal/prism"
+	"github.com/prism0101/PRism/internal/prism"
 )
 
 const (

@@ -2,12 +2,12 @@
 
 AI writes code faster than people can read it. PRism helps you understand a change before you approve it: it follows one request from its entry point, through the changed functions, and back out to the caller.
 
-![Choosing which AI tool explains a pull request in VS Code](https://raw.githubusercontent.com/sredeepak/PRism/main/docs/assets/vscode-explain.png)
+![Choosing which AI tool explains a pull request in VS Code](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-explain.png)
 
 - **PRism: Explain a Pull Request** uses the AI tool you already have. You get the flow step by step, what each changed function and argument does, one input before and after the change, and what to check before approving.
 - **PRism: Trace Request from Cursor** steps through callers and calls with your language extension, without AI.
 
-No binary, PRism account or extra API key. The extension is one readable file, [extension.js](extension.js), plus the [understand-pr skill](../plugins/prism/README.md). It is an early preview: [tell us](https://github.com/sredeepak/PRism/issues) the first step it gets wrong.
+No binary, PRism account or extra API key. The extension is one readable file, [extension.js](extension.js), plus the [understand-pr skill](../plugins/prism/README.md). It is an early preview: [tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong.
 
 ## Explain a pull request
 

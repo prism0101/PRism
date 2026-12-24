@@ -4,7 +4,7 @@ about: Reproduce an incorrect result, missing evidence or CLI failure
 title: "[Bug] "
 ---
 
-For security issues, follow [SECURITY.md](https://github.com/sredeepak/PRism/blob/main/SECURITY.md) instead. Use synthetic data only.
+For security issues, follow [SECURITY.md](https://github.com/prism0101/PRism/blob/main/SECURITY.md) instead. Use synthetic data only.
 
 ### What happened and what did you expect?
 

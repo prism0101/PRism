@@ -1,4 +1,4 @@
-module github.com/sredeepak/PRism
+module github.com/prism0101/PRism
 
 go 1.25
 

@@ -13,8 +13,8 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2"
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 
-	"github.com/sredeepak/PRism/internal/prism"
-	"github.com/sredeepak/PRism/internal/prompt"
+	"github.com/prism0101/PRism/internal/prism"
+	"github.com/prism0101/PRism/internal/prompt"
 )
 
 const (

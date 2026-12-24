@@ -5,7 +5,7 @@
 <h1 align="center">Understanding PRs for humans, not for agents.</h1>
 
 <p align="center">
-  <a href="https://github.com/sredeepak/PRism/actions/workflows/test.yml"><img alt="Tests on main" src="https://github.com/sredeepak/PRism/actions/workflows/test.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/prism0101/PRism/actions/workflows/test.yml"><img alt="Tests on main" src="https://github.com/prism0101/PRism/actions/workflows/test.yml/badge.svg?branch=main"></a>
   <a href="go.mod"><img alt="Go 1.25 or newer" src="https://img.shields.io/badge/Go-1.25%2B-087F98"></a>
   <a href="LICENSE"><img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-6753AF"></a>
 </p>
@@ -69,7 +69,7 @@ The CLI reads changes without executing the proposed code, posting comments, app
 <details>
 <summary><strong>How to verify this yourself</strong></summary>
 
-1. **Inspect the source first.** Follow the links in the table, then compare [the dependencies](go.mod), [checksums](go.sum) and [CI workflow](.github/workflows/test.yml). Check [test runs on main](https://github.com/sredeepak/PRism/actions/workflows/test.yml?query=branch%3Amain) for the revision you intend to use.
+1. **Inspect the source first.** Follow the links in the table, then compare [the dependencies](go.mod), [checksums](go.sum) and [CI workflow](.github/workflows/test.yml). Check [test runs on main](https://github.com/prism0101/PRism/actions/workflows/test.yml?query=branch%3Amain) for the revision you intend to use.
 2. **Build a revision you have reviewed.** In a disposable environment without credentials or private files, clone the repository as shown below. Before building, compare `git rev-parse HEAD` with the full commit SHA you inspected. If they match, run the build command. Run [`go mod verify`](https://go.dev/ref/mod#go-mod-verify) to check for changes to cached dependencies since download. This check cannot establish whether a dependency is safe.
 3. **Try the built binary with networking disabled.** From the repository root, run the following commands with the synthetic input.
 
@@ -80,7 +80,7 @@ The CLI reads changes without executing the proposed code, posting comments, app
 
 Both commands should produce a report. Compare the findings with the [diff](examples/payment-client/change.diff) and the [hand-written response](examples/payment-client/model-response.json). The duplicate-charge scenario comes from that file. Running offline shows whether this example needs connectivity. To check attempted connections, inspect your environment's network logs.
 
-4. **Check the limits.** [Known limitations](#limitations) explain what the review can miss. CI exercises specific cases. It cannot guarantee safety for your repository. [Report security concerns privately](https://github.com/sredeepak/PRism/security/advisories/new) under the [security policy](SECURITY.md).
+4. **Check the limits.** [Known limitations](#limitations) explain what the review can miss. CI exercises specific cases. It cannot guarantee safety for your repository. [Report security concerns privately](https://github.com/prism0101/PRism/security/advisories/new) under the [security policy](SECURITY.md).
 
 </details>
 
@@ -89,7 +89,7 @@ Both commands should produce a report. Compare the findings with the [diff](exam
 Use Bash on Linux, macOS or Windows via WSL. See [setup and version checks](docs/reviewer-guide.md#setup) if you need help. With Git and **Go 1.25+**, try the synthetic payment example. The first build may download Go dependencies. The review runs locally without an API key.
 
 ```bash
-git clone https://github.com/sredeepak/PRism.git
+git clone https://github.com/prism0101/PRism.git
 cd PRism
 go build -o prism-review ./cmd/prism-review
 ./prism-review --detail examples/payment-client
@@ -155,14 +155,14 @@ In Windows PowerShell, set a variable with `$env:GH_TOKEN = gh auth token` inste
 | Use another port, such as 9000 | `docker run --rm -p 127.0.0.1:9000:8080 prism0101/prism`, then open http://localhost:9000 |
 | Update | `docker pull prism0101/prism`, then start it again |
 | Stay on one version | `docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism:0.2.0-alpha.1` |
-| Print a report in the terminal | `docker run --rm prism0101/prism https://github.com/sredeepak/PRism/pull/3` |
+| Print a report in the terminal | `docker run --rm prism0101/prism https://github.com/prism0101/PRism/pull/3` |
 | Uninstall | `docker rmi prism0101/prism` |
 
 <details>
 <summary><strong>Build it from source</strong></summary>
 
 ```bash
-git clone https://github.com/sredeepak/PRism.git
+git clone https://github.com/prism0101/PRism.git
 cd PRism
 docker compose up --build
 ```
@@ -341,7 +341,7 @@ The repository also includes entry-point instructions for Copilot and Cursor.
 
 ## Contributing
 
-Try the [first contribution walkthrough](CONTRIBUTING.md), read the [code of conduct](CODE_OF_CONDUCT.md), or [suggest a review improvement](https://github.com/sredeepak/PRism/issues/new/choose). Please follow the [security policy](SECURITY.md) for sensitive reports.
+Try the [first contribution walkthrough](CONTRIBUTING.md), read the [code of conduct](CODE_OF_CONDUCT.md), or [suggest a review improvement](https://github.com/prism0101/PRism/issues/new/choose). Please follow the [security policy](SECURITY.md) for sensitive reports.
 
 See the [architecture](docs/architecture.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md). Human maintainers decide which changes to merge and release.
 

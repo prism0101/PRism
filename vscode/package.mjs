@@ -7,4 +7,4 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 cpSync(here + '../plugins/prism/skills/understand-pr', here + 'skills/understand-pr', { recursive: true })
 cpSync(here + '../LICENSE', here + 'LICENSE')
 execFileSync('npx', ['--yes', '@vscode/vsce@4.1.1', 'package', '--no-dependencies', '--out', 'prism-pr.vsix',
-  '--baseContentUrl', 'https://github.com/sredeepak/PRism/blob/main/vscode'], { cwd: here, stdio: 'inherit', shell: process.platform === 'win32' })
+  '--baseContentUrl', 'https://github.com/prism0101/PRism/blob/main/vscode'], { cwd: here, stdio: 'inherit', shell: process.platform === 'win32' })

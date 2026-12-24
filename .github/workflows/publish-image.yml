@@ -16,7 +16,7 @@ concurrency: publish-image
 
 jobs:
   publish:
-    if: github.repository == 'sredeepak/PRism' && github.ref == 'refs/heads/main'
+    if: github.repository == 'prism0101/PRism' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -40,7 +40,7 @@ jobs:
           docker buildx create --use
           docker buildx build --platform linux/amd64,linux/arm64 --push \
             --tag "$IMAGE:$VERSION" \
-            --label "org.opencontainers.image.source=https://github.com/sredeepak/PRism" \
+            --label "org.opencontainers.image.source=https://github.com/prism0101/PRism" \
             --label "org.opencontainers.image.version=$VERSION" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.licenses=Apache-2.0" .

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sredeepak/PRism/internal/prism"
+	"github.com/prism0101/PRism/internal/prism"
 )
 
 func TestSchemaIsValidJSON(t *testing.T) {
