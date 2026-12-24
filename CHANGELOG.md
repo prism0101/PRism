@@ -5,7 +5,7 @@
 ### Added
 
 - `install.sh` for macOS, Linux and other Unix systems, with a `prism-pr` command that starts a review in the AI tool you have.
-- The VS Code extension can be packaged and installed. It includes the skill and explains a pull request from the Command Palette or GitHub's pull request list.
+- The VS Code extension has an icon and a Marketplace page, and can be packaged and installed. It includes the skill and explains a pull request from the Command Palette or GitHub's pull request list.
 - Copy a focused review prompt into any text chat and trace a PR, MR, local change or pasted diff without installing a binary.
 
 - `understand-pr`, a shared skill for any AI coding tool that explains a pull request in chat by following a request from its entry point to the changed code. An optional script checks citations against local Git commits. See [the plugin](plugins/prism/README.md).

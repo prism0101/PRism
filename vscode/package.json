@@ -2,8 +2,14 @@
   "name": "prism-pr",
   "displayName": "PRism · Understand a pull request",
   "description": "Follow a request through a pull request, in the AI tool you already use. Trace callers from the cursor.",
-  "publisher": "prism-local",
-  "version": "0.2.0",
+  "publisher": "sredeepak",
+  "version": "0.3.0",
+  "preview": true,
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0f0a26",
+    "theme": "dark"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

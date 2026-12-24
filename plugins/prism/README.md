@@ -33,7 +33,7 @@ It starts Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor's agent or OpenCod
 
 ## VS Code
 
-[Build and install the extension](https://github.com/sredeepak/PRism/blob/main/vscode/README.md). It includes the skill, and adds **PRism: Explain a Pull Request** to the Command Palette and to GitHub's pull request list.
+[Build and install the extension](https://github.com/sredeepak/PRism/blob/main/vscode/README.md#build-it-yourself). It includes the skill, and adds **PRism: Explain a Pull Request** to the Command Palette and to GitHub's pull request list.
 
 ## Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and others
 

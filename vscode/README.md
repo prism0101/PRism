@@ -1,25 +1,13 @@
-# PRism for VS Code
+# PRism · Understand a pull request
 
-Understand a pull request without leaving the editor. **This is an early preview and is not on the Marketplace yet.**
+AI writes code faster than people can read it. PRism helps you understand a change before you approve it: it follows one request from its entry point, through the changed functions, and back out to the caller.
 
-- **PRism: Explain a Pull Request** follows a request to the changed code and back, in the AI tool you already use.
-- **PRism: Trace Request from Cursor** steps through callers and calls yourself, with no AI.
+![Choosing which AI tool explains a pull request in VS Code](https://raw.githubusercontent.com/sredeepak/PRism/main/docs/assets/vscode-explain.png)
 
-It adds no binary, account or API key. The code is one readable file, [extension.js](extension.js), plus the [understand-pr skill](../plugins/prism/README.md).
+- **PRism: Explain a Pull Request** uses the AI tool you already have. You get the flow step by step, what each changed function and argument does, one input before and after the change, and what to check before approving.
+- **PRism: Trace Request from Cursor** steps through callers and calls with your language extension, without AI.
 
-## Install
-
-You need Node.js and a clone of PRism. Build the extension file, then install it:
-
-```bash
-node vscode/package.mjs
-```
-
-```bash
-code --install-extension vscode/prism-pr.vsix
-```
-
-If the `code` command is missing, use **Extensions: Install from VSIX...** in the Command Palette. To remove it, uninstall **PRism** in the Extensions view.
+No binary, PRism account or extra API key. The extension is one readable file, [extension.js](extension.js), plus the [understand-pr skill](../plugins/prism/README.md). It is an early preview: [tell us](https://github.com/sredeepak/PRism/issues) the first step it gets wrong.
 
 ## Explain a pull request
 
@@ -57,6 +45,20 @@ Read-only exercises on public source. These are expectations from reading diffs 
 | [Axum #2903](https://github.com/tokio-rs/axum/pull/2903) | POST to an existing GET route | Registration fills default method fallbacks. An explicit per-route fallback survives. An unknown path follows a different branch. |
 | [Axum #3465](https://github.com/tokio-rs/axum/pull/3465) | `mna_fallback_not_405` | The handler chooses 404. Follow the future to `RouteFuture::poll` to explain why the framework no longer inserts Allow. Compare 405 and a supplied header. |
 | [Axum #3981](https://github.com/tokio-rs/axum/pull/3981) | `explicit_root_route_nested_router` | Compare the mount point with its trailing-slash variant. Check `RootNestBehavior` during registration and request extensions during dispatch. A handler name alone cannot distinguish the URLs. |
+
+## Build it yourself
+
+You need Node.js and a clone of PRism. This builds `vscode/prism-pr.vsix`:
+
+```bash
+node vscode/package.mjs
+```
+
+```bash
+code --install-extension vscode/prism-pr.vsix
+```
+
+If the `code` command is missing, use **Extensions: Install from VSIX...** in the Command Palette.
 
 ## Test it
 
