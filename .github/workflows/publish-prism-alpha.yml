@@ -1,0 +1,80 @@
+name: Publish PRism chat skill alpha
+on:
+  push:
+    branches: [release/prism-understand-pr-0.1.0-alpha.1]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.repository == 'sredeepak/PRism'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 66ccba3648f3f8ab32acc424c028e446c0ef9b9c
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@sredeepak'
+      - name: Pack and verify only the five release files
+        run: |
+          set -euo pipefail
+          mkdir bundle
+          cd bundle
+          mkdir -p .claude-plugin skills/understand-pr
+          cp ../plugins/prism/.claude-plugin/plugin.json .claude-plugin/
+          cp ../plugins/prism/skills/understand-pr/SKILL.md skills/understand-pr/
+          cp ../plugins/prism/README.md ../LICENSE .
+          # GitHub Packages displays Markdown outside the repository tree.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = 'https://github.com/sredeepak/PRism/blob/v0.1.0-alpha.1/'
+          readme = Path('README.md')
+          text = readme.read_text()
+          for prefix, path in [('plugins/prism/', 'skills/understand-pr/SKILL.md'), ('', 'docs/decisions/0010-request-flow-in-chat.md')]:
+              src = path if prefix else '../../' + path
+              assert Path('../' + prefix + path).is_file(), path
+              assert '(' + src + ')' in text, src
+              text = text.replace('(' + src + ')', '(' + root + prefix + path + ')')
+          assert all(link.startswith('https://') for link in re.findall(r'\]\(([^)]+)\)', text))
+          readme.write_text(text)
+          PY
+          cat > package.json <<'JSON'
+          {
+            "name": "@sredeepak/prism-understand-pr",
+            "version": "0.1.0-alpha.2",
+            "description": "PRism request tracing skill for source-based pull request reviews in chat.",
+            "license": "Apache-2.0",
+            "repository": {
+              "type": "git",
+              "url": "https://github.com/sredeepak/PRism.git",
+              "directory": "plugins/prism"
+            },
+            "homepage": "https://github.com/sredeepak/PRism/releases/tag/v0.1.0-alpha.1",
+            "publishConfig": {
+              "registry": "https://npm.pkg.github.com"
+            },
+            "files": [
+              ".claude-plugin/plugin.json",
+              "skills/understand-pr/SKILL.md",
+              "README.md",
+              "LICENSE"
+            ]
+          }
+          JSON
+          npm pack --ignore-scripts --json > ../pack.json
+          node -e "const files = require('../pack.json')[0].files.map(f=>f.path).sort(); require('node:assert/strict').deepEqual(files, ['.claude-plugin/plugin.json','LICENSE','README.md','package.json','skills/understand-pr/SKILL.md']); console.log(files)"
+          tar -tzf sredeepak-prism-understand-pr-0.1.0-alpha.2.tgz
+      - name: Publish the verified archive to GitHub Packages
+        working-directory: bundle
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm publish ./sredeepak-prism-understand-pr-0.1.0-alpha.2.tgz --tag alpha --ignore-scripts --registry=https://npm.pkg.github.com
