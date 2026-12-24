@@ -31,10 +31,25 @@ jobs:
           cp ../plugins/prism/.claude-plugin/plugin.json .claude-plugin/
           cp ../plugins/prism/skills/understand-pr/SKILL.md skills/understand-pr/
           cp ../plugins/prism/README.md ../LICENSE .
+          # GitHub Packages displays Markdown outside the repository tree.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = 'https://github.com/sredeepak/PRism/blob/v0.1.0-alpha.1/'
+          readme = Path('README.md')
+          text = readme.read_text()
+          for prefix, path in [('plugins/prism/', 'skills/understand-pr/SKILL.md'), ('', 'docs/decisions/0010-request-flow-in-chat.md')]:
+              src = path if prefix else '../../' + path
+              assert Path('../' + prefix + path).is_file(), path
+              assert '(' + src + ')' in text, src
+              text = text.replace('(' + src + ')', '(' + root + prefix + path + ')')
+          assert all(link.startswith('https://') for link in re.findall(r'\]\(([^)]+)\)', text))
+          readme.write_text(text)
+          PY
           cat > package.json <<'JSON'
           {
             "name": "@sredeepak/prism-understand-pr",
-            "version": "0.1.0-alpha.1",
+            "version": "0.1.0-alpha.2",
             "description": "PRism request tracing skill for source-based pull request reviews in chat.",
             "license": "Apache-2.0",
             "repository": {
@@ -56,10 +71,10 @@ jobs:
           JSON
           npm pack --ignore-scripts --json > ../pack.json
           node -e "const files = require('../pack.json')[0].files.map(f=>f.path).sort(); require('node:assert/strict').deepEqual(files, ['.claude-plugin/plugin.json','LICENSE','README.md','package.json','skills/understand-pr/SKILL.md']); console.log(files)"
-          tar -tzf sredeepak-prism-understand-pr-0.1.0-alpha.1.tgz
+          tar -tzf sredeepak-prism-understand-pr-0.1.0-alpha.2.tgz
       - name: Publish the verified archive to GitHub Packages
         working-directory: bundle
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          npm publish ./sredeepak-prism-understand-pr-0.1.0-alpha.1.tgz --tag alpha --ignore-scripts --registry=https://npm.pkg.github.com
+          npm publish ./sredeepak-prism-understand-pr-0.1.0-alpha.2.tgz --tag alpha --ignore-scripts --registry=https://npm.pkg.github.com
