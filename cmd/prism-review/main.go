@@ -18,11 +18,11 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/sredeepak/PRism/internal/claude"
-	"github.com/sredeepak/PRism/internal/gemini"
-	"github.com/sredeepak/PRism/internal/github"
-	"github.com/sredeepak/PRism/internal/gitlab"
-	"github.com/sredeepak/PRism/internal/prism"
+	"github.com/prism0101/PRism/internal/claude"
+	"github.com/prism0101/PRism/internal/gemini"
+	"github.com/prism0101/PRism/internal/github"
+	"github.com/prism0101/PRism/internal/gitlab"
+	"github.com/prism0101/PRism/internal/prism"
 )
 
 func main() {

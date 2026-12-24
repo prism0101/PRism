@@ -7,7 +7,7 @@
 # It copies three text files into your home folder. It needs no root access, runs nothing it installs and sends nothing.
 set -eu
 
-repo=https://github.com/sredeepak/PRism.git
+repo=https://github.com/prism0101/PRism.git
 skill=plugins/prism/skills/understand-pr
 stop() { echo "install.sh: $1" >&2; exit 1; }
 

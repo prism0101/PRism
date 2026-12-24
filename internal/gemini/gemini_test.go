@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sredeepak/PRism/internal/prism"
-	"github.com/sredeepak/PRism/internal/prompt"
+	"github.com/prism0101/PRism/internal/prism"
+	"github.com/prism0101/PRism/internal/prompt"
 )
 
 const key = "test-key-value"

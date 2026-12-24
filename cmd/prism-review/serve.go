@@ -19,10 +19,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sredeepak/PRism/internal/claude"
-	"github.com/sredeepak/PRism/internal/gemini"
-	"github.com/sredeepak/PRism/internal/prism"
-	"github.com/sredeepak/PRism/web"
+	"github.com/prism0101/PRism/internal/claude"
+	"github.com/prism0101/PRism/internal/gemini"
+	"github.com/prism0101/PRism/internal/prism"
+	"github.com/prism0101/PRism/web"
 )
 
 const (

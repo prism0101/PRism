@@ -25,7 +25,7 @@ The first seven runs, on six merged pull requests, in sessions that could only r
 | [crates.io #15349](https://github.com/rust-lang/crates.io/pull/15349) | Rust | Starts from a signal, not a request; concurrent tasks |
 | [warehouse #21139](https://github.com/pypi/warehouse/pull/21139) | Python | Upload that ends in a queued email |
 | [warehouse #21051](https://github.com/pypi/warehouse/pull/21051), `--brief` | Python | Two sign-in methods, one of them untested |
-| [PRism #21](https://github.com/sredeepak/PRism/pull/21), `--brief`, given only the number | Go, JavaScript | Found that reused risks could outlive the seven days we documented |
+| [PRism #21](https://github.com/prism0101/PRism/pull/21), `--brief`, given only the number | Go, JavaScript | Found that reused risks could outlive the seven days we documented |
 | [axum #3465](https://github.com/tokio-rs/axum/pull/3465), after combining the skills | Rust | The change only shows on the response path |
 
 We checked a sample of cited lines and the main claims against the source. We did not check every line, and nobody outside the project has used it yet.

@@ -4,7 +4,7 @@ Follow a request from a route, command or job to the changed code and back. Ask 
 
 ## Any chat that accepts text
 
-1. [Choose a focus and copy the prompt](https://prism.deepak.live/#chat), or copy the instructions below the metadata in [SKILL.md](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md).
+1. [Choose a focus and copy the prompt](https://prism.deepak.live/#chat), or copy the instructions below the metadata in [SKILL.md](https://github.com/prism0101/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md).
 2. Paste into an approved chat, such as ChatGPT, Gemini, Copilot Chat, Cursor, Claude or a local model. Add a question like “What happens if the payment times out and the client retries?”
 3. Provide a GitHub PR, GitLab MR or local change if the chat has access. Otherwise paste a sanitized diff and the relevant caller and tests. A private URL alone grants no access.
 4. Check the cited lines. If the route is missing, supply the handler or registration code and ask the chat to continue from there.
@@ -13,10 +13,10 @@ The prompt picker works without sign-in and takes no code. Your chat's permissio
 
 ## macOS, Linux and other Unix systems
 
-This installs the skill for the AI tools you have, and a `prism-pr` command that starts a review. Read [install.sh](https://github.com/sredeepak/PRism/blob/main/install.sh) first; it copies three text files into your home folder and needs only Git.
+This installs the skill for the AI tools you have, and a `prism-pr` command that starts a review. Read [install.sh](https://github.com/prism0101/PRism/blob/main/install.sh) first; it copies three text files into your home folder and needs only Git.
 
 ```bash
-git clone https://github.com/sredeepak/PRism.git
+git clone https://github.com/prism0101/PRism.git
 ```
 
 ```bash
@@ -33,14 +33,14 @@ It starts Claude Code, Codex, Gemini CLI, Copilot CLI, Cursor's agent or OpenCod
 
 ## VS Code
 
-[Build and install the extension](https://github.com/sredeepak/PRism/blob/main/vscode/README.md#build-it-yourself). It includes the skill, and adds **PRism: Explain a Pull Request** to the Command Palette and to GitHub's pull request list.
+[Build and install the extension](https://github.com/prism0101/PRism/blob/main/vscode/README.md#build-it-yourself). It includes the skill, and adds **PRism: Explain a Pull Request** to the Command Palette and to GitHub's pull request list.
 
 ## Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and others
 
 This works on any system with Node.js, including Windows. Inspect the skill first. Then run this in the repository you review, and pick your tools when asked:
 
 ```bash
-npx skills add sredeepak/PRism --skill understand-pr
+npx skills add prism0101/PRism --skill understand-pr
 ```
 
 [`skills`](https://github.com/vercel-labs/skills) is an open source installer by Vercel. It needs Node.js and reports installs unless `DISABLE_TELEMETRY=1` is set. To do without it, copy the whole folder from a PRism clone on macOS or Linux:
@@ -59,7 +59,7 @@ Restart the client in the project you want to review.
 ## Claude Code
 
 ```
-/plugin marketplace add sredeepak/PRism
+/plugin marketplace add prism0101/PRism
 /plugin install prism@prism
 ```
 
@@ -81,10 +81,10 @@ The instructions ask the assistant to stay read-only, flag missing evidence and 
 | Plain instructions, with a smaller Claude model | Worked, including the citation check |
 | Pasted diff, no repository | Worked with a Claude model, and marked what it could not trace |
 
-GitLab, Azure DevOps, Bitbucket and Windows have not had a full run. On Windows the citation check needs the shell that comes with Git. [Tell us](https://github.com/sredeepak/PRism/issues) how it does in your tool.
+GitLab, Azure DevOps, Bitbucket and Windows have not had a full run. On Windows the citation check needs the shell that comes with Git. [Tell us](https://github.com/prism0101/PRism/issues) how it does in your tool.
 
 ## Citation checks
 
-With a trusted installation, shell permission and the relevant commits in local Git, the skill uses [check-citations.sh](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/scripts/check-citations.sh) to compare cited text against committed lines. Inspect it before use. It cannot verify the interpretation. Copy only SKILL.md for a text-only workflow. Without the helper, expect a disclosure that the script did not run.
+With a trusted installation, shell permission and the relevant commits in local Git, the skill uses [check-citations.sh](https://github.com/prism0101/PRism/blob/main/plugins/prism/skills/understand-pr/scripts/check-citations.sh) to compare cited text against committed lines. Inspect it before use. It cannot verify the interpretation. Copy only SKILL.md for a text-only workflow. Without the helper, expect a disclosure that the script did not run.
 
-Read [Decision 0010 — Follow the request, in chat](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md) for the test results and limitations.
+Read [Decision 0010 — Follow the request, in chat](https://github.com/prism0101/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md) for the test results and limitations.

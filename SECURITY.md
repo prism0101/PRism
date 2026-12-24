@@ -4,7 +4,7 @@ PRism is pre-release. Please identify the affected commit and whether the issue 
 
 ## Report privately
 
-Use [GitHub private vulnerability reporting](https://github.com/sredeepak/PRism/security/advisories/new) if available. If GitHub does not offer that form, open a public issue titled **Private reporting channel requested** with only a request for a private contact method. Wait for a private channel before sharing any details.
+Use [GitHub private vulnerability reporting](https://github.com/prism0101/PRism/security/advisories/new) if available. If GitHub does not offer that form, open a public issue titled **Private reporting channel requested** with only a request for a private contact method. Wait for a private channel before sharing any details.
 
 In the private report, include the commit, operating system, command, expected and actual behavior, and potential impact. A minimal synthetic fixture is ideal. Never include real tokens, customer data or private source. If credentials were exposed, revoke or rotate them promptly.
 

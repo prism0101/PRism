@@ -13,11 +13,11 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sredeepak/PRism.git",
+    "url": "https://github.com/prism0101/PRism.git",
     "directory": "vscode"
   },
   "bugs": {
-    "url": "https://github.com/sredeepak/PRism/issues"
+    "url": "https://github.com/prism0101/PRism/issues"
   },
   "categories": [
     "Chat",

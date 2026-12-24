@@ -27,7 +27,7 @@ python3 --version
 Check for Go 1.25 or later. Python 3 is used only to prepare a real PR. The first build may download dependencies. Build PRism once from its own trusted repository.
 
 ```bash
-git clone https://github.com/sredeepak/PRism.git
+git clone https://github.com/prism0101/PRism.git
 cd PRism
 go build -o prism-review ./cmd/prism-review
 ./prism-review --help
@@ -218,4 +218,4 @@ Run `./prism-review --help` for the flags supported by your build. Supply exactl
 
 **What should I keep?** Save only authorized evidence. The temporary directory contains raw code and metadata. Inspect the printed path and delete that directory when your review and retention requirements allow.
 
-**Where can I get help?** [Open an issue](https://github.com/sredeepak/PRism/issues/new/choose) with a sanitized reproduction. Report sensitive problems through the [security policy](../SECURITY.md).
+**Where can I get help?** [Open an issue](https://github.com/prism0101/PRism/issues/new/choose) with a sanitized reproduction. Report sensitive problems through the [security policy](../SECURITY.md).

@@ -385,10 +385,10 @@ aside nav a{height:38px}
 <div id="recentbox" hidden><div class="group">Recent reviews</div><nav aria-label="Recent reviews" id="recents"></nav></div>
 <div class="group">Resources</div>
 <nav aria-label="Resources">
-<a title="Reviewer guide" href="https://github.com/sredeepak/PRism/blob/main/docs/reviewer-guide.md"><svg><use href="#i-book"/></svg><span>Reviewer guide</span><svg class="out"><use href="#i-out"/></svg></a>
-<a title="Privacy and trust" href="https://github.com/sredeepak/PRism#before-you-run-prism"><svg><use href="#i-shield"/></svg><span>Privacy and trust</span><svg class="out"><use href="#i-out"/></svg></a>
-<a title="Install the CLI" href="https://github.com/sredeepak/PRism#quick-start"><svg><use href="#i-term"/></svg><span>Install the CLI</span><svg class="out"><use href="#i-out"/></svg></a>
-<a title="Source code" href="https://github.com/sredeepak/PRism"><svg><use href="#i-code"/></svg><span>Source code</span><svg class="out"><use href="#i-out"/></svg></a>
+<a title="Reviewer guide" href="https://github.com/prism0101/PRism/blob/main/docs/reviewer-guide.md"><svg><use href="#i-book"/></svg><span>Reviewer guide</span><svg class="out"><use href="#i-out"/></svg></a>
+<a title="Privacy and trust" href="https://github.com/prism0101/PRism#before-you-run-prism"><svg><use href="#i-shield"/></svg><span>Privacy and trust</span><svg class="out"><use href="#i-out"/></svg></a>
+<a title="Install the CLI" href="https://github.com/prism0101/PRism#quick-start"><svg><use href="#i-term"/></svg><span>Install the CLI</span><svg class="out"><use href="#i-out"/></svg></a>
+<a title="Source code" href="https://github.com/prism0101/PRism"><svg><use href="#i-code"/></svg><span>Source code</span><svg class="out"><use href="#i-out"/></svg></a>
 </nav>
 <div class="bottom"><div id="today" hidden><p><span>Reviews left today</span><span id="leftof"></span></p><div class="meter"><i></i></div><small>Resets at midnight UTC</small></div>Open source, Apache 2.0</div>
 </aside>
@@ -400,7 +400,7 @@ aside nav a{height:38px}
 <div class="row entry"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" placeholder="Paste a PR or MR link" autocomplete="off" spellcheck="false" required><button class="btn primary" id="start">Start review <span aria-hidden="true">→</span></button></div>
 <p class="muted"><small>Public pull requests only. <button type="button" class="link" id="local">Review private code on your computer</button><span class="dot"> · </span><button type="button" class="link" popovertarget="data">How your data is used</button></small></p></form>
 <div id="data" class="pop" popover><b>How your data is used</b><p id="terms">PRism reviews public pull requests only.</p></div>
-<div class="try"><b>Try a public example</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
+<div class="try"><b>Try a public example</b><button type="button" class="link" data-try="https://github.com/prism0101/PRism/pull/3">prism0101/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
 <div id="response" role="status" hidden></div></div></div>
 <nav id="priority" aria-label="Filter reviews from the last seven days" hidden></nav>
 <div class="box gap" id="minebox" hidden><header class="row spread"><h2>Recent reviews</h2><div class="row"><a id="pm-jump" hidden href="#briefs">Decision briefs</a><a id="view-all" href="#queue">View all →</a></div></header><div id="mine"></div></div>
@@ -471,7 +471,7 @@ const LOCAL=/*local*/false;
 if(LOCAL){
   document.querySelector('[for=url]').textContent='Review a GitHub PR or GitLab merge request';
   $('local').parentElement.innerHTML='Runs on this computer. <button type="button" class="link" popovertarget="data">How your data is used</button>';
-  document.querySelector('.try').insertAdjacentHTML('afterend','<details class="gap"><summary style="cursor:pointer">Or review a change from two files</summary><form id="files"><p class="muted"><small>For a change that is not on GitHub or GitLab. Up to 5 MB each. <a href="https://github.com/sredeepak/PRism/blob/main/docs/docker.md#review-a-change-from-files">How to make them</a></small></p><div class="row" style="flex-wrap:wrap;align-items:end;margin-top:8px"><label style="max-width:100%">pr.json <input type="file" id="metadata" required style="display:block;max-width:100%"></label><label style="max-width:100%">change.diff <input type="file" id="patch" required style="display:block;max-width:100%"></label><button class="btn">Review files</button></div></form></details>');
+  document.querySelector('.try').insertAdjacentHTML('afterend','<details class="gap"><summary style="cursor:pointer">Or review a change from two files</summary><form id="files"><p class="muted"><small>For a change that is not on GitHub or GitLab. Up to 5 MB each. <a href="https://github.com/prism0101/PRism/blob/main/docs/docker.md#review-a-change-from-files">How to make them</a></small></p><div class="row" style="flex-wrap:wrap;align-items:end;margin-top:8px"><label style="max-width:100%">pr.json <input type="file" id="metadata" required style="display:block;max-width:100%"></label><label style="max-width:100%">change.diff <input type="file" id="patch" required style="display:block;max-width:100%"></label><button class="btn">Review files</button></div></form></details>');
   document.querySelector('#queue .head p').textContent='Your reviews are kept until PRism stops.';
   document.querySelector('#menu form').remove();
   document.querySelector('#integrations small').textContent='You can still draft a Jira ticket or Slack message from a review and copy it.';
@@ -531,7 +531,7 @@ notes:[[
 ['Non-idempotent POST in a retry loop','A 5xx after the charge commits makes the next attempt a duplicate. order.id is in the body, but nothing shows the gateway deduplicates on it.','Ask the author','What is the gateway’s idempotency contract: which field, what retention, and what happens if the payload differs?'],
 ['Bound the retry by what is known','Retry only responses known to be safe, with a stable key per charge intent. If the outcome is ambiguous, query the charge before sending again.','Also check this line','verify=False allows interception of payment traffic. If a private CA is the reason, pass its bundle instead.']]],
 tasks:['Confirm the gateway deduplicates repeated attempts for one order.','Restore certificate verification and test an invalid certificate.','Check that no deployed reader still depends on legacy_ref before the SQL migration drops it.']}];
-reviews.forEach(r=>{r.done=new Set;r.line=r.lines[1];r.sample=true;r.source='https://github.com/sredeepak/PRism/blob/main/examples/'+r.id+'/change.diff'});
+reviews.forEach(r=>{r.done=new Set;r.line=r.lines[1];r.sample=true;r.source='https://github.com/prism0101/PRism/blob/main/examples/'+r.id+'/change.diff'});
 let own=0,current=reviews[0],step=0,mode=0,filter=0;
 
 const count=(r,op)=>r.diff.filter(x=>x[0]===op).length;
@@ -1097,7 +1097,7 @@ function link(){
   if(g)return 'https://gitlab.com/'+g[1]+'/-/merge_requests/'+g[2];
   const m=$('url').value.trim().match(/^https:\/\/(?:www\.)?github\.com\/([a-zA-Z0-9-]{1,39})\/([a-zA-Z0-9_.-]{1,100})\/pull\/([1-9][0-9]{0,9})(?:[\/?#].*)?$/);
   if(m&&!['.','..'].includes(m[2]))return 'https://github.com/'+m[1]+'/'+m[2]+'/pull/'+m[3];
-  $('response').hidden=false;$('response').textContent='Enter a GitHub pull request or GitLab merge request link, such as https://github.com/sredeepak/PRism/pull/11'+(/gitlab|bitbucket|azure|visualstudio/i.test($('url').value)?'. PRism can only read github.com and gitlab.com links so far.':'');
+  $('response').hidden=false;$('response').textContent='Enter a GitHub pull request or GitLab merge request link, such as https://github.com/prism0101/PRism/pull/11'+(/gitlab|bitbucket|azure|visualstudio/i.test($('url').value)?'. PRism can only read github.com and gitlab.com links so far.':'');
 }
 $('generate').onsubmit=async e=>{
   e.preventDefault();const url=link();if(!url)return;
@@ -1119,7 +1119,7 @@ if(LOCAL)$('files').onsubmit=async e=>{
 if(!LOCAL)$('local').onclick=()=>{
   const url=link();if(!url)return;
   const cmd='./prism-review --detail '+url,box=$('response');box.hidden=false;
-  box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/sredeepak/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts '+(url.includes('gitlab.com')?'GitLab and uses GITLAB_TOKEN':'GitHub and uses GH_TOKEN or GITHUB_TOKEN')+' if set. This command does not call an AI provider.</small></p>';
+  box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/prism0101/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts '+(url.includes('gitlab.com')?'GitLab and uses GITLAB_TOKEN':'GitHub and uses GH_TOKEN or GITHUB_TOKEN')+' if set. This command does not call an AI provider.</small></p>';
   box.querySelector('code').textContent=cmd;
   const copy=box.querySelector('button');copy.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);copy.textContent='Copied'}catch{copy.textContent='Select the command above'}};
 };
