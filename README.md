@@ -105,7 +105,7 @@ Open the review workspace on your own computer, with no account. You need only D
 docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism
 ```
 
-Open **http://localhost:8080** and paste a GitHub pull request or GitLab merge request link. Press Ctrl+C to stop. Reports are kept in memory, so stopping deletes them. Use **Download brief** to keep one.
+Open **http://localhost:8080** and paste a GitHub pull request or GitLab merge request link, or [choose two files](docs/docker.md#review-a-change-from-files) for a change that is on neither. Press Ctrl+C to stop. Reports are kept in memory, so stopping deletes them. Use **Download brief** to keep one.
 
 Pass any of these with `-e`.
 

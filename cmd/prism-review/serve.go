@@ -19,13 +19,17 @@ import (
 	"sync"
 	"time"
 
+	"github.com/sredeepak/PRism/internal/claude"
 	"github.com/sredeepak/PRism/internal/gemini"
+	"github.com/sredeepak/PRism/internal/prism"
 	"github.com/sredeepak/PRism/web"
 )
 
 const (
 	keptReviews   = 50 // the oldest finished report makes room for a new one
 	waitingLimit  = 10
+	requestLimit  = 12_000_000    // two files of up to 5 MB each, as JSON
+	fromFiles     = "Local files" // shown where a link would be
 	localPolicy   = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 	sendingPrefix = "prism-review: sending" // run writes this just before it asks the model
 )
@@ -36,6 +40,7 @@ func serve(ctx context.Context, args []string, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	listen := fs.String("listen", cmp.Or(os.Getenv("PRISM_LISTEN"), "127.0.0.1:8080"), "`address` to listen on (or set PRISM_LISTEN)")
 	model := fs.String("model", os.Getenv("PRISM_MODEL"), "send each redacted change to this Claude or Gemini `model` (or set PRISM_MODEL)")
+	check := fs.Bool("check", false, "ask the server that is already listening whether it works, then exit")
 	if err := fs.Parse(args); errors.Is(err, flag.ErrHelp) {
 		return 0
 	} else if err != nil {
@@ -50,6 +55,9 @@ func serve(ctx context.Context, args []string, stderr io.Writer) int {
 	}
 	if !knownModel(*model) {
 		return fail(fmt.Errorf("unknown model %q: only Claude and Gemini models are supported so far", *model))
+	}
+	if *check {
+		return answers(*listen, fail)
 	}
 	listener, err := net.Listen("tcp", *listen)
 	if err != nil {
@@ -71,6 +79,24 @@ func serve(ctx context.Context, args []string, stderr io.Writer) int {
 	return 0
 }
 
+// answers is the container's health check. The image has no other program that could ask.
+func answers(listen string, fail func(error) int) int {
+	_, port, err := net.SplitHostPort(listen)
+	if err != nil {
+		return fail(err)
+	}
+	client := http.Client{Timeout: 2 * time.Second}
+	reply, err := client.Get("http://" + net.JoinHostPort("127.0.0.1", port) + "/")
+	if err != nil {
+		return fail(err)
+	}
+	reply.Body.Close()
+	if reply.StatusCode != http.StatusOK {
+		return fail(errors.New("the server answered " + reply.Status))
+	}
+	return 0
+}
+
 // job is one review, named and shaped the way the workspace page expects.
 type job struct {
 	ID             string          `json:"id"`
@@ -83,7 +109,10 @@ type job struct {
 	Error          string          `json:"error"`
 	Explains       string          `json:"explains"`
 	Created        int64           `json:"created"`
+	LocalFile      bool            `json:"localFile"`
 	Report         json.RawMessage `json:"report,omitempty"`
+
+	files prism.PullRequest // the change itself when it came from files
 }
 
 // desk runs reviews one at a time and keeps them in memory only.
@@ -151,11 +180,13 @@ var page = strings.NewReplacer(
 ).Replace(web.Workspace)
 
 func (d *desk) api(w http.ResponseWriter, r *http.Request) {
-	var in struct{ Do, ID, URL string }
+	var in struct{ Do, ID, URL, Metadata, Diff string }
 	status, reply := http.StatusBadRequest, any(problem("This is not available when PRism runs on your computer."))
 	if r.URL.Query().Get("action") == "review" {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4000)).Decode(&in); err != nil {
-			reply = problem("The request could not be read.")
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, requestLimit)).Decode(&in); err != nil {
+			reply = problem("The request could not be read. Each file can be up to 5 MB.")
+		} else if in.Do == "submit" && (in.Metadata != "" || in.Diff != "") {
+			status, reply = d.submitFiles(in.Metadata, in.Diff)
 		} else if in.Do == "submit" {
 			status, reply = d.submit(in.URL)
 		} else if in.Do == "read" {
@@ -180,13 +211,28 @@ func (d *desk) submit(url string) (int, any) {
 	if _, err := open(url, io.Discard); err != nil {
 		return http.StatusBadRequest, problem("This is " + err.Error() + ".")
 	}
+	return d.queue(&job{URL: url})
+}
+
+func (d *desk) submitFiles(metadata, diff string) (int, any) {
+	if strings.TrimSpace(metadata) == "" || strings.TrimSpace(diff) == "" {
+		return http.StatusBadRequest, problem("Choose both pr.json and a change.diff that is not empty.")
+	}
+	change, err := prism.ParseFixture(metadata, diff)
+	if err != nil {
+		return http.StatusBadRequest, problem("These files cannot be reviewed: " + err.Error() + ".")
+	}
+	return d.queue(&job{URL: fromFiles, LocalFile: true, files: change})
+}
+
+func (d *desk) queue(j *job) (int, any) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	waiting := 0
-	for _, j := range d.jobs {
-		if j.State == "queued" || j.State == "running" {
-			if waiting++; j.URL == url {
-				return http.StatusOK, map[string]string{"id": j.ID}
+	for _, other := range d.jobs {
+		if other.State == "queued" || other.State == "running" {
+			if waiting++; other.URL == j.URL && !j.LocalFile {
+				return http.StatusOK, map[string]string{"id": other.ID}
 			}
 		}
 	}
@@ -194,14 +240,14 @@ func (d *desk) submit(url string) (int, any) {
 		return http.StatusTooManyRequests, problem("Too many reviews are waiting. Start another when one finishes.")
 	}
 	if len(d.jobs) >= keptReviews {
-		for i, j := range d.jobs {
-			if j.State == "done" || j.State == "failed" {
+		for i, old := range d.jobs {
+			if old.State == "done" || old.State == "failed" {
 				d.jobs = append(d.jobs[:i:i], d.jobs[i+1:]...)
 				break
 			}
 		}
 	}
-	j := &job{ID: rand.Text(), URL: url, Level: "intermediate", State: "queued", Explains: d.explains(), Created: time.Now().UnixMilli()}
+	j.ID, j.Level, j.State, j.Explains, j.Created = rand.Text(), prism.Intermediate, "queued", d.explains(), time.Now().UnixMilli()
 	d.jobs = append(d.jobs, j)
 	go d.work(j)
 	return http.StatusAccepted, map[string]string{"id": j.ID}
@@ -240,23 +286,34 @@ func (d *desk) work(j *job) {
 		change()
 	}
 	set(func() { j.State = "running" })
-	args := []string{"--format", "json", "--level", j.Level}
-	if d.model != "" {
-		args = append(args, "--model", d.model)
-	}
 	var out, log bytes.Buffer
-	code := d.review(d.ctx, append(args, j.URL), &out, io.MultiWriter(d.log, &log, writerFunc(func(p []byte) {
+	watch := io.MultiWriter(d.log, &log, writerFunc(func(p []byte) {
 		if bytes.HasPrefix(p, []byte(sendingPrefix)) {
 			set(func() { j.Stage = "explaining" })
 		}
-	})))
+	}))
+	code := 0
+	if j.LocalFile {
+		review := prism.Build(d.ctx, j.files, explainer(d.model, claude.DefaultEffort, watch), j.Level)
+		if len(review.Files) == 0 {
+			fmt.Fprintln(watch, "prism-review: no changed files were found; use the output of git diff")
+			code = 2
+		}
+		json.NewEncoder(&out).Encode(review)
+	} else {
+		args := []string{"--format", "json", "--level", j.Level}
+		if d.model != "" {
+			args = append(args, "--model", d.model)
+		}
+		code = d.review(d.ctx, append(args, j.URL), &out, watch)
+	}
 	var report struct {
 		Title          string
 		Recommendation struct{ Status string }
 	}
 	err := json.Unmarshal(out.Bytes(), &report)
 	set(func() {
-		j.Stage = ""
+		j.Stage, j.files = "", prism.PullRequest{}
 		if code != 0 || err != nil {
 			lines := strings.Split(strings.TrimSpace(log.String()), "\n")
 			j.State, j.Error = "failed", cmp.Or(strings.TrimPrefix(lines[len(lines)-1], "prism-review: "), "The review did not finish.")

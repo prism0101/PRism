@@ -66,6 +66,19 @@ func (s FixtureSource) Load(context.Context) (PullRequest, error) {
 	if err != nil {
 		return none, err
 	}
+	diff, err := readLimited(filepath.Join(s.Dir, "change.diff"))
+	if err != nil {
+		return none, err
+	}
+	return ParseFixture(raw, diff)
+}
+
+// ParseFixture validates the same two inputs whether selected in the UI or read from disk.
+func ParseFixture(raw, diff string) (PullRequest, error) {
+	var none PullRequest
+	if len(raw) > MaxBytes || len(diff) > MaxBytes {
+		return none, errors.New("fixture input exceeds size limit")
+	}
 	var meta struct {
 		Title        string    `json:"title"`
 		Body         string    `json:"body"`
@@ -76,10 +89,6 @@ func (s FixtureSource) Load(context.Context) (PullRequest, error) {
 	}
 	if err := json.Unmarshal([]byte(raw), &meta); err != nil {
 		return none, fmt.Errorf("pr.json is invalid: %w", err)
-	}
-	diff, err := readLimited(filepath.Join(s.Dir, "change.diff"))
-	if err != nil {
-		return none, err
 	}
 	pr := PullRequest{
 		BaseSHA: meta.BaseSHA, HeadSHA: meta.HeadSHA, Title: meta.Title, Body: meta.Body,

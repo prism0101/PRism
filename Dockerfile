@@ -16,5 +16,6 @@ USER 65532:65532
 # Inside the container it must listen on every address. Publish the port to 127.0.0.1 only, because there is no sign-in.
 ENV PRISM_LISTEN=0.0.0.0:8080
 EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s --start-period=3s CMD ["/prism-review", "serve", "--check"]
 ENTRYPOINT ["/prism-review"]
 CMD ["serve"]

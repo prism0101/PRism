@@ -4,7 +4,7 @@ services:
     image: prism0101/prism
     build: .
     ports:
-      - "127.0.0.1:8080:8080" # this computer only, because there is no sign-in
+      - "127.0.0.1:${PRISM_PORT:-8080}:8080" # this computer only, because there is no sign-in
     # Each is passed on only if it is set in your shell or in a .env file.
     environment:
       - GH_TOKEN

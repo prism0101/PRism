@@ -10,7 +10,7 @@ The website reviews public changes only and needs an account. The command line t
 
 - Add `prism-review serve`. It serves the website's `workspace.html`, embedded in the program, and runs the same review code as the terminal. There is no second page or rule set to maintain.
 - Ship it as a container image that holds only the program, certificates and the license. It runs without root and works with a read-only file system.
-- Have no sign-in. The program listens on `127.0.0.1` by default, answers only to `localhost`, `127.0.0.1` and `::1`, and refuses requests from other sites. The page accepts links only, never file paths.
+- Have no sign-in. The program listens on `127.0.0.1` by default, answers only to `localhost`, `127.0.0.1` and `::1`, and refuses requests from other sites. The page accepts links and files the reader picks, never file paths.
 - Keep reports in memory. Private code then never reaches the disk, and there is no storage to secure or clean up.
 
 ## Consequences

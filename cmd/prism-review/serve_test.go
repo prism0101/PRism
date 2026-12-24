@@ -5,8 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -162,7 +165,7 @@ func TestServeRefusesOtherSitesAndLocalFiles(t *testing.T) {
 	if code, _ := reviewCall(t, d, `{"do":"read","id":"missing"}`); code != 404 {
 		t.Error("missing review:", code)
 	}
-	if code, _ := reviewCall(t, d, strings.Repeat(" ", 5000)+list); code != 400 {
+	if code, _ := reviewCall(t, d, strings.Repeat(" ", requestLimit)+list); code != 400 {
 		t.Error("large request:", code)
 	}
 	if code, _ := ask(d, "POST", "/api/auth?action=ticket", "{}", nil); code != 400 {
@@ -196,5 +199,66 @@ func TestServeStopsAndRejectsBadOptions(t *testing.T) {
 		if code := serve(ctx, args, io.Discard); code != 2 {
 			t.Errorf("%v: %d", args, code)
 		}
+	}
+}
+
+func TestServeReviewsFiles(t *testing.T) {
+	d := newDesk(t.Context(), "", io.Discard)
+	d.review = func(context.Context, []string, io.Writer, io.Writer) int {
+		t.Error("files must not go through a code host")
+		return 2
+	}
+	files := map[string]string{"do": "submit"}
+	for key, name := range map[string]string{"metadata": "pr.json", "diff": "change.diff"} {
+		data, err := os.ReadFile(example + "/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[key] = string(data)
+	}
+	send := func(change map[string]string) (int, map[string]any) {
+		in := maps.Clone(files)
+		maps.Copy(in, change)
+		body, _ := json.Marshal(in)
+		return reviewCall(t, d, string(body))
+	}
+	code, got := send(nil)
+	if code != 202 {
+		t.Fatal(code, got)
+	}
+	done := waitFor(t, d, got["id"].(string), "done")
+	if done["localFile"] != true || len(done["report"].(map[string]any)["findings"].([]any)) == 0 {
+		t.Error("incomplete review:", done)
+	}
+	// The same review as the command line gives.
+	_, out, _ := cli("--format", "json", "--level", "intermediate", example)
+	var want map[string]any
+	if err := json.Unmarshal([]byte(out), &want); err != nil || !reflect.DeepEqual(done["report"], want) {
+		t.Error("differs from the command line", err)
+	}
+	for name, change := range map[string]map[string]string{
+		"no diff":      {"diff": ""},
+		"no metadata":  {"metadata": " "},
+		"bad metadata": {"metadata": "{}"},
+		"too large":    {"diff": strings.Repeat("x", 5_000_001)},
+		"request size": {"diff": strings.Repeat("x", requestLimit)},
+	} {
+		if code, got := send(change); code != 400 || got["error"] == "" {
+			t.Errorf("%s: %d %v", name, code, got)
+		}
+	}
+	_, got = send(map[string]string{"diff": "not a patch"})
+	waitFor(t, d, got["id"].(string), "failed")
+}
+
+func TestServeCheck(t *testing.T) {
+	server := httptest.NewServer(fixtureDesk(t).handler())
+	address := server.Listener.Addr().String()
+	if code := serve(t.Context(), []string{"--check", "--listen", address}, io.Discard); code != 0 {
+		t.Error("working server:", code)
+	}
+	server.Close()
+	if code := serve(t.Context(), []string{"--check", "--listen", address}, io.Discard); code == 0 {
+		t.Error("stopped server passed the check")
 	}
 }

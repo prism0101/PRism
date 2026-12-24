@@ -43,6 +43,19 @@ func open(link string, log io.Writer) (prism.Source, error) {
 	return github.New(link, token, log)
 }
 
+// explainer returns the model to ask, or nil without a name. It says what is sent where before anything is.
+func explainer(name, effort string, log io.Writer) prism.Model {
+	switch {
+	case name == "":
+		return nil
+	case gemini.ValidModel(name):
+		fmt.Fprintf(log, "prism-review: sending the redacted change to the Gemini API (%s)\n", name)
+		return gemini.New(name, effort, os.Getenv("GEMINI_API_KEY"), log)
+	}
+	fmt.Fprintf(log, "prism-review: sending the redacted change to the Claude API (%s)\n", name)
+	return claude.New(name, effort, log)
+}
+
 func knownModel(name string) bool {
 	return name == "" || strings.HasPrefix(name, "claude-") || gemini.ValidModel(name)
 }
@@ -149,12 +162,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	var model prism.Model
 	if *response != "" {
 		model = prism.RecordedModel{Path: *response}
-	} else if gemini.ValidModel(*modelName) {
-		fmt.Fprintf(stderr, "prism-review: sending the redacted change to the Gemini API (%s)\n", *modelName)
-		model = gemini.New(*modelName, *effort, os.Getenv("GEMINI_API_KEY"), stderr)
-	} else if *modelName != "" {
-		fmt.Fprintf(stderr, "prism-review: sending the redacted change to the Claude API (%s)\n", *modelName)
-		model = claude.New(*modelName, *effort, stderr)
+	} else {
+		model = explainer(*modelName, *effort, stderr)
 	}
 	review := prism.BuildLike(ctx, pr, model, *level, earlier)
 	if *format == "json" {
