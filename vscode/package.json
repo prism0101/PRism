@@ -3,7 +3,7 @@
   "displayName": "PRism · Understand a pull request",
   "description": "Follow a request through a pull request, in the AI tool you already use. Trace callers from the cursor.",
   "publisher": "prism0101",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "preview": true,
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -49,6 +49,10 @@
         "title": "PRism: Explain a Pull Request"
       },
       {
+        "command": "prism.page",
+        "title": "PRism: Open Review Page on This Computer"
+      },
+      {
         "command": "prism.trace",
         "title": "PRism: Trace Request from Cursor"
       }
@@ -66,6 +70,23 @@
           "command": "prism.explain",
           "when": "view == pr:github && viewItem =~ /pullrequest/",
           "group": "9_prism"
+        },
+        {
+          "command": "prism.page",
+          "when": "view == pr:github && viewItem =~ /pullrequest/",
+          "group": "9_prism"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "prism.explain",
+          "when": "scmProvider == git",
+          "group": "9_prism@1"
+        },
+        {
+          "command": "prism.page",
+          "when": "scmProvider == git",
+          "group": "9_prism@2"
         }
       ]
     },

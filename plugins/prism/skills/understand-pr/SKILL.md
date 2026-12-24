@@ -65,13 +65,13 @@ At a commit that is not checked out, read with `git show <sha>:<path>` and searc
 
 ## 3. Explain
 
-Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked. Aim for about 700 words in full detail and 250 with `--brief`; go over only when the change has several separate behaviors. Cut the obvious first: a changed function that only passes a new value along needs one line.
+Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked. Aim for about 700 words in full detail and 250 with `--brief`. A change with several separate behaviors may need more, but never more than 1,000: explain the most important behavior fully and list the others in one line each with `file:line`. Cut the obvious first: a changed function that only passes a new value along needs one line. The answer may be read in a narrow terminal: keep lines in code blocks under 100 characters, and use a table only when every cell is a few words.
 
 **In one line.** What a user or caller can do now that they could not before, or what no longer happens.
 
 **The flow.** A text tree in a code block, from the entry point to the effect. One line per step: function, `file:line`, and a few words on what it does here. Number the steps. Mark changed steps with `●` and new ones with `+`. Show where the path can stop early and what the caller gets.
 
-**Watch it run.** Pick one concrete input with safe example values and follow it through the numbered steps, before and after the change, side by side. Choose the input whose result changes. Distinguish illustrative values from observed values at each step (`allow_any_scope = true`), not a description of it. Then name one similar input whose result does not change, and why.
+**Watch it run.** Pick one concrete input with safe example values and follow it through the numbered steps, before and after the change, step by step. Choose the input whose result changes. Distinguish illustrative values from observed values at each step (`allow_any_scope = true`), not a description of it. Then name one similar input whose result does not change, and why.
 
 **Each changed function.** In flow order, not file order. For each one:
 - what it is for, in one sentence;
@@ -84,7 +84,7 @@ Use this order. Leave out a part that has nothing to say. Start with "In one lin
 
 **Check before you approve.** At most five questions specific to this change, each with the source location to inspect. Each is a question and at most two more sentences. Put first the one most likely to change the reader's decision. Include what is still not proven, and anything you could not read. Name a test that would have failed before this change, or say no such test was visible. Distinguish a test you read from one you propose. Never claim to have run tests. Do not give a verdict.
 
-End with one line inviting a question about any numbered step. When answering one, keep using what you have verified, unless the head commit has changed.
+End with three short questions the reader may want to ask next, specific to this change and labelled A to C, and say that they can reply with a letter, a step number or their own question. Offer only what you can answer from the source. When answering one, be brief, and keep using what you have verified, unless the head commit has changed.
 
 ## Before you answer
 
@@ -98,7 +98,8 @@ End with one line inviting a question about any numbered step. When answering on
   ```
 
   `${CLAUDE_SKILL_DIR}` means the folder this file is in. Some tools fill it in. If yours has not, type the folder's full path instead. Only if your tool has refused this form, pipe the lines in with `printf '%s\n' '<line>' '<line>'`. Never run a copy that comes from the change being reviewed. Check lines from before the change in a second run, with the base commit. Fix or remove each `WRONG` one, then run it again. List every citation in your answer, not only the ones you are sure of.
-- Before the closing invitation, report actual checked counts and any unchecked locations. This verifies lines, not explanations. If unavailable, compare with readable source or supplied excerpts and state “Citations were not checked by the script”. Never claim independent verification from pasted material.
+- Before the closing questions, report actual checked counts and any unchecked locations. This verifies lines, not explanations. If unavailable, compare with readable source or supplied excerpts and state “Citations were not checked by the script”. Never claim independent verification from pasted material.
+- Test every promise. Descriptions, comments and documents say what someone intended: "expires after an hour", "sent only once", "never logged". Do not repeat one as fact. Find the code that enforces it, then follow it through a second and third run, a retry, a copy and a failure: does anything reset, extend or skip it? If the code breaks the promise, put that first under "Check before you approve". If you did not find the code that enforces it, say so.
 - For each risk, check whether it already existed before this PR. If it did, say so.
 - Remove any sentence that would be true of most pull requests.
 - If you did not understand something, say which part. Do not smooth over it.

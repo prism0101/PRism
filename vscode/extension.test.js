@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {trace, explain} = require('./extension')
+const {trace, explain, page, linkTo} = require('./extension')
 function mock(picks) {
   const uri = {scheme:'file',path:'src/lib.rs'}
   const node = line => ({name:'handler',uri,selectionRange:{start:{line}}})
@@ -81,16 +81,27 @@ test('untrusted workspaces and unsafe filenames cannot populate the clipboard',a
   }
 })
 function reviewer(place, typed) {
-  const v = {sent:[], opened:[], asked:0,
+  const v = {sent:[], opened:[], asked:0, picks:0, ThemeIcon:class{}, ProgressLocation:{Window:10},
     workspace:{isTrusted:true, workspaceFolders:[{uri:'repo'}]},
     window:{
-      showInputBox:async how=>{v.asked++;v.check=how.validateInput;return typed},
-      showQuickPick:async options=>{v.first=options[0].label;return options.find(o=>o.label===place)},
+      createInputBox:()=>{
+        const on={},box={dispose(){},hide(){on.hide()},show(){
+          v.asked++;v.filled=box.value;v.check=text=>{box.value=text;on.change(text);return box.validationMessage}
+          if(v.gear){v.gear=false;return on.gear()}
+          if(typed===undefined)return on.hide()
+          box.value=typed;on.accept()
+        }}
+        for(const [name,key] of [['onDidChangeValue','change'],['onDidAccept','accept'],['onDidTriggerButton','gear'],['onDidHide','hide']])box[name]=f=>{on[key]=f}
+        return v.box=box
+      },
+      showWarningMessage:async m=>{v.warned=m}, withProgress:(_,work)=>work(),
+      showQuickPick:async options=>{v.picks++;return options.find(o=>o.label===place)},
       createTerminal:o=>({show(){},sendText:t=>v.sent.push([o.cwd,t])}),
       showInformationMessage:async m=>{v.said=m}
     },
     commands:{executeCommand:async(name,arg)=>{if(v.broken)throw Error();v.opened.push(arg.query)}},
-    env:{clipboard:{writeText:async t=>{v.text=t}}}}
+    Uri:{parse:u=>u}, extensions:{getExtension:id=>id==='vscode.git'?{exports:{getAPI:()=>({getRepository:()=>({state:v.git})})}}:v.claude&&id==='anthropic.claude-code'?{}:undefined},
+    env:{uriScheme:'vscode',openExternal:async u=>{v.url=u;return !v.broken},clipboard:{writeText:async t=>{v.text=t}}}}
   return v
 }
 test('explains a listed pull request without asking, in the chosen terminal tool',async()=>{
@@ -99,7 +110,7 @@ test('explains a listed pull request without asking, in the chosen terminal tool
   assert.equal(v.asked,0)
   assert.deepEqual(v.sent,[['repo','codex "Use the understand-pr skill to explain https://github.com/o/r/pull/7. If it is not installed, follow /x/SKILL.md"']])
   await explain(v,{number:8},memory,'/a$b/SKILL.md')
-  assert.equal(v.first,'Codex')
+  assert.equal(v.picks,1) // the tool is asked for once
   assert.equal(v.sent[1][1],'codex "Use the understand-pr skill to explain PR 8."')
 })
 test('opens chat, and copies the prompt when chat cannot be opened',async()=>{
@@ -119,4 +130,89 @@ test('text that a shell could act on never reaches the terminal',async()=>{
   const v=reviewer('Codex','1');v.workspace.isTrusted=false
   await explain(v)
   assert.deepEqual([v.sent,v.asked],[[],0])
+})
+test('Claude Code loads the skill for the session, on Windows and Unix paths',async()=>{
+  for(const root of ['c:\\Users\\me\\.vscode\\extensions\\prism0101.prism-pr-0.3.1','/home/me/ext']){
+    const v=reviewer('Claude Code in the terminal','21'),slash=root.includes('\\')?'\\':'/'
+    await explain(v,undefined,undefined,[root,'skills','understand-pr','SKILL.md'].join(slash))
+    assert.equal(v.sent[0][1],'claude --plugin-dir "'+root+'" "/prism:understand-pr PR 21"')
+  }
+  const v=reviewer('Claude Code in the terminal','21')
+  await explain(v,undefined,undefined,'/a$b/skills/understand-pr/SKILL.md')
+  assert.equal(v.sent[0][1],'claude "Use the understand-pr skill to explain PR 21."')
+})
+test('the Claude panel is offered only when installed, and gets the request',async()=>{
+  const v=reviewer('Claude Code panel','feat/a b')
+  await assert.rejects(async()=>{await explain(v);assert.ok(v.url)})
+  v.claude=true
+  await explain(v,undefined,undefined,'c:\\x\\SKILL.md')
+  const url=new URL(v.url)
+  assert.equal(url.protocol+url.host+url.pathname,'vscode:anthropic.claude-code/open')
+  assert.equal(url.searchParams.get('prompt'),'Use the understand-pr skill to explain feat/a b. If it is not installed, follow c:\\x\\SKILL.md')
+  assert.equal(v.text,undefined)
+  v.broken=true
+  await explain(v)
+  assert.match(v.text,/explain feat\/a b/)
+})
+test('copying gives any chat the full instructions, without the metadata',async()=>{
+  const v=reviewer('Copy the prompt','21')
+  await explain(v,undefined,undefined,require('node:path').join(__dirname,'../plugins/prism/skills/understand-pr/SKILL.md'))
+  assert.match(v.text,/^Explain PR 21 by following these instructions\.\n\n# Understand a pull request\n/)
+  assert.match(v.text,/Check before you approve/)
+  assert.doesNotMatch(v.text,/allowed-tools/)
+})
+test('starts from the current branch, and the gear changes the tool',async()=>{
+  const v=reviewer('Codex','9'),saved=new Map([['tool','Gemini CLI']]),memory={get:k=>saved.get(k),update:async(k,x)=>saved.set(k,x)}
+  v.git={HEAD:{name:'fix/retry'}}
+  await explain(v,undefined,memory)
+  assert.equal(v.filled,'fix/retry')
+  assert.deepEqual([v.picks,v.sent[0][1]],[0,'gemini -i "Use the understand-pr skill to explain PR 9."'])
+  v.git={HEAD:{name:'main'}};v.gear=true
+  await explain(v,undefined,memory)
+  assert.equal(v.filled,'')
+  assert.deepEqual([v.picks,saved.get('tool'),v.sent[1][1]],[1,'Codex','codex "Use the understand-pr skill to explain PR 9."'])
+})
+test('finds the link of a numbered change from the remotes',()=>{
+  const at=(fetchUrl,name='origin')=>[{name,fetchUrl}]
+  assert.equal(linkTo('7',at('git@github.com:o/r.git')),'https://github.com/o/r/pull/7')
+  assert.equal(linkTo('7',at('https://gitlab.com/g/s/r.git')),'https://gitlab.com/g/s/r/-/merge_requests/7')
+  assert.equal(linkTo('7',[...at('https://github.com/me/r'),...at('https://github.com/o/r','upstream')]),'https://github.com/o/r/pull/7')
+  assert.equal(linkTo('https://github.com/o/r/pull/3'),'https://github.com/o/r/pull/3')
+  for(const none of [linkTo('7',at('https://git.corp.example/o/r')),linkTo('POST /pay',at('https://github.com/o/r')),linkTo('7')])assert.equal(none,'')
+})
+// A stand-in for the page: up says whether it runs, and body what it serves.
+function server(state) {
+  return async (url,how)=>{
+    if(!state.up)throw Error('refused')
+    if(!how.method)return {text:async()=>state.body||'const LOCAL=true;'}
+    const ask=JSON.parse(how.body);state.asked.push(ask)
+    return {json:async()=>ask.do==='list'?{reviews:state.reviews||[]}:{id:'NEW1'}}
+  }
+}
+const pull={number:7,html_url:'https://github.com/o/r/pull/7'}
+test('starts the page once and opens the change on it',async()=>{
+  const v=reviewer(),state={asked:[]}
+  v.window.createTerminal=()=>({show(){},sendText:t=>{v.sent.push(t);state.up=true}})
+  const how={get:server(state),has:p=>p==='docker',wait:1}
+  await page(v,pull,how)
+  assert.deepEqual(v.sent,['docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism'])
+  assert.deepEqual(state.asked.at(-1),{do:'submit',url:pull.html_url})
+  assert.equal(v.url,'http://localhost:8080/#pr/NEW1')
+  state.reviews=[{id:'OLD1',url:pull.html_url,state:'done',created:Date.now()}]
+  await page(v,pull,how)
+  assert.equal(v.sent.length,1)
+  assert.equal(v.url,'http://localhost:8080/#pr/OLD1')
+})
+test('the page explains a missing program, a busy port and a failed start',async()=>{
+  let v=reviewer()
+  await page(v,pull,{get:server({}),has:()=>false})
+  assert.match(v.said,/needs Docker/);assert.equal(v.url,undefined)
+  v=reviewer()
+  await page(v,pull,{get:server({up:true,body:'<h1>Other</h1>',asked:[]}),has:()=>true})
+  assert.match(v.warned,/port 8080/);assert.deepEqual([v.sent,v.url],[[],undefined])
+  v=reviewer();v.window.createTerminal=()=>({show(){},sendText(){},exitStatus:{code:1}})
+  await page(v,pull,{get:server({}),has:()=>true,wait:1})
+  assert.match(v.warned,/did not start/);assert.equal(v.url,undefined)
+  v=reviewer();v.workspace.isTrusted=false
+  await page(v,pull,{get:()=>assert.fail('contacted')})
 })

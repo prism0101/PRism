@@ -2,3 +2,4 @@
 skills/
 LICENSE
 *.vsix
+.claude-plugin/

@@ -117,51 +117,171 @@ async function trace(v) {
 }
 
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
-const TERMINAL = [['Claude Code', 'claude'], ['Codex', 'codex'], ['Gemini CLI', 'gemini -i'], ['Copilot CLI', 'copilot -i'], ['OpenCode', 'opencode --prompt']]
+const TERMINAL = [['Claude Code in the terminal', 'claude'], ['Codex', 'codex'], ['Gemini CLI', 'gemini -i'], ['Copilot CLI', 'copilot -i'], ['OpenCode', 'opencode --prompt']]
 // Only characters that mean nothing inside double quotes in bash, zsh, fish, PowerShell and cmd.
 const plain = text => /^[\w./:#@+=,?~ -]+$/.test(text) && !text.startsWith('-')
+const CLAUDE = 'anthropic.claude-code'
+
+// The whole skill, for a chat that has no skills. Without the file, the one-line request still works where the skill is installed.
+function fullPrompt(ask, what, skill) {
+  try {
+    const text = require('node:fs').readFileSync(skill, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim()
+    return 'Explain ' + what + ' by following these instructions.\n\n' + text
+  } catch { return ask }
+}
+
+const names = {trust:'Open a trusted clone of the repository first.', change:'Use letters, numbers, spaces and . / : # @ + = , ? ~ - _'}
+
+const ready = v => v.workspace.isTrusted && v.workspace.workspaceFolders?.length
+const git = (v, folder) => {
+  try { return v.extensions.getExtension('vscode.git').exports.getAPI(1).getRepository(folder.uri)?.state } catch {}
+}
+
+// Asks which change, starting from the current branch, so that Enter is often enough. The gear changes the AI tool.
+function askTarget(v, title, tool) {
+  const branch = git(v, v.workspace.workspaceFolders[0])?.HEAD?.name
+  return new Promise(resolve => {
+    const box = v.window.createInputBox()
+    Object.assign(box, {title, ignoreFocusOut:true, prompt:'PR or MR number, link, branch, or a route such as POST /pay. Press Enter to start.',
+      value:branch && plain(branch) && !/^(main|master|develop|trunk)$/.test(branch) ? branch : '',
+      buttons:tool ? [{iconPath:new v.ThemeIcon('gear'), tooltip:'Change AI tool. Now: ' + tool}] : []})
+    box.onDidChangeValue(text => { box.validationMessage = !text.trim() || plain(text.trim()) ? undefined : names.change })
+    box.onDidAccept(() => { const text = box.value.trim(); if (text && plain(text)) { resolve({target:text, change:false}); box.hide() } })
+    box.onDidTriggerButton(() => { resolve({target:plain(box.value.trim()) ? box.value.trim() : '', change:true}); box.hide() })
+    box.onDidHide(() => { resolve(undefined); box.dispose() })
+    box.show()
+  })
+}
+
+// From GitHub's pull request list the item says which one. That is not a public API, so fall back to asking.
+function listedTarget(node) {
+  const listed = node?.pullRequestModel ?? node
+  const target = listed?.html_url || (Number.isInteger(listed?.number) ? String(listed.number) : '')
+  return typeof target === 'string' && plain(target) ? target : ''
+}
+
+function toolsFor(v) {
+  return [{label:'Chat in VS Code', description:'Uses the skill in this extension'},
+    ...(v.extensions?.getExtension(CLAUDE) ? [{label:'Claude Code panel', panel:true, description:'Fills in the request. You press Enter, and allow it to read the PRism skill file'}] : []),
+    ...TERMINAL.map(([label, run]) => ({label, run, description:'Must be installed'})), {label:'Copy the prompt', copy:true, description:'Full instructions for any chat'}]
+}
+
+let recent = '' // the change last explained in this window, for the review page
 
 async function explain(v, node, memory, skill) {
   const {window: ui, workspace: ws, commands} = v
-  if (!ws.isTrusted || !ws.workspaceFolders?.length) return ui.showInformationMessage('Open a trusted clone of the repository first.')
-  // From GitHub's pull request list the item says which one. That is not a public API, so fall back to asking.
-  const listed = node?.pullRequestModel ?? node
-  let target = listed?.html_url || (Number.isInteger(listed?.number) ? String(listed.number) : '')
-  if (typeof target !== 'string' || !plain(target)) {
-    target = (await ui.showInputBox({title:'PRism · Explain a pull request', prompt:'PR or MR number, URL, branch, or a route such as POST /pay', ignoreFocusOut:true,
-      validateInput:text => !text.trim() || plain(text.trim()) ? undefined : 'Use letters, numbers, spaces and . / : # @ + = , ? ~ - _'}))?.trim()
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  const places = toolsFor(v)
+  // The tool is asked for once. After that a change is all it takes.
+  let place = places.find(p => p.label === memory?.get('tool')), target = listedTarget(node)
+  while (!target) {
+    const answer = await askTarget(v, 'PRism · Explain a pull request', place?.label)
+    if (!answer) return
+    target = answer.target
+    if (answer.change) {
+      const other = await ui.showQuickPick(places, {title:'Explain pull requests with', placeHolder:'The tool you pick reads the code under its own data policy'})
+      if (!other) return
+      place = other
+      await memory?.update('tool', place.label)
+      target = ''
+    }
   }
-  if (!target) return
-  const last = memory?.get('tool')
-  const places = [{label:'Chat in VS Code', description:'Uses the skill in this extension'},
-    ...TERMINAL.map(([label, run]) => ({label, run, description:'In the terminal. Must be installed'})), {label:'Copy the prompt', copy:true}]
-    .sort((a, b) => (b.label === last) - (a.label === last))
-  const place = await ui.showQuickPick(places, {title:'Explain ' + target + ' with', placeHolder:'The tool you pick reads the code under its own data policy'})
-  if (!place) return
-  await memory?.update('tool', place.label)
+  if (!place) {
+    place = await ui.showQuickPick(places, {title:'Explain ' + target + ' with', placeHolder:'Asked once. The tool you pick reads the code under its own data policy'})
+    if (!place) return
+    await memory?.update('tool', place.label)
+  }
+  recent = target
   const what = /^\d+$/.test(target) ? 'PR ' + target : target
   const ask = 'Use the understand-pr skill to explain ' + what + '.'
+  const file = skill && /^[\w.:/\\ ~+-]+$/.test(skill) ? skill : ''
+  const orFile = file && ' If it is not installed, follow ' + file
   if (place.run) {
     const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository to review'}) : ws.workspaceFolders[0]
     if (!folder) return
-    const terminal = ui.createTerminal({name:'PRism · ' + target, cwd:folder.uri})
+    // Claude Code can load this extension as a plugin for one session. Then it need not ask to use the skill or to read its file.
+    const root = place.run === 'claude' && file.match(/^(.+)[/\\]skills[/\\]understand-pr[/\\]SKILL\.md$/)?.[1]
+    // Git Bash on Windows would otherwise turn /prism: into a Windows path.
+    const terminal = ui.createTerminal({name:'PRism · ' + target, cwd:folder.uri, ...(root && {env:{MSYS2_ARG_CONV_EXCL:'/prism:'}})})
     terminal.show()
-    terminal.sendText(place.run + ' "' + ask + (skill && /^[\w.:/\\ ~+-]+$/.test(skill) ? ' If it is not installed, follow ' + skill : '') + '"')
+    terminal.sendText(place.run + (root ? ' --plugin-dir "' + root + '" "/prism:understand-pr ' + what : ' "' + ask + orFile) + '"')
     return
   }
-  if (!place.copy) {
+  if (place.panel) {
+    // https://code.claude.com/docs/en/vs-code-settings: the prompt is filled in, not sent.
+    try { if (await v.env.openExternal(v.Uri.parse(v.env.uriScheme + '://' + CLAUDE + '/open?prompt=' + encodeURIComponent(ask + orFile)))) return } catch {}
+  }
+  if (!place.copy && !place.panel) {
     // Not a documented command. If a version drops it, the prompt is copied instead.
     try { return await commands.executeCommand('workbench.action.chat.open', {query:'/understand-pr ' + target}) } catch {}
   }
-  await v.env.clipboard.writeText(ask)
+  await v.env.clipboard.writeText(fullPrompt(ask, what, skill))
   await ui.showInformationMessage('Prompt copied. Paste it into a chat that can read this repository.')
+}
+
+// The link of a numbered change, from the clone's own remotes. PRism's page reads github.com and gitlab.com only.
+function linkTo(target, remotes = []) {
+  if (/^https:\/\/(github|gitlab)\.com\//.test(target)) return target
+  if (!/^\d+$/.test(target)) return ''
+  const remote = remotes.find(r => r.name === 'upstream') || remotes.find(r => r.name === 'origin')
+  const [, host, repo] = /(github|gitlab)\.com[:/]([\w./-]+?)(?:\.git)?\/?$/.exec(remote?.fetchUrl || '') || []
+  return host ? 'https://' + host + '.com/' + repo + (host === 'github' ? '/pull/' : '/-/merge_requests/') + target : ''
+}
+
+function onPath(program) {
+  const fs = require('node:fs'), path = require('node:path'), windows = process.platform === 'win32'
+  return (process.env.PATH || '').split(path.delimiter).some(dir => path.isAbsolute(dir) && (windows ? ['.exe', '.cmd'] : ['']).some(end => fs.existsSync(path.join(dir, program + end))))
+}
+
+// Opens PRism's own review page, running on this computer, to read beside the explanation. Only that page is contacted.
+const HOME = 'http://localhost:8080/'
+async function page(v, node, {get = fetch, has = onPath, wait = 1000} = {}) {
+  const {window: ui} = v
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  // 'yes' is PRism, 'other' another program, '' nothing.
+  const running = async () => {
+    try { return (await (await get(HOME, {signal:AbortSignal.timeout(2000)})).text()).includes('const LOCAL=true;') ? 'yes' : 'other' } catch { return '' }
+  }
+  const target = listedTarget(node) || recent
+  let state = await running()
+  if (state === 'other') return ui.showWarningMessage('Another program is using port 8080. Stop it, then try again.')
+  if (!state) {
+    const run = has('prism-review') ? 'prism-review serve' : has('docker') ? 'docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism' : ''
+    if (!run) {
+      if (await ui.showInformationMessage('The review page needs Docker, or the prism-review command.', 'How to install')) await v.env.openExternal(v.Uri.parse('https://github.com/prism0101/PRism#run-prism-with-docker'))
+      return
+    }
+    const terminal = ui.createTerminal({name:'PRism · page'})
+    terminal.show(true)
+    terminal.sendText(run)
+    await ui.withProgress({location:v.ProgressLocation.Window, title:'Starting the PRism page'}, async () => {
+      for (let i = 0; i < 90 && !state && terminal.exitStatus === undefined; i++) { await new Promise(done => setTimeout(done, wait)); state = await running() }
+    })
+    if (state !== 'yes') return ui.showWarningMessage('The PRism page did not start. The terminal named "PRism · page" shows why.')
+  }
+  const link = linkTo(target, git(v, v.workspace.workspaceFolders[0])?.remotes)
+  let at = ''
+  if (link) {
+    const call = async body => (await get(HOME + 'api/auth?action=review', {method:'POST', body:JSON.stringify(body), signal:AbortSignal.timeout(5000)})).json()
+    try {
+      // A review can cost model usage, so one from the last ten minutes is opened instead of repeated.
+      const {reviews = []} = await call({do:'list'})
+      const same = reviews.find(r => r.url === link && r.state !== 'failed' && Date.now() - r.created < 600_000)
+      const {id} = same || await call({do:'submit', url:link})
+      if (/^\w+$/.test(id)) at = '#pr/' + id
+    } catch {} // the page itself still opens, and says what it needs
+  }
+  await v.env.openExternal(v.Uri.parse(HOME + at))
 }
 
 exports.activate = context => {
   const vscode = require('vscode')
   const skill = require('node:path').join(context.extensionPath, 'skills', 'understand-pr', 'SKILL.md')
   context.subscriptions.push(vscode.commands.registerCommand('prism.explain', node => explain(vscode, node, context.globalState, skill)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.page', node => page(vscode, node)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.trace', () => trace(vscode)))
 }
 exports.trace = trace
 exports.explain = explain
+exports.page = page
+exports.linkTo = linkTo
