@@ -13,18 +13,29 @@ No binary, PRism account or extra API key. The extension is one readable file, [
 
 [Install PRism from the Marketplace](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr). Open a clone of the repository, then do one of these:
 
-- Run **PRism: Explain a Pull Request** from the Command Palette and enter a number, URL, branch or route.
+- Run **PRism: Explain a Pull Request** from the Command Palette, or from the **…** menu in Source Control. Type a number, link, branch or route and press Enter. On a feature branch, its name is already filled in.
 - With [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github) installed, right-click a pull request in its list and choose the same command.
 
-Then pick where the answer should appear. Your last choice is offered first.
+The first time, pick where the answer should appear. PRism remembers it, so next time the explanation starts right away. To change it, use the gear in the box where you type the number.
 
 | Choice | What happens |
 | --- | --- |
 | Chat in VS Code | Opens chat with `/understand-pr` and the skill in this extension. Needs Copilot or a model you added |
-| Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCode | Opens a terminal and starts that tool with one sentence. It must be installed |
-| Copy the prompt | For any other chat that can read the repository |
+| Claude Code panel | Shown if you have Claude's extension. Fills in the request; you press Enter. VS Code asks once to open the link, and Claude may ask to read PRism's skill file. Allowing that one read is enough |
+| Claude Code in the terminal | Starts it with this extension's skill loaded, so it does not ask to read files elsewhere |
+| Codex, Gemini CLI, Copilot CLI, OpenCode | Opens a terminal and starts that tool with one sentence. It must be installed |
+| Copy the prompt | Copies the full instructions, for any other chat that can read the repository |
 
-PRism sends nothing itself. The tool you pick reads the code under its own data policy. Without the extension, [install the skill](../plugins/prism/README.md) and ask in your chat.
+PRism sends nothing to the internet itself. The tool you pick reads the code under its own data policy. The answer ends with questions you can ask next: reply with a letter, a step number or your own question. Without the extension, [install the skill](../plugins/prism/README.md) and ask in your chat.
+
+## Compare with the review page
+
+**PRism: Open Review Page on This Computer** opens PRism's own page at http://localhost:8080 in your browser, on the change you last explained. Read its before-and-after code, automatic checks and pre-merge list beside the explanation in your chat.
+
+- It needs [Docker](https://docs.docker.com/get-started/get-docker/) or the [`prism-review` command](https://github.com/prism0101/PRism#install-the-command-without-a-clone). The first time, Docker downloads about 4 MB.
+- It runs in a terminal named **PRism · page**. Close that terminal to stop it and delete its reports.
+- The extension talks only to that page. The page reads the change from github.com or gitlab.com. For private repositories or AI explanations, [start it yourself with your keys](https://github.com/prism0101/PRism#3-add-private-repositories-or-ai-explanations); the command then uses the page that is already running.
+- For a branch or route there is no link to open, so it shows the start page.
 
 ## Trace callers from the cursor
 
@@ -64,6 +75,6 @@ If the `code` command is missing, use **Extensions: Install from VSIX...** in th
 
 ## Test it
 
-Run `node --test vscode/extension.test.js` from PRism's root. The explain command was also clicked through in VS Code 1.151 on Linux, up to the sign-in of the chat, with a stand-in for GitHub's list. Tracing from the cursor has only been tested against a simulated editor.
+Run `node --test vscode/extension.test.js` from PRism's root. The explain and review page commands were also clicked through in VS Code 1.151 on Linux, with stand-ins for GitHub's list and Claude's panel. A full explanation has been run on Windows with version 0.3.0. Tracing from the cursor has only been tested against a simulated editor.
 
  For manual QA, try an unfamiliar PR before reading the author's explanation. Record the first incorrect or missing hop, the source line that corrects it and whether you could predict a test outcome. Remove private details before sharing feedback.

@@ -38,6 +38,8 @@ We checked a sample of cited lines and the main claims against the source. We di
 
 The script is plain shell rather than part of the Go tool, so that the skill still needs no binary and can be read in a minute.
 
+**A document can be wrong.** On PRism #21, a reviewer's run repeated the seven-day limit from our own decision record, although the code did not keep it. The skill now tells the model to follow each stated limit or guarantee through the code. We compared four runs with the old text and four with the new one, in a clone without these notes. All eight found the problem, so this does not show that the new text finds more. The new text listed it as the first question four times, the old one twice. On [requests #6667](https://github.com/psf/requests/pull/6667), two runs of each put a client certificate shared between sessions first.
+
 ## Any AI tool
 
 The skill follows the open [Agent Skills](https://agentskills.io/specification) format and fetches changes with plain Git, so it is not tied to one assistant or code host. There is one copy, in `plugins/prism/skills/understand-pr`. Short pointer files with the same name used to sit in `.agents/skills` and `.claude/skills`. An installer for other tools took those instead of the real skill, so they are gone, and a test keeps it that way.
