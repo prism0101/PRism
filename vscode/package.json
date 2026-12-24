@@ -1,0 +1,40 @@
+{
+  "name": "prism-request-trace",
+  "displayName": "PRism · Trace a request",
+  "description": "Follow callers and implementations in a checked-out pull request.",
+  "publisher": "prism-local",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "prism.trace",
+        "title": "PRism: Trace Request from Cursor"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "prism.trace",
+          "when": "resourceScheme == file",
+          "group": "navigation@90"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test extension.test.js"
+  }
+}

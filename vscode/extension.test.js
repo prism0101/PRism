@@ -1,0 +1,61 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {trace} = require('./extension')
+function mock(picks) {
+  const uri = {scheme:'file',path:'src/lib.rs'}
+  const node = line => ({name:'handler',uri,selectionRange:{start:{line}}})
+  const v = {
+    Range:class {constructor(start){this.start=start}},
+    workspace:{isTrusted:true,getWorkspaceFolder:u=>u.outside?undefined:{uri},asRelativePath:u=>u.path},
+    window:{
+      activeTextEditor:{document:{uri},selection:{active:{line:50}}},
+      showQuickPick:async options=>{
+        const choice=picks.shift()
+        return typeof choice==='string'?options.find(o=>o.dir===choice):options[choice]
+      },
+      showTextDocument:async (_,opts)=>v.visits.push(opts.selection.start.line),
+      showInformationMessage:async (_,opts)=>{if(opts?.modal)return v.confirm},
+      showWarningMessage:async msg=>v.warning=msg
+    },
+    commands:{executeCommand:async name=>{
+      if(name==='vscode.prepareCallHierarchy') return [node(50)]
+      if(name==='vscode.provideIncomingCalls')return [{from:node(10),fromRanges:[{start:{line:14}}]}]
+      if(name==='vscode.provideOutgoingCalls')return [{to:node(90),fromRanges:[{start:{line:55}},{start:{line:57}}]}]
+      if(name==='vscode.executeDefinitionProvider')return [{targetUri:{...uri,outside:true},targetRange:{start:{line:6}}},{uri,range:{start:{line:7}}}]
+      throw Error(name)
+    }},
+    env:{clipboard:{writeText:async text=>v.text=text}},visits:[],confirm:'Copy'
+  }
+  return v
+}
+test('trace caller, return to selection, choose second outbound call site',async()=>{
+  const v=mock(['in',0,6,'out',1,'copy'])
+  await trace(v)
+  assert.deepEqual(v.visits,[10,50,90])
+  assert.deepEqual(v.text.match(/lib.rs:\d+/g),[11,15,51,58,91].map(n=>'lib.rs:'+n))
+  assert.ok(!v.text.includes('\n'))
+})
+test('definition stays in folder and cancelling preview leaves clipboard alone',async()=>{
+  const v=mock(['def',0,'copy'])
+  v.confirm=undefined
+  await trace(v)
+  assert.deepEqual(v.visits,[7])
+  assert.equal(v.text,undefined)
+})
+test('no provider and failed provider leave navigation intact',async()=>{
+  const v=mock(['in','out'])
+  let runs=0
+  v.commands.executeCommand=async()=>{if(++runs===1)return [];throw Error('failure')}
+  await trace(v)
+  assert.match(v.warning,/provider failed/)
+  assert.deepEqual(v.visits,[])
+})
+test('untrusted workspaces and unsafe filenames cannot populate the clipboard',async()=>{
+  for(const trusted of [true,false]){
+    const v=mock(['copy'])
+    v.workspace.isTrusted=trusted
+    v.window.activeTextEditor.document.uri.path='a\nb'
+    await trace(v)
+    assert.equal(v.text,undefined)
+  }
+})
