@@ -56,13 +56,13 @@ See [PR review skill](.agents/skills/prism-review/SKILL.md).
 6. Report exactly which checks ran and their outcomes. Do not claim readiness from unrun checks. Open a PR for review; never merge or deploy without explicit authorization.
 See [development skill](.agents/skills/prism-development/SKILL.md).
 
-## Codex and Claude Code collaboration
-Both tools are equal contributors: either can plan, implement, test or independently review. AGENTS.md is the single source of truth; keep tool-specific entry points thin.
+## Collaboration across AI tools
+Any authorized assistant can plan, implement, test or independently review. Keep client entry points thin. Use this file for repository instructions. For an in-chat walkthrough of a PR, MR or diff, use [understand-pr](plugins/prism/skills/understand-pr/SKILL.md). If no tools are available, work only from the supplied evidence.
 - Before starting, inspect current branch, base commit, working tree and open issues/PRs. Never assume another agent's chat or local state is available.
 - Coordinate tasks in GitHub issues/PRs. Agree on scope and ownership before editing; use separate branches and separate working directories/worktrees for concurrent tasks. Do not edit another contributor's branch, force-push, reset or overwrite their work without permission.
 - For sequential handoffs, record the issue/PR link, current head SHA, objectives, changed files, decisions, exact test commands/results, open risks and next steps in the PR description or a comment. Never put secrets or private data in handoffs.
 - For independent review, inspect the actual diff at the handoff SHA and verify evidence rather than assuming the previous agent's summary is correct. Recheck if the head changes. Return findings with severity, confidence and evidence; the author addresses them on the author branch.
-- Keep the roles interchangeable: Codex may implement and Claude review, Claude may implement and Codex review, or both may implement independent scoped tasks. Do not create autonomous agent-to-agent execution or shared credentials.
+- Keep the roles interchangeable: one tool can implement and another review, or each can own an independent scope. Do not create autonomous agent-to-agent execution or shared credentials.
 - Human maintainers decide when to merge. Agents must not bypass checks or silently self-approve.
 - Preserve truthful AI contribution attribution in commit messages. When Codex materially contributes, include `Co-authored-by: Codex <noreply@openai.com>`; preserve other contributors' existing attribution. Do not add a co-author for work they did not contribute to, and do not grant repository permissions merely to credit a contributor.
 

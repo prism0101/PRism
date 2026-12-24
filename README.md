@@ -24,7 +24,7 @@
 
 Follow one request from its entry point to the changed function and back to the caller. See what each argument carries, how failures propagate and which test would catch a regression.
 
-**Start in your chat, without a binary.** [Install the skill](#understand-a-pr-in-your-chat), or [explore a real Rust request](https://prism.deepak.live/#trace) without signing in.
+**Start in your chat, without a binary.** [Choose your AI tool](#understand-a-pr-in-your-chat), or [explore a real Rust request](https://prism.deepak.live/#trace) without signing in.
 
 <p align="center">
   <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer.gif" width="800" alt="Captioned walkthrough of a PRism review: code before and after, the concept behind it, production risks and a pre-merge checklist"></a>
@@ -34,25 +34,19 @@ Follow one request from its entry point to the changed function and back to the 
 
 ## Understand a PR in your chat
 
-No binary needed, and not tied to one AI tool. Follow a request from its route to the changed code, in the assistant you already use.
+[Copy a review prompt](https://prism.deepak.live/#chat) into an approved chat or use the [standalone skill](plugins/prism/skills/understand-pr/SKILL.md). Give it a PR, MR or local change it can read. Without repository access, paste a sanitized diff and relevant callers. Ask “What happens if the client retries this request?”
 
-Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and others:
+| Tool | After [setup](plugins/prism/README.md) |
+| --- | --- |
+| Claude Code | `/prism:understand-pr 128` |
+| Codex | `$understand-pr 128` |
+| Gemini CLI | “Use the understand-pr skill to trace PR 128.” |
+| Cursor, GitHub Copilot, OpenCode | “Use the understand-pr skill to trace PR 128.” |
+| ChatGPT, Gemini web or a local chat | Paste the prompt and approved context. No installation required. |
 
-```
-npx skills add sredeepak/PRism --skill understand-pr
-```
+Full detail is the default. Add `--brief` for a shorter review. Ask about any numbered step and verify the cited lines. Try the [VS Code prototype](vscode/README.md) to inspect callers yourself or read [how we tested request tracing](docs/decisions/0010-request-flow-in-chat.md).
 
-Then ask: `Use the understand-pr skill to explain PR 128`. In Claude Code:
-
-```
-/plugin marketplace add sredeepak/PRism
-/plugin install prism@prism
-/prism:understand-pr 128
-```
-
-Full detail is the default; add `--brief` for less. Then ask about any numbered step. For other chats and what has been tried, see [the guide](https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md) and [how we tested request tracing](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md). To step through callers in the editor yourself, try the [VS Code prototype](vscode/README.md).
-
-This is new and needs feedback from real reviews.
+Your chat handles the code under its own data policies. The separate hosted review and CLI model integrations support Claude and Gemini.
 
 ## Before you run PRism
 
@@ -231,22 +225,23 @@ Design choices are recorded in [docs/decisions](docs/decisions/0001-offline-mvp.
 ## Working with AI
 
 <details>
-<summary>Codex, Claude Code, Copilot and Cursor</summary>
+<summary>Codex, Claude Code, Gemini CLI, Copilot and Cursor</summary>
 
 Read [AGENTS.md](AGENTS.md) before contributing. Reusable skills:
 - [PRism development](.agents/skills/prism-development/SKILL.md)
 - [PR review](.agents/skills/prism-review/SKILL.md)
 
-Codex and Claude Code are first-class contributors with shared instructions, not separate product architectures.
+All clients share the same contribution rules.
 
 | Tool | Project instructions | Skill invocation |
 | --- | --- | --- |
 | Codex | [AGENTS.md](AGENTS.md) | `$prism-development`, `$prism-review` |
 | Claude Code | [CLAUDE.md](CLAUDE.md) imports AGENTS.md | `/prism-development`, `/prism-review` |
+| Gemini CLI | [GEMINI.md](GEMINI.md) imports AGENTS.md | Ask for the skill by name |
 
-Start either tool from the repository root. Skill discovery depends on client/version and configuration; if a skill is unavailable, ask the tool to read the canonical file explicitly.
+Start your tool from the repository root. Skill discovery depends on client/version and configuration; if a skill is unavailable, ask the tool to read the canonical file explicitly.
 
-For concurrent work, use separate issue scopes, branches and working directories. For handoffs, record the PR, head SHA, changed files, decisions, test evidence and remaining work. Either tool may implement or review, and a human maintainer decides when to merge.
+For concurrent work, use separate issue scopes, branches and working directories. For handoffs, record the PR, head SHA, changed files, decisions, test evidence and remaining work. Any tool may implement or review, and a human maintainer decides when to merge.
 
 The repository also includes entry-point instructions for Copilot and Cursor.
 

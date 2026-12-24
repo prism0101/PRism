@@ -1,72 +1,66 @@
 # PRism in your chat
 
-Pull requests explained for humans, not agents.
+Follow a request from a route, command or job to the changed code and back. Ask about a numbered step without leaving the conversation. Choose the workflow your client supports.
 
-A skill that explains a pull request in the AI tool you already use. It follows a request from its entry point (a route, command or job) to the code that changed and back out, then explains each changed function and argument. There is no binary to install. The plugin is [one text file of instructions](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md) and [a short shell script](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/scripts/check-citations.sh) that checks its citations. You can read both first.
+## Any chat that accepts text
 
-## Install
+1. [Choose a focus and copy the prompt](https://prism.deepak.live/#chat), or copy the instructions below the metadata in [SKILL.md](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md).
+2. Paste into an approved chat, such as ChatGPT, Gemini, Copilot Chat, Cursor, Claude or a local model. Add a question like “What happens if the payment times out and the client retries?”
+3. Provide a GitHub PR, GitLab MR or local change if the chat has access. Otherwise paste a sanitized diff and the relevant caller and tests. A private URL alone grants no access.
+4. Check the cited lines. If the route is missing, supply the handler or registration code and ask the chat to continue from there.
 
-The skill is not tied to one AI tool, model, programming language or code host. It follows the open [Agent Skills](https://agentskills.io) format.
+The prompt picker works without sign-in and takes no code. Your chat's permissions and data policies apply. No PRism binary or additional model key is required.
 
-### Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and others
+## Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and others
 
-Run this in the repository you review, and pick your tools when asked:
+Inspect the skill first. Then run this in the repository you review, and pick your tools when asked:
 
-```
+```bash
 npx skills add sredeepak/PRism --skill understand-pr
 ```
 
-[`skills`](https://github.com/vercel-labs/skills) is an open source installer by Vercel. It needs Node.js and reports installs unless `DISABLE_TELEMETRY=1` is set. To do without it, copy the whole [understand-pr folder](https://github.com/sredeepak/PRism/tree/main/plugins/prism/skills/understand-pr) to `~/.agents/skills/understand-pr`, which many tools read, or to the skills folder your tool documents.
+[`skills`](https://github.com/vercel-labs/skills) is an open source installer by Vercel. It needs Node.js and reports installs unless `DISABLE_TELEMETRY=1` is set. To do without it, copy the whole folder from a PRism clone on macOS or Linux:
 
-### Claude Code
+```bash
+mkdir -p ~/.agents/skills
+cp -R plugins/prism/skills/understand-pr ~/.agents/skills/
+```
+
+Restart the client in the project you want to review.
+
+- Codex — `$understand-pr 128`
+- Gemini CLI — check `gemini skills list --all`, then ask “Use the understand-pr skill to trace the current branch against main.”
+- Other clients with skill support — put the same folder in their documented skill directory. If discovery fails, paste the instructions directly.
+
+## Claude Code
 
 ```
 /plugin marketplace add sredeepak/PRism
 /plugin install prism@prism
 ```
 
-### Any other chat
+Start a new session and use `/prism:understand-pr 128`. Replace 128 with your own PR number or URL.
 
-Paste the text of [SKILL.md](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md), then the diff. Without access to the repository it can explain the diff, but not trace who calls the code or check its citations.
+## Review depth and verification
 
-## Use
+Detailed tracing is the default (`--detail`). Add `--brief` for the flow and pre-merge checks. Ask about a specific function, error path, data change or test. When available, existing editor definitions and call hierarchy can help verify callers.
 
-From a clone of the repository, give a PR number, URL or branch:
+The instructions ask the assistant to stay read-only, flag missing evidence and avoid posting or approving. Enforce permissions in your own client. Model responses and tool access vary.
 
-| Tool | Type |
-|---|---|
-| Claude Code | `/prism:understand-pr 128` |
-| Codex | `$understand-pr 128` |
-| Any other | `Use the understand-pr skill to explain PR 128` |
-
-Full detail is the default. Add `--brief` for the flow and the questions to settle before approving. Then ask about any numbered step.
-
-### What has been tried
+## What has been tried
 
 | Tool | Result |
 |---|---|
-| Claude Code, terminal | Ten runs on real pull requests |
+| Claude Code, terminal | Runs on six real pull requests, including three with this version |
 | Codex CLI, Gemini CLI, OpenCode | Each finds the installed skill. No full explanation has been run with a GPT or Gemini model yet |
 | Cursor, GitHub Copilot | The installer puts the files in place. Not opened in the tool |
 | Plain instructions, with a smaller Claude model | Worked, including the citation check |
-| Pasted diff, no repository | Worked, and marked what it could not trace |
+| Pasted diff, no repository | Worked with a Claude model, and marked what it could not trace |
 
-Pull requests were fetched from GitHub. GitLab, Azure DevOps and Bitbucket use the commands in the skill but have not had a full run. Neither has Windows, where the citation check needs the shell that comes with Git. Quality depends on the model you choose. [Tell us](https://github.com/sredeepak/PRism/issues) how it does in yours.
+GitLab, Azure DevOps, Bitbucket and Windows have not had a full run. On Windows the citation check needs the shell that comes with Git. [Tell us](https://github.com/sredeepak/PRism/issues) how it does in your tool.
 
-### Better call information
+## Citation checks
 
-In Claude Code, if a [code intelligence plugin](https://code.claude.com/docs/en/plugins/code-intelligence) is installed and the PR is already checked out, the skill also uses its call information.
-
-## The citation check
-
-Before answering, the skill runs a script that looks up each cited line in Git, at the PR's commit, and compares it with the text it was cited for. The answer ends with the count. The script needs only Git and a shell, reads nothing but the repository's history, and sends nothing. In Claude Code this one script runs without a prompt. Other tools may ask first.
-
-It catches made-up files and wrong line numbers. It does not catch a wrong explanation of a real line, or a citation the model left off its list.
-
-## What it does not do
-
-- It does not run, build or check out the PR's code, post comments, or approve.
-- It is written by a model, so open the cited lines for anything that matters to your decision.
-- Your code goes to the model provider your chat already uses. PRism adds no service of its own.
+With a trusted installation, shell permission and the relevant commits in local Git, the skill uses [check-citations.sh](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/scripts/check-citations.sh) to compare cited text against committed lines. Inspect it before use. It cannot verify the interpretation. Copy only SKILL.md for a text-only workflow. Without the helper, expect a disclosure that the script did not run.
 
 Read [Decision 0010 — Follow the request, in chat](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md) for the test results and limitations.

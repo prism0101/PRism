@@ -33,6 +33,7 @@ test('trace caller, return to selection, choose second outbound call site',async
   await trace(v)
   assert.deepEqual(v.visits,[10,50,90])
   assert.deepEqual(v.text.match(/lib.rs:\d+/g),[11,15,51,58,91].map(n=>'lib.rs:'+n))
+  assert.match(v.text,/ask for a redacted diff/)
   assert.ok(!v.text.includes('\n'))
 })
 test('a caller list with only tests says so and can search by name',async()=>{
