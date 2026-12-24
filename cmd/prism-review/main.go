@@ -34,7 +34,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("prism-review", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	format := fs.String("format", "markdown", "output format: markdown or json")
-	learn := fs.Bool("learn", false, "add learning notes to the Markdown report (on for --level beginner; JSON always has them)")
+	detail := fs.Bool("detail", true, "include available learning notes in the Markdown walkthrough by default")
+	learn := fs.Bool("learn", false, "legacy override for --detail (JSON always includes available notes)")
 	level := fs.String("level", "", "who the model explains to: "+strings.Join(prism.Levels, ", ")+" (default "+prism.Intermediate+"); it does not change the risks it is asked for")
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
 	modelName := fs.String("model", "", "send the redacted change to this Claude or Gemini `model`")
@@ -84,10 +85,17 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return fail(fmt.Errorf("unknown effort %q", *effort))
 	}
 
-	if *level == prism.Beginner {
-		chosen := false // an explicit --learn=false still wins
-		fs.Visit(func(f *flag.Flag) { chosen = chosen || f.Name == "learn" })
-		*learn = *learn || !chosen
+	// Preserve explicit legacy level and learn flags for existing scripts.
+	var hasLearn, hasDetail bool
+	fs.Visit(func(f *flag.Flag) {
+		hasLearn = hasLearn || f.Name == "learn"
+		hasDetail = hasDetail || f.Name == "detail"
+	})
+	if !hasLearn {
+		*learn = *detail
+		if !hasDetail && *level != "" {
+			*learn = *level == prism.Beginner
+		}
 	}
 
 	var earlier *prism.Review

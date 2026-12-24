@@ -2,7 +2,7 @@
   <img src="docs/assets/prism-banner.svg" width="100%" alt="PRism — Understand. Learn. Verify. Merge.">
 </p>
 
-<h1 align="center">PRism · Pull request reviews for humans</h1>
+<h1 align="center">Understanding PRs for humans, not for agents.</h1>
 
 <p align="center">
   <a href="https://github.com/sredeepak/PRism/actions/workflows/test.yml"><img alt="Tests on main" src="https://github.com/sredeepak/PRism/actions/workflows/test.yml/badge.svg?branch=main"></a>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://prism-review-demo.vercel.app/"><strong>Try the interactive demo</strong></a> ·
+  <a href="https://prism.deepak.live/"><strong>Try the interactive demo</strong></a> ·
   <a href="#before-you-run-prism">Privacy &amp; trust</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
@@ -22,7 +22,9 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-PRism turns a pull request diff into a review you can check against the code. See what changed, follow the evidence behind a finding, and decide what to test before merging. It works with changes written by people or AI.
+Follow one request from its entry point to the changed function and back to the caller. See what each argument carries, how failures propagate and which test would catch a regression.
+
+**Start without a PRism binary.** Use [the chat skill or VS Code prototype](vscode/README.md) with an approved checkout. Try `/prism-trace --detail POST /path` in Claude Code or `$prism-trace POST /path` in Codex after setup. Keep asking questions in the same thread. [Explore a real Rust request](https://prism.deepak.live/#trace) without signing in.
 
 <p align="center">
   <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer.gif" width="800" alt="Captioned walkthrough of a PRism review: code before and after, the concept behind it, production risks and a pre-merge checklist"></a>
@@ -52,8 +54,8 @@ The CLI reads changes without executing the proposed code, posting comments, app
 3. **Try the built binary with networking disabled.** From the repository root, run the following commands with the synthetic input.
 
 ```bash
-./prism-review --learn examples/payment-client
-./prism-review --learn --model-response examples/payment-client/model-response.json examples/payment-client
+./prism-review --detail examples/payment-client
+./prism-review --detail --model-response examples/payment-client/model-response.json examples/payment-client
 ```
 
 Both commands should produce a report. Compare the findings with the [diff](examples/payment-client/change.diff) and the [hand-written response](examples/payment-client/model-response.json). The duplicate-charge scenario comes from that file. Running offline shows whether this example needs connectivity. To check attempted connections, inspect your environment's network logs.
@@ -70,7 +72,7 @@ Use Bash on Linux, macOS or Windows via WSL. See [setup and version checks](docs
 git clone https://github.com/sredeepak/PRism.git
 cd PRism
 go build -o prism-review ./cmd/prism-review
-./prism-review --learn examples/payment-client
+./prism-review --detail examples/payment-client
 ```
 
 **Check your result.** Look for the disabled certificate check in `app/payments.py` and the dropped column in the SQL migration. The sample integration check belongs to a different commit, so it cannot confirm this revision.
@@ -94,39 +96,27 @@ go build -o prism-review ./cmd/prism-review
 This is an illustrative walkthrough. To see the full report with the [hand-written model response](examples/payment-client/model-response.json), run the following command locally.
 
 ```bash
-./prism-review --learn --model-response examples/payment-client/model-response.json examples/payment-client
+./prism-review --detail --model-response examples/payment-client/model-response.json examples/payment-client
 ```
 
 The rules-only run flags patterns such as `verify=False`. The duplicate-charge scenario comes from the recorded response. The distinction matters when deciding which claims to verify.
 
 For a finished report, see the [Redis caching example](examples/product-cache/review.md). It covers the code before and after, the trade-offs, the concept behind the change, what could go wrong in production, and what to check before merging. Its explanations are also hand-written, not real model output.
 
-### Choose how much is explained
+### Detail by default
 
-`--level` sets who the explanations are for. Compare the same change written for a [beginner](examples/product-cache/review.beginner.md), [intermediate](examples/product-cache/review.md) and [expert](examples/product-cache/review.expert.md) reader:
-
-```bash
-./prism-review --level beginner --model-response examples/product-cache/model-response.beginner.json examples/product-cache
-```
-
-| Level | Best if you |
-| --- | --- |
-| `beginner` | are new to this kind of system. Adds a list of terms and turns on learning notes. |
-| `intermediate` | are new to this code. This is the default. |
-| `expert` | know the patterns and want only what is easy to miss. |
-
-The level changes how things are explained. Separate model runs can still pick different risks, so to give another reader the same ones, save the first review with `--format json` and add `--same-risks-as first.json`. PRism then keeps every risk and finding and only accepts new wording. Hosted reviews do this for you. Levels need a model or a saved response.
+The chat skill follows the request end to end where the source supports it. Use `--brief` to shorten its answer. The optional Go CLI works from the supplied diff and includes available learning notes in Markdown by default. `--detail=false` omits those notes. It cannot infer a full call graph from a diff alone. Existing `--level` and `--learn` options remain for compatibility. JSON output is unchanged.
 
 ## Review a GitHub pull request
 
 ```bash
-./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
+./prism-review --detail https://github.com/OWNER/REPO/pull/NUMBER
 ```
 
-This only reads: PRism never comments, approves or merges. Public repositories need no token, but GitHub limits anonymous use. To review a public PR anonymously even if your shell has tokens set, use `env -u GH_TOKEN -u GITHUB_TOKEN ./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER`. For private ones, set `GH_TOKEN`. The simplest source is the `gh` CLI:
+This only reads: PRism never comments, approves or merges. Public repositories need no token, but GitHub limits anonymous use. To review a public PR anonymously even if your shell has tokens set, use `env -u GH_TOKEN -u GITHUB_TOKEN ./prism-review --detail https://github.com/OWNER/REPO/pull/NUMBER`. For private ones, set `GH_TOKEN`. The simplest source is the `gh` CLI:
 
 ```bash
-GH_TOKEN=$(gh auth token) ./prism-review --learn https://github.com/OWNER/REPO/pull/NUMBER
+GH_TOKEN=$(gh auth token) ./prism-review --detail https://github.com/OWNER/REPO/pull/NUMBER
 ```
 
 A fine-grained token with read access to pull requests, contents and commit statuses is narrower, but GitHub does not let it read check runs in private repositories, so the review reports them as a gap.
@@ -136,7 +126,7 @@ Only github.com is supported. If GitHub says a diff is too large, use a local di
 ## Review a GitLab merge request
 
 ```bash
-./prism-review --learn https://gitlab.com/GROUP/PROJECT/-/merge_requests/NUMBER
+./prism-review --detail https://gitlab.com/GROUP/PROJECT/-/merge_requests/NUMBER
 ```
 
 Public projects need no token. For private ones, set `GITLAB_TOKEN` to a token with the `read_api` scope. Self-managed GitLab is not supported.
@@ -154,7 +144,7 @@ Use this when the change is not on github.com, or its diff is too large for GitH
 3. **Save the report.** After the preparation step, run these commands in the same shell.
 
 ```bash
-./prism-review --learn --expect-head "$HEAD_SHA" "$REVIEW_DIR" > "$REVIEW_DIR/review.md"
+./prism-review --detail --expect-head "$HEAD_SHA" "$REVIEW_DIR" > "$REVIEW_DIR/review.md"
 printf 'Open %s/review.md in your editor\n' "$REVIEW_DIR"
 ```
 
@@ -180,7 +170,7 @@ For Gemini, set `GEMINI_API_KEY` instead. On its free tier, [Google may use your
 Replace `MODEL_NAME` with an ID from the [Claude](https://platform.claude.com/docs/en/about-claude/models/overview) or [Gemini](https://ai.google.dev/gemini-api/docs/models) model list. `--effort` trades cost for depth.
 
 ```bash
-./prism-review --learn --level intermediate --model MODEL_NAME examples/payment-client
+./prism-review --detail --model MODEL_NAME examples/payment-client
 ```
 
 If the call fails, you still get the rules-based review, with the reason under its limitations.
@@ -202,7 +192,7 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub or GitLab | Not implemented |
-| Explanations for beginner, intermediate and expert readers | Implemented, tested against a fake server only |
+| Request tracing in chat and VS Code | Source prototype with mocked editor tests |
 | Diagrams, questions about a change | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 

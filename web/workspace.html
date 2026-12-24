@@ -284,7 +284,7 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <div class="head"><h1>What do you need to understand?</h1><p class="muted">Paste a pull request. PRism explains the change, its trade-offs and what to verify before you merge.</p></div>
 <div class="box ask">
 <div class="pad"><form id="generate"><label for="url">GitHub pull request or GitLab merge request URL</label>
-<div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><select id="level" aria-label="Explain for"></select><button class="btn primary" id="start">Review</button></div>
+<div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><button class="btn primary" id="start">Review</button></div>
 <p class="muted"><small>Public pull requests only. <button type="button" class="link" id="local">Review private code on your computer</button><span class="dot"> · </span><button type="button" class="link" popovertarget="data">How your data is used</button></small></p></form>
 <div id="data" class="pop" popover><b>How your data is used</b><p id="terms">PRism reviews public pull requests only.</p></div>
 <div class="try"><b>Or try a public one:</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
@@ -316,7 +316,6 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <div class="head"><h1>Settings</h1><p class="muted">Saved in this browser.</p></div>
 <div class="box"><fieldset><legend>Theme</legend><p class="muted">Choose how PRism looks. System follows your computer.</p><div class="themes" id="themes"></div></fieldset></div>
 <div class="box gap"><fieldset><legend>Accent color</legend><p class="muted">Used for buttons, links and highlights.</p><div class="accents" role="group" aria-label="Accent color" style="padding:4px"></div></fieldset></div>
-<div class="box gap"><fieldset><legend>Explain changes for</legend><p class="muted" style="margin-bottom:12px">The reader level used for new reviews. Every level shows the same risks.</p><div class="seg" id="mylevel" role="group" aria-label="Reader level"></div></fieldset></div>
 </section>
 <section id="report" hidden>
 <div class="row spread head"><div><h1 id="r-title"></h1><div class="row meta muted" id="r-meta" style="margin-top:8px;flex-wrap:wrap"></div></div><div class="row" id="r-do" style="flex-wrap:wrap"><button class="btn" data-do="jira"><svg class="brandmark"><use href="#b-jira"/></svg>Create ticket</button><button class="btn" data-do="slack"><svg class="brandmark"><use href="#b-slack"/></svg>Notify team</button><a class="btn" id="pm-open" href="#briefs">Decision brief</a><button class="btn" id="r-save"><svg><use href="#i-down"/></svg>Download brief</button></div></div>
@@ -329,7 +328,7 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <div class="split">
 <div class="box"><header class="row spread"><span class="path" id="path"></span><div class="seg" id="modes" role="group" aria-label="Code view"></div></header>
 <div role="region" aria-label="Code excerpt"><div class="code" id="code"></div></div></div>
-<div class="box"><header class="row spread"><span id="for">Explain for</span><div class="seg" id="levels" role="group" aria-labelledby="for"></div></header>
+<div class="box"><header class="row spread"><b>Implementation details</b></header>
 <div id="detail" role="tabpanel" aria-live="polite"></div>
 <div class="row spread foot"><button class="btn" id="back">Previous</button><small class="muted" id="where"></small><button class="btn primary" id="next"></button></div></div>
 </div>
@@ -360,7 +359,6 @@ function setAccent(name,keep=true){
   document.documentElement.dataset.accent=name;if(keep)try{localStorage.setItem('prism-accent',name)}catch{}
   for(const b of document.querySelectorAll('.accents button'))b.setAttribute('aria-pressed',b.dataset.name===name);
 }
-const LEVELS=['Beginner','Intermediate','Expert'];
 const STEPS=[['Walkthrough','code'],['Risk','warn'],['Learn','book'],['Checklist','check']];
 // Each note is [heading, explanation, callout title, callout text]. The line it cites and the risk stay the same at every level.
 const reviews=[
@@ -401,8 +399,7 @@ notes:[[
 ['Bound the retry by what is known','Retry only responses known to be safe, with a stable key per charge intent. If the outcome is ambiguous, query the charge before sending again.','Also check this line','verify=False allows interception of payment traffic. If a private CA is the reason, pass its bundle instead.']]],
 tasks:['Confirm the gateway deduplicates repeated attempts for one order.','Restore certificate verification and test an invalid certificate.','Check that no deployed reader still depends on legacy_ref before the SQL migration drops it.']}];
 reviews.forEach(r=>{r.done=new Set;r.line=r.lines[1];r.sample=true;r.source='https://github.com/sredeepak/PRism/blob/main/examples/'+r.id+'/change.diff'});
-let own=0,current=reviews[0],step=0,mode=0,filter=0,level=1;
-try{level=Math.max(0,LEVELS.indexOf(localStorage.getItem('prism-level')||'Intermediate'))}catch{}
+let own=0,current=reviews[0],step=0,mode=0,filter=0;
 
 const count=(r,op)=>r.diff.filter(x=>x[0]===op).length;
 const badge=r=>'<span class="badge '+r.tone+'">'+icon('warn')+r.status+'</span>';
@@ -424,7 +421,7 @@ function lists(){
 
 }
 function render(){
-  const r=current,at=r.lines[step],note=step<3&&r.notes[level][step];
+  const r=current,at=r.lines[step],note=step<3&&r.notes[1][step];
   $('title').textContent=r.title;
   $('meta').innerHTML=badge(r)+'<span>'+r.area+'</span><span aria-hidden="true">·</span><span>'+changes(r)+' in the excerpt below</span>';
   $('impact').textContent=r.impact;$('advice').textContent=r.advice;
@@ -432,7 +429,6 @@ function render(){
   $('src').href=r.source;
   choices('tabs',STEPS.map(([n,i],k)=>icon(i)+n+(k===3?' <span class="count">'+r.done.size+'/'+r.tasks.length+'</span>':'')),step,i=>{step=i;mode=0;render()},'aria-selected');
   choices('modes',['Diff','Before','After'],mode,i=>{mode=i;render()});
-  choices('levels',LEVELS,level,setLevel);
   let before=r.start,after=r.start;
   $('code').innerHTML=r.diff.map(line=>{
     const op=line[0],num=op==='-'||mode===1?before:after;
@@ -442,11 +438,10 @@ function render(){
     return '<div class="ln '+(hit?'hit':mode?'':op==='+'?'add':op==='-'?'del':'')+'"><i>'+num+'</i>'+(mode?'':'<u>'+op+'</u>')+'<span>'+paint(line.slice(1))+'</span></div>'}).join('');
   $('detail').innerHTML=note?
     '<span class="badge'+(step===1?' '+r.tone:'')+'">Line '+at+'</span><h3>'+note[0]+'</h3><p>'+note[1]+'</p><div class="note"><b>'+note[2]+'</b>'+note[3]+'</div>'+
-    (level===0&&step===0?'<dl class="terms">'+r.terms.map(([t,d])=>'<dt>'+t+'</dt><dd>'+d+'</dd>').join('')+'</dl>':''):
+    (step===0?'<dl class="terms">'+r.terms.map(([t,d])=>'<dt>'+t+'</dt><dd>'+d+'</dd>').join('')+'</dl>':''):
     '<h3 style="margin-top:0">What would you verify?</h3><p>Choose the checks to request. They are added to your brief, and no tests run here.</p>'+
     r.tasks.map((t,i)=>'<label class="task"><input type="checkbox" id="task-'+i+'"'+(r.done.has(i)?' checked':'')+'>'+t+'</label>').join('');
   r.tasks.forEach((t,i)=>{const box=$('task-'+i);if(box)box.onchange=()=>{box.checked?r.done.add(i):r.done.delete(i);render();$('task-'+i).focus()}});
-  $('for').textContent=step===3?'Same checks for every level':'Explain for';$('levels').hidden=step===3;
   $('where').textContent='Step '+(step+1)+' of 4';
   $('back').disabled=!step;$('next').textContent=step===3?'Finish':'Next: '+STEPS[step+1][0];
 }
@@ -673,7 +668,7 @@ async function mine(){
   $('today').hidden=!got.daily;if(got.daily){$('leftof').textContent=got.left+' of '+got.daily;$('today').querySelector('i').style.width=100*got.left/got.daily+'%'}
   $('recentbox').hidden=!own;
   $('recents').innerHTML=got.reviews.slice(0,4).map(r=>{const [word,tone]=r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':'busy'];return '<a href="#pr/'+esc(r.id)+'" title="'+esc((r.title||short(r.url))+': '+word)+'"><i class="'+tone+'"></i><span><b>'+esc(r.title||short(r.url))+'</b><small>'+esc(r.title?short(r.url):word)+'</small></span></a>'}).join('');here();
-  const rows=got.reviews.map(r=>'<div class="item">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+esc(r.title||short(r.url))+'</a>'+pill(r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':''])+'<p class="muted">'+esc(short(r.url))+'</p></div><div class="side"><span class="badge">'+esc(r.level[0].toUpperCase()+r.level.slice(1))+'</span><span>'+new Date(r.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</span></div></div>');
+  const rows=got.reviews.map(r=>'<div class="item">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+esc(r.title||short(r.url))+'</a>'+pill(r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':''])+'<p class="muted">'+esc(short(r.url))+'</p></div><div class="side"><span>'+new Date(r.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</span></div></div>');
   $('mine').innerHTML=rows.slice(0,5).join('');$('allmine').innerHTML=rows.join('')||'<p class="pad muted">You have no reviews yet. Paste a pull request link on the overview page to start one.</p>';
 }
 // Model text marks code with backticks.
@@ -697,10 +692,9 @@ const CHECK={passed:['Passed','ok'],failed:['Failed','no'],skipped:['Skipped',''
 function rail(job){
   const c=job.report.checks;
   return '<div class="rail"><div class="contents"><b>On this page</b><nav class="toc" aria-label="On this page"></nav></div>'+
-    (job.report.explained_by?'<div><b id="r-for">Explain for</b><div class="seg" role="group" aria-labelledby="r-for" id="r-levels">'+LEVELS.map(n=>'<button type="button" aria-pressed="'+(n.toLowerCase()===job.level)+'"'+(n.toLowerCase()===job.level?' disabled':'')+'>'+n+'</button>').join('')+'</div><p class="muted" id="r-note" role="status" style="margin-top:6px"><small>Same risks, different wording. A new level can use one of today’s reviews.</small></p></div>':'')+
     '<div><b>Results from the pull request</b>'+(c.length?'<ul class="checks">'+c.slice(0,8).map(x=>{const [word,tone]=CHECK[x.status]||[x.status,''],old=x.sha!==job.report.head_sha;return '<li><span>'+esc(x.name)+'</span><span class="'+(old?'':tone)+'">'+esc(old?word+', other commit':word)+'</span></li>'}).join('')+'</ul>'+(c.length>8?'<p class="muted" style="margin-top:6px"><small>And '+(c.length-8)+' more</small></p>':''):'<p class="muted">None were found.</p>')+'</div></div>';
 }
-// Links to each section, and the switch that asks for the same review at another level.
+// Links to each section.
 function guide(job){
   const body=$('r-body'),toc=body.querySelector('.toc'),heads=[...body.querySelectorAll('[data-part]')];let marked=-1;
   heads.forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=h.textContent;
@@ -708,11 +702,6 @@ function guide(job){
     b.onclick=()=>{h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});h.tabIndex=-1;h.focus({preventScroll:true})};toc.append(b)});
   seen=()=>{let on=-1;heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<140)on=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)on=heads.length-1;[...toc.children].forEach((b,i)=>i===on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
     if(on!==marked){marked=on;const b=toc.children[on];toc.scrollLeft=b?b.offsetLeft-toc.offsetLeft-(toc.clientWidth-b.offsetWidth)/2:0}};seen();
-  const group=$('r-levels');if(group)[...group.children].forEach((b,i)=>b.onclick=async()=>{
-    const turn=watching;for(const x of group.children)x.disabled=true;$('r-note').textContent='Starting…';
-    try{const made=await post('review',{do:'submit',url:job.url,level:LEVELS[i].toLowerCase()});if(turn===watching)location.hash='pr/'+made.id}
-    catch(e){if(turn!==watching)return;$('r-note').textContent=e.message;[...group.children].forEach(x=>x.disabled=x.getAttribute('aria-pressed')==='true')}
-  });
 }
 // Notes that say how PRism works belong in the small print. Anything else, such as a diff that was cut short, stays in view.
 const USUAL=[[/^(\d+) model (.+)\(s\) discarded: incomplete/,(_,n,what)=>n+' AI '+what+(n==='1'?' was':'s were')+' left out because PRism could not match '+(n==='1'?'it':'them')+' to the code.'],
@@ -725,7 +714,7 @@ function draw(job,id){
   shown=reportBrief(job,id);
   $('pm-open').onclick=()=>{pmFilter=0;pmId=id;$('pm-source').value='mine'};
   $('r-title').textContent=p.title;
-  $('r-meta').innerHTML=pill([status,tone])+'<a href="'+esc(job.url)+'">'+esc(short(job.url))+'</a><span class="path">'+esc(p.head_sha.slice(0,7))+'</span><span>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</span>'+(p.explained_by?'<span>Explained for: '+esc(job.level)+'</span>':'');
+  $('r-meta').innerHTML=pill([status,tone])+'<a href="'+esc(job.url)+'">'+esc(short(job.url))+'</a><span class="path">'+esc(p.head_sha.slice(0,7))+'</span><span>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</span>';
   $('r-body').innerHTML='<div class="layout"><div>'+(p.explained_by?'<div class="box"><div class="lead"><b>What changed</b>'+rich(p.inferred_summary)+'</div>'+(risk?'<div class="first"><b>Look at this first</b><h3>'+rich(risk.title)+'</h3><p>'+rich(risk.impact)+'</p></div>':'')+'</div>':'<p class="told">This review has no AI explanation. It shows the changed code and automatic checks.</p>')+
     (p.terms.length?part('Words to know','<div class="box pad"><dl class="terms" style="margin:0">'+p.terms.map(t=>'<dt>'+esc(t.term)+'</dt><dd>'+esc(t.meaning)+'</dd>').join('')+'</dl></div>'):'')+
     part('Walkthrough',p.walkthrough.map((s,i)=>'<div class="box step"><div class="words"><span class="path muted">'+(i+1)+'. '+esc(s.path)+'</span>'+(s.title?'<h3>'+rich(s.title)+'</h3>':'')+(s.explanation?'<p>'+rich(s.explanation)+'</p>':'')+(s.why_it_matters?'<div class="note"><b>Why it matters</b>'+rich(s.why_it_matters)+'</div>':'')+'</div>'+(s.code?'<div class="sides">'+sides(s.code)+'</div>'+(s.code.truncated?'<div class="foot"><small class="muted">Shortened. Open the pull request for the rest.</small></div>':''):'')+'</div>').join(''),p.walkthrough.length)+
@@ -775,14 +764,10 @@ async function watch(id){
       $('r-title').textContent=short(job.url);
       if(job.state==='failed'){if(waited)mine();$('r-meta').innerHTML=pill([STATE.failed,'red']);$('r-body').innerHTML='<p class="told bad">'+esc(job.error)+'</p><a class="btn" href="#home">Back to overview</a>';return}
       waited=true;
-      if(held!==job.state+job.stage){held=job.state+job.stage;$('r-meta').innerHTML=pill([STATE[job.state],''])+'<a href="'+esc(job.url)+'">Open on '+(job.url.startsWith('https://gitlab.com/')?'GitLab':'GitHub')+'</a><span>Reader level: '+esc(job.level)+'</span>';$('r-body').innerHTML=progress(job)}
+      if(held!==job.state+job.stage){held=job.state+job.stage;$('r-meta').innerHTML=pill([STATE[job.state],''])+'<a href="'+esc(job.url)+'">Open on '+(job.url.startsWith('https://gitlab.com/')?'GitLab':'GitHub')+'</a>';$('r-body').innerHTML=progress(job)}
     }
     for(let i=0;i<3&&turn===watching;i++){if(job)tick(job.created);await new Promise(r=>setTimeout(r,1000))}
   }
-}
-function setLevel(i){
-  level=i;$('level').value=i;try{localStorage.setItem('prism-level',LEVELS[i])}catch{}
-  choices('mylevel',LEVELS,level,setLevel);render();
 }
 function route(){
   const [name,id]=location.hash.slice(1).split('/'),hosted=name==='pr'&&id,found=name==='review'&&reviews.find(r=>r.id===id);
@@ -826,9 +811,6 @@ for(const box of document.querySelectorAll('.accents')){
 setAccent(document.documentElement.dataset.accent,false);
 setTheme(document.documentElement.dataset.theme,false);
 addEventListener('storage',e=>{if(e.key==='prism-theme')setTheme(e.newValue,false);if(e.key==='prism-accent')setAccent(e.newValue,false)});
-choices('mylevel',LEVELS,level,setLevel);
-$('level').append(...LEVELS.map((n,i)=>new Option(n,i,false,i===level)));
-$('level').onchange=()=>setLevel(+$('level').value);
 function link(){
   const g=$('url').value.trim().match(/^https:\/\/(?:www\.)?gitlab\.com\/((?:[a-zA-Z0-9_][a-zA-Z0-9_.-]*\/)+[a-zA-Z0-9_][a-zA-Z0-9_.-]*)\/-\/merge_requests\/([1-9][0-9]{0,9})(?:[\/?#].*)?$/);
   if(g)return 'https://gitlab.com/'+g[1]+'/-/merge_requests/'+g[2];
@@ -839,7 +821,7 @@ function link(){
 $('generate').onsubmit=async e=>{
   e.preventDefault();const url=link();if(!url)return;
   $('start').disabled=true;$('response').hidden=true;
-  try{location.hash='pr/'+(await post('review',{do:'submit',url,level:LEVELS[level].toLowerCase()})).id}
+  try{location.hash='pr/'+(await post('review',{do:'submit',url,level:'intermediate'})).id}
   catch(x){$('response').hidden=false;$('response').textContent=x.message}
   $('start').disabled=false;
 };

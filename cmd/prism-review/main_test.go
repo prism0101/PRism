@@ -51,13 +51,17 @@ func TestInvalidInputExitsWith2(t *testing.T) {
 	}
 }
 
-func TestBeginnersGetLearningNotesUnlessTurnedOff(t *testing.T) {
+func TestDetailDefaultsAndLegacyOverrides(t *testing.T) {
 	const heading = "## What you can learn"
 	for _, tc := range []struct {
 		args []string
 		want bool
 	}{
-		{nil, false},
+		{nil, true},
+		{[]string{"--detail"}, true},
+		{[]string{"--detail=false"}, false},
+		{[]string{"--detail", "--learn=false"}, false},
+		{[]string{"--detail", "--level", "expert"}, true},
 		{[]string{"--level", "beginner"}, true},
 		{[]string{"--level", "beginner", "--learn=false"}, false},
 		{[]string{"--level", "expert"}, false},

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRism: pull requests explained for every reader</title>
-<meta name="description" content="PRism explains the same pull request for a beginner, an intermediate or an expert reader, with the same risks for all three.">
+<title>PRism · Understanding PRs for humans, not for agents.</title>
+<meta name="description" content="Trace a pull request from entry point to implementation, follow the response and check what changes for users.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0a1c);--ink:light-dark(#1b1733,#f4f2ff);--muted:light-dark(#5b5674,#b7b0d6);--line:light-dark(#dcd8ec,#3a3163);--soft:light-dark(#f5f3fc,#17122e);--brand:light-dark(#5b3fd1,#a793ff);
 --c0:light-dark(#1f7ad1,#7cc8ff);--c1:light-dark(#d5473a,#ff9b91);--c2:light-dark(#b07800,#ffd66b);--c3:light-dark(#178a49,#83ecaa);--beam:light-dark(#8a76e0,#fff)}
@@ -87,8 +87,7 @@ h1 span,.big2 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)
 .app header{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:center;padding:16px 22px;background:var(--soft);border-bottom:1px solid var(--line)}.app header b{display:block;font-size:18px}.app header a{font-size:14px;color:var(--brand);margin-right:12px}.app header span{font-size:14px;color:var(--muted)}
 #views{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto}#views button{flex:none;min-height:50px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:none;font-weight:550;color:var(--muted)}#views button:hover{color:var(--ink)}#views [aria-pressed=true]{border-color:var(--brand);color:var(--ink)}#views span{margin-left:4px;padding:1px 8px;border-radius:12px;background:var(--soft);font-size:13px}#views :focus-visible{outline-offset:-3px}
 #page{padding:clamp(18px,2.4vw,32px)}#page code{padding:1px 5px;border-radius:4px;background:light-dark(#ebe7fa,#2a2250);font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}#page h3{font-size:20px;line-height:1.3;margin:4px 0 8px}#page small{color:var(--muted);font-size:13px}
-.big{font-size:clamp(17px,1.35vw,20px);line-height:1.6;max-width:62em}
-.stepbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:28px;margin-top:26px;padding-top:26px;border-top:1px solid var(--line);align-items:start}.why{margin-top:14px;padding:10px 14px;border-left:3px solid var(--brand);background:var(--soft)}.why b{display:block}
+.why{border-left:3px solid var(--brand)}.why b{display:block}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}.two>div+div{border-left:1px solid var(--line)}.two small{display:block;padding:8px 14px;border-bottom:1px solid var(--line)}.lines{padding:6px 0;font-size:12.5px;line-height:1.75;tab-size:2}.lines div{display:flex;white-space:pre-wrap;padding-right:10px}.lines i{flex:none;width:44px;padding-right:12px;text-align:right;font-style:normal;color:var(--muted)}.lines span{overflow-wrap:anywhere}
 .lines .a{background:light-dark(#dafbe1,#12301c)}.lines .d{background:light-dark(#ffebe9,#3c1b1f)}
 .risks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px;align-items:start}#which{display:grid;gap:8px}#which button{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:none;text-align:left;font-weight:550}#which button:hover{border-color:var(--brand)}#which [aria-pressed=true]{border-color:var(--brand);background:var(--soft);box-shadow:inset 4px 0 var(--brand)}
@@ -111,13 +110,13 @@ h1 span,.big2 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)
 footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:underline}footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}footer{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;padding-block:28px;font-size:14px;color:var(--muted)}
 .still *{animation-play-state:paused!important}.swap *{transition:none!important}
 
-@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.facts,.stepbox,.risks,.ask,.who{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}#says{min-height:0}}
+@media(max-width:900px){#stage{grid-template-columns:minmax(0,1fr);gap:46px}#prism{width:170px}.out [aria-pressed=true]{transform:none}.flow,.facts,.risks,.ask,.who{grid-template-columns:minmax(0,1fr)}.diff{font-size:12px}#says{min-height:0}}
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.top nav{display:none}#look{margin-left:auto}.two{grid-template-columns:minmax(0,1fr)}.two>div+div{border-left:0;border-top:1px solid var(--line)}#views button{padding:0 8px;font-size:15px}.app .seg button{padding:0 11px}.go{flex-direction:column}.go form{width:min(320px,100%);margin:auto}.go button{width:100%}.quick,.top{gap:6px}.quick~#look{margin-left:0}.diff{font-size:11px}}
 /* Tablets and phones: the four parts sit two by two under the prism. */
 @media(max-width:900px){.out{grid-template-columns:repeat(2,minmax(0,1fr))}.show{height:auto;min-height:170px;padding-block:24px}.top nav a,footer a{padding-block:9px}.app header a{display:inline-block;padding-block:8px}}
 @media(min-width:601px) and (max-width:900px){.facts{gap:20px}.facts>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:1fr auto auto 1fr}.show{grid-row:1/5;border-bottom:0;border-right:1px solid var(--line)}.facts h3{grid-row:2;margin-top:0}.facts p{grid-row:3;margin-bottom:0}}
 @media(max-width:600px){#stage{gap:34px}#prism{width:120px}.out{gap:10px}.out button{grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;padding:14px}.out button svg{grid-row:auto;width:30px;height:30px}.out b{font-size:16px}.out span{font-size:13.5px}.diff{line-height:1.9}.diff div{padding-left:8px}
-#views{padding:0;gap:0}#views button{flex:1;min-height:56px;font-size:14px;line-height:1.25}#views span{display:none}.app header{padding:14px 16px}.app .seg{width:100%;gap:6px}.app .seg button{flex:1;font-size:15px;padding:0 4px}.big{font-size:16px}.lines{font-size:12px}.lines i{width:36px;padding-right:8px}#page ol{font-size:16px}.facts{margin-top:28px}.show{min-height:0}.steps{margin-top:32px;gap:10px}.steps li{padding:12px 16px}footer nav{gap:0 24px}}
+#views{padding:0;gap:0}#views button{flex:1;min-height:56px;font-size:14px;line-height:1.25}#views span{display:none}.app header{padding:14px 16px}.app .seg{width:100%;gap:6px}.app .seg button{flex:1;font-size:15px;padding:0 4px}.lines{font-size:12px}.lines i{width:36px;padding-right:8px}#page ol{font-size:16px}.facts{margin-top:28px}.show{min-height:0}.steps{margin-top:32px;gap:10px}.steps li{padding:12px 16px}footer nav{gap:0 24px}}
 @media(max-width:345px){.diff{font-size:9.5px}.diff div{padding-left:4px}}
 /* Laptops are wide but short, so the whole animation should fit under the header. */
 @media(min-width:901px) and (max-height:820px){.top{padding-block:6px}.intro{padding-block:22px 0}#level{margin-bottom:12px}h1{font-size:clamp(36px,3.5vw,50px)}.intro p{max-width:none;margin:10px auto 16px;font-size:17px}.pr header{padding-block:10px}.diff{padding-block:6px;font-size:12.5px;line-height:1.85}#prism{width:min(100%,270px)}.out{gap:9px}.out button{padding:10px 14px}.out button svg{width:36px;height:36px}.out b{font-size:16px}.out span{font-size:13.5px}#stage{padding-bottom:4px}.under{padding-bottom:10px}#themes{top:58px}}
@@ -151,10 +150,68 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 .delivery article:first-child strong{color:light-dark(#915000,#ffcf7c)}
 .delivery h3{font-size:clamp(20px,2vw,26px);line-height:1.2;margin:8px 0 14px}
 .delivery article b{display:block;margin:18px 0 4px}
-@media(min-width:901px) and (max-height:820px){.intro{padding-block:14px}.intro p{margin:6px auto 12px}.launch :is(a,button){min-height:42px}#level button{min-height:38px}#level{margin-bottom:8px}}
-@media(min-width:901px) and (max-height:645px){.intro{padding-block:18px 14px}.diff{line-height:1.7}.out{gap:6px}.out button{padding-block:7px}#stage{padding-bottom:12px}}
 @media(max-width:920px){.handoff-grid{grid-template-columns:1fr;gap:26px}.top nav{display:none}}
 @media(max-width:600px){.destinations button{padding:0 9px;gap:5px}.launch>*{width:100%}.launch a{min-height:38px}.delivery-top{padding:14px}}
+/* Real review sample */
+#real{background:light-dark(#f7f8fb,#100f1c);--soft:light-dark(#f6f7fa,#1d1b2e);--line:light-dark(#dedfe8,#38354c);--muted:light-dark(#555b70,#b9b8cc);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#real .kicker{display:flex;gap:9px;align-items:center;font-size:12px;margin-bottom:12px}
+#real .kicker:before{content:"";width:22px;height:2px;background:currentColor}
+#real h2{font-size:clamp(30px,3vw,44px)}
+#real .lead{max-width:64ch;font-size:17px;margin-top:12px}
+#real .app{border-radius:16px;box-shadow:0 12px 36px #16142a0a;animation:none}
+#real .app:after{display:none}
+#real .app header{background:var(--bg);padding:22px 28px;border:0}
+.pr-name{display:flex;align-items:center;gap:14px}
+.pr-name svg{flex:none;background:var(--soft);color:var(--brand);border:1px solid var(--line);border-radius:12px;padding:10px;width:46px;height:46px}
+#real .pr-name a{font-weight:550;text-decoration:none}
+#real .pr-name a:hover{text-decoration:underline}
+#who{border-radius:11px;padding:4px;border:1px solid var(--line);background:var(--soft);gap:2px}
+#who button{font-size:14px;padding:0 14px;min-height:38px;transition:background .15s}
+#real :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#real #views b{font-weight:inherit}#real #views em{display:none;font-style:normal}
+#real #views{padding:0 24px;gap:16px}
+#real #views button{font-size:15px;padding:0 5px;outline-offset:-4px}
+#real #views [aria-pressed=true]{color:var(--brand)}
+#page{padding:24px 28px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#page .mono,#page code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+#page code{background:var(--soft);font-size:.9em}
+#page h3{font-size:18px;letter-spacing:-.015em}
+.digest{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}
+.digest>div>p{font-size:16px;line-height:1.65;max-width:64ch}
+.digest .why{margin:0;border-radius:0 10px 10px 0;padding:16px 18px;background:light-dark(#f5f3ff,#241e41)}
+.digest .why b{margin-bottom:5px}
+#page summary{cursor:pointer;font-weight:550;color:var(--brand);width:fit-content;padding:8px 0}
+#page details{margin-top:6px}
+#page details p{max-width:74ch;color:var(--muted);margin:4px 0 12px}
+#page .walk{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+#page .walk summary{color:var(--ink)}
+#page .walk summary span{font-weight:400;color:var(--muted)}
+#page .two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);margin-top:10px}
+#page .two small{background:var(--soft);font-weight:600}
+.lines i{width:46px;padding-right:8px;user-select:none}
+.lines em{font-style:normal;min-width:14px;user-select:none;font-weight:bold}
+.lines .a em{color:light-dark(#146732,#9eefb3)}.lines .d em{color:light-dark(#a6232b,#ffb6b6)}
+.lines b{color:light-dark(#6d28ae,#dbb5ff)}.lines .literal{color:light-dark(#124980,#9acbff);text-decoration:none}
+#page ol{padding:0;list-style:none;gap:0;font-size:15px;max-width:78ch}
+#page li label{display:flex;align-items:start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#page input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:var(--brand)}
+#shown{display:flex;align-items:start;gap:9px;font-size:13px;line-height:1.6}
+#shown svg{flex:none;width:18px;height:18px}
+@media(max-width:900px){.digest{grid-template-columns:1fr;gap:12px}#real .app header{padding:18px}#page{padding:18px}#real .pr-name a{padding:3px 0}}
+@media(max-width:700px){
+#page .two{grid-template-columns:1fr}.two>div+div{border-left:0;border-top:1px solid var(--line)}
+#real #views b{display:none}#real #views em{display:inline}#real #views{gap:4px;padding:0 10px}#real #views button{flex:auto;font-size:13px;padding:0 2px;min-height:46px}
+#real #views span{display:inline;padding:1px 4px;margin-left:2px;font-size:12px}
+#real .app header{padding:14px;gap:14px}#real .app header b{font-size:16px}#real .app header span,#real .pr-name a{font-size:12px}
+#who{width:100%}#who button{flex:auto;font-size:13px;padding:0 3px}
+#page{padding:16px}.pr-name svg{width:36px;height:36px;padding:7px}.pr-name{gap:9px}
+#page .walk summary span{display:block;font-size:12px}.digest>div>p{font-size:15px}
+}
+@media(min-width:901px) and (max-height:820px){.intro{padding-block:14px}.intro p{margin:6px auto 12px}.launch :is(a,button){min-height:42px}#level button{min-height:38px}#level{margin-bottom:8px}}
+@media(min-width:901px) and (max-height:645px){.intro{padding-block:18px 14px}.diff{line-height:1.7}.out{gap:6px}.out button{padding-block:7px}#stage{padding-bottom:12px}}
+#hops{margin:22px 0 14px}
+.boxtrace{max-width:78ch;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:22px}
+.boxtrace p{margin:8px 0 16px}.boxtrace a{color:var(--brand);overflow-wrap:anywhere}
 </style>
 <script>
 // The workspace has more themes. Here each one is shown as light or dark.
@@ -170,10 +227,9 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <dialog id="login" aria-labelledby="login-title"><button type="button" aria-label="Close sign in">×</button><h2 id="login-title">Start a review</h2><p>Sign in to review a public pull request or merge request.</p><div class="go"><!--form--></div><small>PRism reads your profile. Repository access is not required.</small></dialog>
 <div class="hero">
 <div class="wrap">
-<div class="intro"><h1>Help your whole team understand every pull request</h1><p>See what changed, what could go wrong and what to check first. A new hire and an expert get different words and the same risks.</p>
-<div class="launch"><button type="button" class="start">Start a review →</button><a href="#handoff">Try the team handoff ↓</a></div>
+<div class="intro"><h1>Understanding PRs for humans, not for agents.</h1><p>Follow a request from the route to the changed code and back. See what each function receives, what it returns and where behavior changes.</p>
+<div class="launch"><button type="button" class="start">Start a review →</button><a href="#trace">Trace a Rust request ↓</a></div>
 <!--message--></div>
-<div class="seg" id="level" role="group" aria-label="Explain the sample for"></div>
 <div id="stage"><svg id="beams" aria-hidden="true"></svg><canvas id="motes" aria-hidden="true"></canvas>
 <div class="pr" id="pr"><header><b>Introduce Redis caching</b><span><span class="open">Open</span>app/products.py</span></header><div class="diff mono" id="diff" role="img" aria-label="Sample diff: get_product now reads from a cache before the database"></div></div>
 <div id="prism" aria-hidden="true"><svg viewBox="0 0 330 300" aria-hidden="true"><defs>
@@ -203,10 +259,10 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <article hidden><strong>Slack message draft</strong><h3>Catalog release update</h3><p>We’re checking whether shoppers see the latest price after a catalog change.</p><b>What we need</b><p>Catalog team, please share the result of the price update test here before we roll out caching.</p></article>
 </div><div class="delivery-bottom">In your workspace, connect a tool and review the draft before sending.</div></div>
 </div></section>
-<section class="band real" id="real"><div class="wrap"><h2>One real review, three readers</h2><p class="lead">PRism reviewed one of its own pull requests. This is what the AI wrote, word for word. Switch the reader: the wording changes and the risks stay the same.</p>
-<div class="app"><header><div><b>feat: explain changes with a live Claude model</b><a class="mono" href="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</a><span>15 files</span></div><div class="seg" id="who" role="group" aria-label="Explain for"></div></header>
+<section class="band real" id="real"><div class="wrap"><strong class="kicker">Interactive demo</strong><h2>See the change behind the diff.</h2><p class="lead">Inspect a real PRism change, compare the implementation and check the risks before merging.</p>
+<div class="app"><header><div class="pr-name"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M5 8v8M19 16V9a4 4 0 0 0-4-4h-4m3-3-3 3 3 3"/></svg><div><b>Explain code changes with Claude</b><a href="https://github.com/sredeepak/PRism/pull/3">PRism #3 ↗</a><span>15 files changed</span></div></div></header>
 <nav id="views" role="group" aria-label="Part of the review"></nav><div id="page" aria-live="polite"></div></div>
-<p class="fine" id="shown"></p></div></section>
+<div class="fine" id="shown"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg><span id="scope"></span></div></div></section>
 
 <section class="band" id="flow"><div class="wrap flow"><div><h2>Watch the change run</h2><p class="lead">Same pull request, seen as a system. Follow one product request and find the problem the diff doesn’t show.</p><div class="seg" id="scenes"></div><div id="says" aria-live="polite"></div></div><svg id="map" role="img" aria-label="Diagram of a request moving between the shopper, the app, the cache and the database"></svg></div></section>
 
@@ -214,11 +270,11 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 
 <section class="band real"><div class="wrap ask"><div><p>Most review bots ask</p><blockquote class="dim">Is something wrong with this code?</blockquote></div><div><p>PRism also asks</p><blockquote class="big2">Does the person approving it understand this change?</blockquote></div></div></section>
 
-<section class="band"><div class="wrap"><h2>For teams where not everyone is an expert</h2><div class="who">
-<div><h3>New to the code</h3><p>Plain words and the terms explained, using your team’s own changes. Reviewing becomes a way to learn the codebase.</p></div>
-<div><h3>Reviewing every day</h3><p>What changed, why it matters and what to check, in reading order instead of file order.</p></div>
-<div><h3>Know it well</h3><p>Short notes on what is easy to miss: race conditions, failure modes and trade-offs.</p></div>
-</div><p class="lead">Every level gets the same risks. A beginner never sees a shorter list of warnings.</p></div></section>
+<section class="band" id="trace"><div class="wrap"><strong class="kicker">Rust · Source walkthrough</strong><h2>Why did a 404 advertise allowed methods?</h2>
+<p class="lead">Follow POST /path through <a href="https://github.com/tokio-rs/axum/pull/3465">Axum #3465</a>. The route accepts GET. Its custom fallback returns 404. The fix happens after the handler returns.</p>
+<div class="seg" id="hops" role="group" aria-label="Request path"></div>
+<div class="boxtrace" aria-live="polite" id="hop"></div>
+<p class="fine">Static trace from the PR source and tests. No server was run. <a href="https://github.com/sredeepak/PRism/tree/main/vscode">Try tracing your own PR in VS Code</a></p></div></section>
 
 <section class="band real"><div class="wrap"><h2>Built to be checked, not just trusted</h2><div class="facts">
 <div><div class="show" aria-hidden="true"><div class="ln mono"><i>9</i>cache.set(product_id, product)</div><div class="says">This saved copy has no expiry.</div></div><h3>The code shown is your code</h3><p>Explanations cite lines, and PRism copies those lines from the diff itself, never from the model.</p></div>
@@ -227,7 +283,7 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 </div></div></section>
 
 <div class="spec" aria-hidden="true"><i style="--c:var(--c0)"></i><i style="--c:var(--c1)"></i><i style="--c:var(--c2)"></i><i style="--c:var(--c3)"></i></div>
-<section class="band end"><svg class="fan" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--c0)" opacity=".13" d="M600 90-200 300v360Z"/><path fill="var(--c1)" opacity=".13" d="M600 90-200 660h800Z"/><path fill="var(--c2)" opacity=".13" d="M600 90v570h800Z"/><path fill="var(--c3)" opacity=".13" d="M600 90l800 210v360Z"/></svg><div class="wrap"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>PRism reads your profile, not your repositories. Sessions last up to eight hours.</small><ol class="steps"><li><b>1. Paste a link</b>A public GitHub pull request or GitLab merge request.</li><li><b>2. Choose your level</b>Beginner, intermediate or expert.</li><li><b>3. Read the report</b>What changed, what could go wrong and what to check.</li></ol></div></section>
+<section class="band end"><svg class="fan" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--c0)" opacity=".13" d="M600 90-200 300v360Z"/><path fill="var(--c1)" opacity=".13" d="M600 90-200 660h800Z"/><path fill="var(--c2)" opacity=".13" d="M600 90v570h800Z"/><path fill="var(--c3)" opacity=".13" d="M600 90l800 210v360Z"/></svg><div class="wrap"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>PRism reads your profile, not your repositories. Sessions last up to eight hours.</small><ol class="steps"><li><b>1. Paste a link</b>A public GitHub pull request or GitLab merge request.</li><li><b>2. Trace the change</b>Read the walkthrough and inspect the diff.</li><li><b>3. Read the report</b>What changed, what could go wrong and what to check.</li></ol></div></section>
 <footer class="wrap"><span>PRism is open source under Apache 2.0</span><nav aria-label="Footer"><a href="https://github.com/sredeepak/PRism/blob/main/docs/reviewer-guide.md">Reviewer guide</a><a href="https://github.com/sredeepak/PRism#before-you-run-prism">Privacy and trust</a><a href="https://github.com/sredeepak/PRism#quick-start">Install the CLI</a><a href="https://github.com/sredeepak/PRism">Source code</a></nav></footer>
 <script>
 {
@@ -240,14 +296,10 @@ const parts=[
 ['What you can learn',['A cache is a fast place to keep answers you will need again.','This is cache-aside: fill the cache on a miss.','Cache-aside leaves invalidation to every writer. This one skips it.'],[3,4,5],'M22 12q-7-5-16-3v25q9-2 16 3 7-5 16-3V9q-9-2-16 3v25'],
 ['What to check first',['Change a price, open the product, and see which price you get.','Read a product right after its price changes.','Test update then read, a cache outage, and concurrent misses.'],[8],'M7 7h30v30H7Zm7 15 6 6 11-13']];
 $('diff').innerHTML=code.map(l=>'<div class="'+({'+':'a','-':'d'}[l[0]]||'')+'">'+esc(l[0]+' '+l.slice(1))+'</div>').join('');
-$('out').innerHTML=parts.map((p,i)=>'<button type="button" style="--c:var(--c'+i+')"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="'+p[3]+'"/></svg><b>'+p[0]+'</b><span class="say">'+p[1].map(t=>'<i>'+t+'</i>').join('')+'</span></button>').join('');
+$('out').innerHTML=parts.map((p,i)=>'<button type="button" style="--c:var(--c'+i+')"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="'+p[3]+'"/></svg><b>'+p[0]+'</b><span class="say">'+p[1][1]+'</span></button>').join('');
 const outs=[...$('out').children],rows=[...$('diff').children],stage=$('stage');
-let at=0,reader=0,timer,on=!still;
-const READERS=['Beginner','Intermediate','Expert'];
-$('level').innerHTML=READERS.map(n=>'<button type="button">'+n+'</button>').join('');
-// All three wordings share one space, so switching reader never moves the page.
-function read(i){reader=i;$('level').style.setProperty('--at',i);[...$('level').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));outs.forEach(o=>o.querySelectorAll('i').forEach((t,k)=>t.classList.toggle('now',k===i)))}
-[...$('level').children].forEach((b,i)=>b.onclick=()=>{clearInterval(timer);read(i)});
+let at=0,timer,on=!still;
+
 function focus(i){at=i;outs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));rows.forEach((r,k)=>{r.classList.toggle('lit',parts[i][2].includes(k));r.style.setProperty('--c','var(--c'+i+')')});[...$('beams').children].forEach((g,k)=>g.classList.toggle('hot',k===0||k===i+1))}
 // Beams join the real positions of the cards, so they fit any screen, side by side or stacked.
 function beams(){
@@ -259,7 +311,7 @@ function beams(){
   outs.forEach((o,i)=>{const q=box(o);list.push(['var(--c'+i+')',flat?curve(z.l+z.w*(.68+i*.066),z.t+z.h*(.4+i*.115),q.l,q.y):curve(z.x+(i-1.5)*z.w*.2,z.b-z.h*.07,first.l+first.w*(.14+i*.24),first.t)])});
   $('beams').innerHTML=list.map(([c,d])=>'<g stroke="'+c+'"><path class="wide" d="'+d+'"/><path class="thin" d="'+d+'"/><path class="pulse" d="'+d+'"/></g>').join('');focus(at);lane()
 }
-function play(v){on=v;clearInterval(timer);if(v)timer=setInterval(()=>{read((reader+1)%3);if(!reader)focus((at+1)%4)},3200);document.body.classList.toggle('still',!v);const b=$('pause');b.title=v?'Pause animation':'Play animation';b.setAttribute('aria-label',b.title);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(v?'M7 5h3.500v14H7zM13.500 5H17v14h-3.500z':'M8 5v14l11-7z')+'"/></svg>'}
+function play(v){on=v;clearInterval(timer);if(v)timer=setInterval(()=>{focus((at+1)%4)},3200);document.body.classList.toggle('still',!v);const b=$('pause');b.title=v?'Pause animation':'Play animation';b.setAttribute('aria-label',b.title);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(v?'M7 5h3.500v14H7zM13.500 5H17v14h-3.500z':'M8 5v14l11-7z')+'"/></svg>'}
 outs.forEach((b,i)=>b.onclick=()=>{clearInterval(timer);focus(i)});
 $('pause').onclick=()=>play(!on);
 
@@ -367,19 +419,62 @@ $('scenes').innerHTML=flows.map(f=>'<button type="button">'+f[0]+'</button>').jo
 // Real output, copied from the report. It is text from a model, so it is escaped before backticks become code.
 const real={"code":{"old_start":144,"new_start":144,"before":["\tif learn {","\t\tline(\"\\n## Learning\\n\")","\t\tbullets(r.Learning, \"No learning notes for this change.\")","\t}"],"after":["\tif learn {","\t\tline(\"\\n## Learning\\n\")","\t\tfor _, n := range r.InferredLearning {","\t\t\tline(\"- From the model, not verified: %s\", mdText(n))","\t\t}","\t\tif len(r.Learning) > 0 || len(r.InferredLearning) == 0 {","\t\t\tbullets(r.Learning, \"No learning notes for this change.\")","\t\t}","\t}"],"truncated":false},"at":[["internal/claude/claude.go",62,"stream := m.client.Beta.Messages.NewStreaming(ctx, anthropic.BetaMessageNewParams{"],["internal/claude/claude.go",72,"Fallbacks: anthropic.BetaFallbacksParamOfDefault(),"],["internal/prism/model.go",18,"modelTimeout     = 5 * time.Minute // includes the provider's retries"],["internal/prism/schema.go",13,"const SchemaVersion = \"0.2\""]],"levels":[{"summary":"Previously, PRism made no network calls and could only replay a saved model response file. Passing --model now sends the redacted title, description, and diff to the live Claude API, adds unverified model learning notes to the output, and bumps the JSON schema version to 0.2. This matches the author's description, though no real API call was tested—only a fake local server was used.","step":["Rendering unverified learning notes","Before, Markdown output only printed r.Learning under the Learning heading. Now, when --learn is set, it prints each InferredLearning item prefixed with From the model, not verified: before any rule-based notes.","Readers can immediately see which learning notes came from the AI model and have not been verified."],"steps":7,"risks":[["Live Claude API compatibility is unverified","Running --model against the real Anthropic API instead of the fake test server.","The real API could reject the beta headers, OutputConfig schema rules, or streaming events (HTTP 400), or behave differently than expected.","Run prism-review --learn --model claude-sonnet-4-5 examples/payment-client against the live API before merging."],["Silent model substitution on refusal","A diff with security-related words causes the requested model's safety filter to refuse the request.","A different Claude model answers instead, which can change billing rates and review quality without asking the user first.","Verify that BetaFallbacksParamOfDefault() is acceptable for your cost and model-pinning policies."],["High latency and token spend per invocation","Running --effort max or xhigh on a diff near 400 KB when retries happen.","One CLI run can wait up to 5 minutes and spend up to 32,000 output tokens.","Measure wait time and token usage on a typical large diff using medium and high effort."],["JSON schema version bump","External scripts reading --format json that check for schema_version == \"0.1\".","Scripts with strict version checks will reject the output, even though old fields are still there.","Confirm no external consumers of prism-review --format json hardcode version 0.1."]],"checks":["Confirm this is still the PR head and inspect the full diff.","Run prism-review --learn --model claude-sonnet-4-5 examples/payment-client against the live API before merging.","Verify that BetaFallbacksParamOfDefault() is acceptable for your cost and model-pinning policies.","Measure wait time and token usage on a typical large diff using medium and high effort.","Confirm no external consumers of prism-review --format json hardcode version 0.1.","Assess the relevant failure modes and rollout or rollback considerations above.","Follow required CI, code owner and human approval policies."]},{"summary":"PRism can now send a redacted pull request to the Claude API via `--model` and `--effort`, using a new `internal/claude` adapter built on the official Anthropic Go SDK. The `Model` interface now returns the answering model name alongside the JSON and uses `ModelError` so failures degrade to the deterministic review without leaking provider error text. Model-generated learning notes are stored in `inferred_learning`, labeled as unverified in Markdown, and bump the JSON schema version to `0.2`. This matches the author's description, including that only a fake server was tested.","step":["Label model learning notes as unverified","Before, `--learn` only rendered deterministic `r.Learning` bullets. Now it prints `r.InferredLearning` items first, each prefixed with `From the model, not verified:`.","Visibly separates unverified model commentary from rule-based learning notes, matching the `0.2` JSON schema split."],"steps":6,"risks":[["Live Claude API compatibility is unverified","Running `--model` against the real Anthropic API instead of the fake test server.","Beta headers, `OutputConfig` schema enforcement, or streaming event shapes could be rejected (HTTP 400) or behave unexpectedly.","Run `prism-review --learn --model claude-sonnet-4-5 examples/payment-client` against the live API before merging."],["Silent model substitution on refusal","A diff containing security keywords triggers a safety refusal on the requested model.","Another Claude model answers, potentially changing billing rates and review quality without prior user consent.","Verify that `BetaFallbacksParamOfDefault()` is acceptable for your cost and model-pinning policies."],["High latency and token spend per invocation","Passing `--effort max` or `xhigh` on a near-400 KB diff with retries.","A single CLI run can block for up to 5 minutes and consume up to 32,000 output tokens.","Measure latency and token usage on a representative large diff with `medium` and `high` effort."],["JSON schema version bump","Downstream scripts consuming `--format json` that assert `schema_version == \"0.1\"`.","Consumers with strict version checks will reject the output even though existing fields remain.","Confirm no external consumers of `prism-review --format json` hardcode version `0.1`."]],"checks":["Confirm this is still the PR head and inspect the full diff.","Run `prism-review --learn --model claude-sonnet-4-5 examples/payment-client` against the live API before merging.","Verify that `BetaFallbacksParamOfDefault()` is acceptable for your cost and model-pinning policies.","Measure latency and token usage on a representative large diff with `medium` and `high` effort.","Confirm no external consumers of `prism-review --format json` hardcode version `0.1`.","Assess the relevant failure modes and rollout or rollback considerations above.","Follow required CI, code owner and human approval policies."]},{"summary":"Adds `--model` and `--effort` to `prism-review` to send redacted PR metadata and diffs to the Claude API via a new `internal/claude` adapter, raising the minimum Go version to 1.25 and adding `anthropic-sdk-go`. Extends `prism.Model` to return `ModelReply` (preserving actual answering model provenance) and `*ModelError` (sanitized failure reasons), bumps `SchemaVersion` to `0.2` with `inferred_learning`, and raises `modelTimeout` to 5 minutes. Matches the author's description; live API compatibility, cost, and latency remain untested against the real endpoint.","step":["Separating unverified learning notes in Markdown and JSON","Before, `Review` only held deterministic `Learning` notes and `SchemaVersion` was `0.1`. Now `Review` adds `InferredLearning` (`inferred_learning` in JSON, bumping `SchemaVersion` to `0.2`), and Markdown renders each item prefixed with \"From the model, not verified:\".","Keeps unverified model commentary distinct from deterministic rules-based learning notes; the schema version bump may affect strict JSON consumers."],"steps":6,"risks":[["Unverified live Claude API compatibility","Invoking `--model` against the production Anthropic API rather than the test fake.","Beta headers, `OutputConfig` JSON schema enforcement, or SSE event shapes may be rejected with HTTP 400 or misbehave.","Run `prism-review --learn --model claude-sonnet-4-5 examples/payment-client` against the live API before merging."],["Silent model substitution on safety refusal","A diff containing security-sensitive patterns triggers a safety refusal on the requested model.","The API transparently falls back to another Claude model, altering billing and output quality without prior user consent.","Confirm `BetaFallbacksParamOfDefault()` aligns with your cost and model-pinning policies."],["High per-run latency and token spend","Running `--effort max` or `xhigh` on a near-400 KB diff with retries.","A single invocation can block for up to 5 minutes and consume up to 32,000 output tokens.","Benchmark latency and token consumption on a representative large diff at `medium` and `high` effort."],["JSON schema version bump to 0.2","Downstream `--format json` consumers asserting `schema_version == \"0.1\"`.","Strict version checks will reject the output despite existing fields remaining intact.","Verify no external consumers of `prism-review --format json` hardcode `0.1`."]],"checks":["Confirm this is still the PR head and inspect the full diff.","Run `prism-review --learn --model claude-sonnet-4-5 examples/payment-client` against the live API before merging.","Confirm `BetaFallbacksParamOfDefault()` aligns with your cost and model-pinning policies.","Benchmark latency and token consumption on a representative large diff at `medium` and `high` effort.","Verify no external consumers of `prism-review --format json` hardcode `0.1`.","Assess the relevant failure modes and rollout or rollback considerations above.","Follow required CI, code owner and human approval policies."]}]};
 const rich=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/`([^`]+)`/g,'<code>$1</code>');
-const VIEWS=['What changed','What could go wrong','What to check first'];
-let who=0,view=0,risk=1;
+const VIEWS=['Overview','Risks<b> &amp; impact</b>','<b>Verification checklist</b><em>Checks</em>'];
+const summaries=[
+  'Reviewers can ask Claude to explain a code change. Before sending the change, PRism tries to hide sensitive details.',
+  'With `--model`, PRism sends a redacted diff and pull request details to Claude. If the request fails, the rule-based review still works.',
+  'The Claude adapter records the responding model and returns sanitized errors. Schema `0.2` adds `inferred_learning`, and the model timeout increases to five minutes.'
+];
+const impact=[
+  'A helpful explanation can still be wrong. PRism marks which notes came from Claude so you know what to double-check.',
+  'Reviewers can tell which notes came from Claude and which came from PRism’s rules. Live API behavior still needs verification.',
+  'Strict JSON consumers may need a schema update. Verify compatibility, response times and cost against the live API.'
+];
+const selectedChecks=new Set();
+const who=1;
+let view=0,risk=0;
+const pathSteps=[
+  ['1 · Register','Which handler runs?','The router registers GET /path. A closure passed to method_not_allowed_fallback supplies a 404 response for other methods. This setup runs before the request.','tests/fallback.rs',333],
+  ['2 · Match','A path match is only the first decision','Router passes the request and application state into the path router. The path matches /path, so the method router receives both values. A missing path would take a different branch.','path_router.rs',375],
+  ['3 · Dispatch','POST falls through','No POST handler matches. The fallback gets the request and state. Its future carries the allowed methods as a candidate header, even though the final status is still unknown.','method_routing.rs',1167],
+  ['4 · Respond','The changed line is on the way out','RouteFuture::poll waits for a response. Previously the top-level branch tried to add Allow regardless of status. Now it does so only for 405. A 404 skips insertion. An existing header is preserved.','route.rs',164],
+  ['5 · Verify','What would catch a regression?','The new test posts to /path and expects 404, no Allow header and the original body. A useful control is a normal 405 that still lists the supported methods.','tests/fallback.rs',339]
+];
+function showHop(i){
+  presses('hops',pathSteps.map(s=>s[0]),i,showHop);
+  const [,title,body,file,line]=pathSteps[i];
+  $('hop').innerHTML='<h3>'+title+'</h3><p>'+body+'</p><a class="mono" href="https://github.com/tokio-rs/axum/blob/f585e0b1e82e7c4ca254f9a320ccb33884c8a5b1/axum/src/routing/'+file+'#L'+line+'">'+file+':'+line+' ↗</a>';
+}
 const presses=(id,names,on,go)=>{$(id).innerHTML=names.map((n,i)=>'<button type="button" aria-pressed="'+(i===on)+'">'+n+'</button>').join('');[...$(id).children].forEach((b,i)=>b.onclick=()=>{go(i);$(id).children[i].focus({preventScroll:true})})};
-const listing=(name,start,lines,other,kind)=>'<div><small>'+name+'</small><div class="mono lines">'+lines.map((l,i)=>'<div class="'+(other.includes(l)?'':kind)+'"><i>'+(start+i)+'</i><span>'+esc(l.replace(/&/g,'&amp;'))+'</span></div>').join('')+'</div></div>';
+// Highlight only the quoted strings and Go keywords present in this excerpt.
+function goLine(line){
+  return line.split(/("(?:\\.|[^"\\])*"|\b(?:if|for|range|len)\b)/g).map((part,i)=>{
+    const value=esc(part.replace(/&/g,'&amp;'));
+    return i%2===0?value:part.startsWith('"')?'<span class="literal">'+value+'</span>':'<b>'+value+'</b>';
+  }).join('');
+}
+function listing(name,start,lines,other,kind){
+  return '<div><small>'+name+'</small><div class="mono lines">'+lines.map((line,i)=>{
+    const change=other.includes(line)?'':kind;
+    return '<div class="'+change+'"><i>'+(start+i)+'</i><em>'+(change==='a'?'+':change==='d'?'−':'')+'</em><span>'+goLine(line)+'</span></div>';
+  }).join('')+'</div></div>';
+}
+function overview(r,c){
+  return '<div class="digest"><div><h3>Change summary</h3><p>'+rich(summaries[who])+'</p>'+
+    '<details><summary>View original AI summary</summary><p>'+rich(r.summary)+'</p></details></div>'+
+    '<div class="why"><b>Why this matters</b>'+impact[who]+'</div></div>'+
+    '<details class="walk" open><summary>'+rich(r.step[0])+' <span class="mono"> internal/prism/render.go</span></summary><p>'+rich(r.step[1])+' '+rich(r.step[2])+'</p>'+
+    '<div class="two">'+listing('Before',c.old_start,c.before,c.after,'d')+listing('After',c.new_start,c.after,c.before,'a')+'</div></details>';
+}
 function review(){
   const r=real.levels[who],c=real.code;
-  presses('who',READERS,who,i=>{who=i;review()});
   presses('views',VIEWS.map((n,i)=>n+(i?' <span>'+(i===1?r.risks:r.checks).length+'</span>':'')),view,i=>{view=i;review()});
-  $('page').innerHTML=view===0?'<p class="big">'+rich(r.summary)+'</p><div class="stepbox"><div><small class="mono">internal/prism/render.go</small><h3>'+rich(r.step[0])+'</h3><p>'+rich(r.step[1])+'</p><p class="why"><b>Why it matters</b>'+rich(r.step[2])+'</p></div><div class="two">'+listing('Before',c.old_start,c.before,c.after,'d')+listing('After',c.new_start,c.after,c.before,'a')+'</div></div>'
+  $('page').innerHTML=view===0?overview(r,c)
     :view===1?'<div class="risks"><div id="which"></div><div class="one"><h3>'+rich(r.risks[risk][0])+'</h3><dl><dt>When</dt><dd>'+rich(r.risks[risk][1])+'</dd><dt>Effect</dt><dd>'+rich(r.risks[risk][2])+'</dd><dt>Check</dt><dd>'+rich(r.risks[risk][3])+'</dd></dl><div class="mono cite"><small>'+real.at[risk][0]+', line '+real.at[risk][1]+'</small>'+esc(real.at[risk][2])+'</div></div></div>'
-    :'<ol>'+r.checks.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ol>';
+    :'<h3>Verification checklist</h3><small>Mark checks to request in this demo. No tests run or results are saved.</small><ol>'+r.checks.map((x,i)=>'<li><label><input type="checkbox" '+(selectedChecks.has(i)?'checked':'')+'><span>'+rich(x)+'</span></label></li>').join('')+'</ol>';
+  if(view===2)$('page').querySelectorAll('input').forEach((box,i)=>box.onchange=()=>box.checked?selectedChecks.add(i):selectedChecks.delete(i));
   if(view===1)presses('which',r.risks.map(x=>rich(x[0])),risk,i=>{risk=i;review()});
-  $('shown').textContent='Written by AI and shown unedited. This page has the summary, 1 of '+r.steps+' walkthrough steps, all '+r.risks.length+' risks and the checklist, where 3 items are PRism’s standard checks.';
+  $('scope').textContent='AI review with an edited overview. Showing 1 of '+r.steps+' walkthrough steps, all '+r.risks.length+' risks and '+r.checks.length+' checks, including 3 standard PRism checks. Verify before merging.';
 }
 
 const marks=[...$('themes').querySelectorAll('button')],mark=()=>{const now=theme();marks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.name===now))};
@@ -388,10 +483,10 @@ addEventListener('storage',mark);matchMedia('(prefers-color-scheme:dark)').addEv
 const top=document.querySelector('.head'),moved=()=>top.classList.toggle('moved',scrollY>8);addEventListener('scroll',moved,{passive:true});moved();
 document.querySelectorAll('.quick button').forEach(b=>b.title=b.textContent);
 
-const size=new ResizeObserver(beams);size.observe(stage);
-let was=0;const fit=new ResizeObserver(()=>{const w=map.clientWidth>560;if(w!==was){was=w;pick(scene)}});fit.observe(map);
+const size=new ResizeObserver(()=>requestAnimationFrame(beams));size.observe(stage);
+let was=0;const fit=new ResizeObserver(()=>{const w=map.clientWidth>560;if(w!==was){was=w;requestAnimationFrame(()=>pick(scene))}});fit.observe(map);
 const look=new IntersectionObserver(e=>seen=e[0].isIntersecting);look.observe(map);
-pick(3);review();read(0);beams();play(on);if(glass)glass.draw(1.2);requestAnimationFrame(tick);requestAnimationFrame(live);
+showHop(0);pick(3);review();beams();play(on);if(glass)glass.draw(1.2);requestAnimationFrame(tick);requestAnimationFrame(live);
 }
 </script>
 <script>
