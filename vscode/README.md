@@ -48,6 +48,8 @@ Read-only exercises on public source. These are expectations from reading diffs 
 
 ## Build it yourself
 
+Without Node.js, [download a build](https://github.com/prism0101/PRism#install-the-command-without-a-clone) and install its `prism-pr.vsix`.
+
 You need Node.js and a clone of PRism. This builds `vscode/prism-pr.vsix`:
 
 ```bash

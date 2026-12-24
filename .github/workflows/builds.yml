@@ -1,0 +1,54 @@
+name: Downloadable builds
+
+# Builds for people without Go or Node.js. They are kept with the workflow run; nothing is released or published.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Command line tool and VS Code extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build
+        run: |
+          mkdir dist
+          for target in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+            out=$(mktemp -d)
+            CGO_ENABLED=0 GOOS=${target%-*} GOARCH=${target#*-} go build -trimpath -o "$out/prism-review" ./cmd/prism-review
+            tar -czf "dist/prism-review-$target.tar.gz" -C "$out" prism-review -C "$PWD" LICENSE
+          done
+          node vscode/package.mjs
+          cp vscode/prism-pr.vsix dist/
+          cd dist && sha256sum -- * > SHA256SUMS
+      - name: Check the downloads
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          unzip -p prism-pr.vsix extension/extension.js | cmp - ../vscode/extension.js
+          tar -xzf prism-review-linux-amd64.tar.gz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/prism-review" ../examples/payment-client | grep 'Changes recommended'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prism-builds
+          path: dist/
+          if-no-files-found: error
