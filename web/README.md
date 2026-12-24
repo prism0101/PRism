@@ -2,6 +2,10 @@
 
 Deploy this directory as a Vercel Node project with the included vercel.json. Only public/ is a static output directory. Keep workspace.html and signin.html outside public/. The server checks a signed-in session before serving the workspace. The open-source example code remains public.
 
+## Use your own AI
+
+Open `/#chat` without signing in. Choose a focus and depth, then copy the generated instructions into a chat that can read the change or supply a redacted diff. This control accepts no source code and does not call a provider. It uses the clipboard only when clicked. The hosted review service has separate provider settings.
+
 ## Try the team handoff
 
 On the public landing page, select **Jira & Slack** or open `/#handoff`. Switch between **Brief**, **Jira** and **Slack** to compare the same sample risk. These examples do not contact external services.
