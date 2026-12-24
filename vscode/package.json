@@ -1,9 +1,9 @@
 {
   "name": "prism-request-trace",
   "displayName": "PRism · Trace a request",
-  "description": "Follow callers and implementations in a checked-out pull request.",
+  "description": "Start a review from a GitHub or GitLab link and trace calls in your local checkout.",
   "publisher": "prism-local",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "engines": {
     "vscode": "^1.85.0"
@@ -22,6 +22,10 @@
       {
         "command": "prism.trace",
         "title": "PRism: Trace Request from Cursor"
+      },
+      {
+        "command": "prism.reviewLink",
+        "title": "PRism: Copy Review Prompt from PR or MR Link"
       }
     ],
     "menus": {
@@ -36,5 +40,10 @@
   },
   "scripts": {
     "test": "node --test extension.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sredeepak/PRism.git",
+    "directory": "vscode"
   }
 }

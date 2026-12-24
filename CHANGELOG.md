@@ -4,6 +4,8 @@
 
 ### Added
 
+- Unix user installation, Linux and macOS build artifacts, and a VS Code package with a previewable PR or MR chat prompt.
+
 - Copy a focused review prompt into any text chat and trace a PR, MR, local change or pasted diff without installing a binary.
 
 - `understand-pr`, a shared skill for any AI coding tool that explains a pull request in chat by following a request from its entry point to the changed code. An optional script checks citations against local Git commits. See [the plugin](plugins/prism/README.md).

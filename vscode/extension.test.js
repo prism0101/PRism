@@ -80,3 +80,34 @@ test('untrusted workspaces and unsafe filenames cannot populate the clipboard',a
     assert.equal(v.text,undefined)
   }
 })
+
+test('link handoff previews the exact prompt and requires explicit consent', async () => {
+  const {reviewLink} = require('./extension')
+  let link, answer, preview, copied, warning, asks = 0
+  const v = {workspace:{isTrusted:true}, window:{
+    showInputBox:async () => { asks++; return link },
+    showInformationMessage:async (_, opts) => { if (opts) preview = opts.detail; return answer },
+    showWarningMessage:msg => { warning = msg }
+  }, env:{clipboard:{writeText:async value => { copied = value }}}}
+  for (link of [undefined, 'https://github.com.evil/a/b/pull/1', 'https://github.com/a/../pull/2',
+    'https://github.com/a/b/pull/2?token=x', 'https://gitlab.com/a/b/-/merge_requests/3\n']) {
+    await reviewLink(v)
+    assert.equal(preview, undefined)
+  }
+  for (link of ['https://github.com/a/b/pull/1', 'https://gitlab.com/a/b/c/-/merge_requests/2']) {
+    answer = copied = undefined
+    await reviewLink(v)
+    assert.ok(preview.includes(link))
+    assert.equal(copied, undefined)
+    answer = 'Copy'
+    await reviewLink(v)
+    assert.equal(copied, preview)
+  }
+  v.env.clipboard.writeText = async () => { throw Error() }
+  await reviewLink(v)
+  assert.match(warning, /Clipboard/)
+  v.workspace.isTrusted = false
+  asks = 0
+  await reviewLink(v)
+  assert.equal(asks, 0)
+})

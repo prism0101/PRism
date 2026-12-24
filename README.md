@@ -13,6 +13,8 @@
 <p align="center">
   <a href="https://prism.deepak.live/"><strong>Try the interactive demo</strong></a> ·
   <a href="#before-you-run-prism">Privacy &amp; trust</a> ·
+  <a href="#install-on-unix">Unix install</a> ·
+  <a href="vscode/README.md">VS Code</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
   <a href="#review-a-github-pull-request">Review a PR</a> ·
@@ -44,7 +46,7 @@ Follow one request from its entry point to the changed function and back to the 
 | Cursor, GitHub Copilot, OpenCode | “Use the understand-pr skill to trace PR 128.” |
 | ChatGPT, Gemini web or a local chat | Paste the prompt and approved context. No installation required. |
 
-Full detail is the default. Add `--brief` for a shorter review. Ask about any numbered step and verify the cited lines. Try the [VS Code prototype](vscode/README.md) to inspect callers yourself or read [how we tested request tracing](docs/decisions/0010-request-flow-in-chat.md).
+Full detail is the default. Add `--brief` for a shorter review. Ask about any numbered step and verify the cited lines. Try the [VS Code extension](vscode/README.md) to inspect callers yourself or read [how we tested request tracing](docs/decisions/0010-request-flow-in-chat.md).
 
 Your chat handles the code under its own data policies. The separate hosted review and CLI model integrations support Claude and Gemini.
 
@@ -79,6 +81,32 @@ Both commands should produce a report. Compare the findings with the [diff](exam
 4. **Check the limits.** [Known limitations](#limitations) explain what the review can miss. CI exercises specific cases. It cannot guarantee safety for your repository. [Report security concerns privately](https://github.com/sredeepak/PRism/security/advisories/new) under the [security policy](SECURITY.md).
 
 </details>
+
+## Install on Unix
+
+On Linux, macOS or WSL with Go 1.25+, run these commands in a POSIX shell. The example reviews a public PR directly in the terminal. No clone, administrator access or model key is needed. The install writes to your own bin directory and replaces an existing prism-review there.
+
+```sh
+mkdir -p "$HOME/.local/bin"
+GOBIN="$HOME/.local/bin" go install github.com/sredeepak/PRism/cmd/prism-review@main
+export PATH="$HOME/.local/bin:$PATH"
+prism-review https://github.com/sredeepak/PRism/pull/42
+```
+
+Add the export line to your shell profile for future sessions. Repeat the install to update, or replace `@main` with a reviewed commit for a pinned build. From a trusted source checkout, `make install` uses the same destination. Override with `make install PREFIX=/your/path`. Remove only the installed `prism-review` file to uninstall.
+
+**Without Go** download the matching Linux or macOS artifact from a successful [Installers run on main](https://github.com/sredeepak/PRism/actions/workflows/installers.yml). Sign in to GitHub, verify the commit and unzip the download into an empty directory. Check `uname -m` (x86_64 means amd64, aarch64 means arm64). If the architecture differs, use the source install. Run the following from that directory. The checksum detects corruption, so verify the source of the artifact separately.
+
+```sh
+shasum -a 256 -c SHA256SUMS &&
+  tar -xzf prism-review-*.tar.gz &&
+  mkdir -p "$HOME/.local/bin" &&
+  install -m 755 prism-review "$HOME/.local/bin/prism-review"
+```
+
+Use `sha256sum -c SHA256SUMS` if shasum is unavailable. Set PATH as above. Use the same command with a GitLab.com merge request URL. For private access see [GitHub](#review-a-github-pull-request) or [GitLab](#review-a-gitlab-merge-request). Replace `./prism-review` in checkout examples with `prism-review` after installation. Examples using fixture files still need those files.
+
+**In VS Code** [install the VSIX](vscode/README.md), open the Command Palette and choose **PRism: Copy Review Prompt from PR or MR Link** or **PRism: Trace Request from Cursor**. The extension works independently of the CLI.
 
 ## Quick start
 
@@ -208,7 +236,7 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub or GitLab | Not implemented |
-| Request tracing in chat and VS Code | Source prototype with mocked editor tests |
+| Request tracing in chat and VS Code | Installable VSIX with mocked provider tests |
 | Diagrams, questions about a change | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 

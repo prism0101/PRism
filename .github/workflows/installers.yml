@@ -1,0 +1,68 @@
+name: Installers
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.25.x'
+      - name: Test user installation and package the native binary
+        run: |
+          prefix="$RUNNER_TEMP/review tools"
+          make install PREFIX="$prefix"
+          "$prefix/bin/prism-review" examples/payment-client > "$RUNNER_TEMP/report"
+          grep -F 'app/payments.py' "$RUNNER_TEMP/report"
+          mkdir -p dist
+          cp LICENSE "$prefix/bin/"
+          name="prism-review-$(go env GOOS)-$(go env GOARCH).tar.gz"
+          tar -czf "dist/$name" -C "$prefix/bin" prism-review LICENSE
+          cd dist
+          shasum -a 256 "$name" > SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prism-${{ runner.os }}-${{ runner.arch }}
+          path: dist/
+          if-no-files-found: error
+  vscode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: node --test vscode/extension.test.js
+      - run: make vsix
+      - name: Verify packaged extension
+        run: |
+          cd bin
+          unzip -t prism-request-trace.vsix
+          unzip -p prism-request-trace.vsix extension/extension.js | cmp - ../vscode/extension.js
+          shasum -a 256 prism-request-trace.vsix > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prism-vscode
+          path: |
+            bin/*.vsix
+            bin/SHA256SUMS
+          if-no-files-found: error
