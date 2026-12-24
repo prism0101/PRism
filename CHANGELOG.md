@@ -4,6 +4,7 @@
 
 ### Added
 
+- Install the command with `go install`, or download Linux and macOS builds and the VS Code extension, with checksums, from the `Downloadable builds` workflow.
 - `prism-review serve` and a container image open the review workspace on your own computer, with no account. Private changes work with your own token, and two local files work without a code host. See [decision 0011](docs/decisions/0011-local-workspace.md).
 - `install.sh` for macOS, Linux and other Unix systems, with a `prism-pr` command that starts a review in the AI tool you have.
 - The VS Code extension has an icon and a Marketplace page, and can be packaged and installed. It includes the skill and explains a pull request from the Command Palette or GitHub's pull request list.

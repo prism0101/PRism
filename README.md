@@ -97,6 +97,34 @@ go build -o prism-review ./cmd/prism-review
 
 **Check your result.** Look for the disabled certificate check in `app/payments.py` and the dropped column in the SQL migration. The sample integration check belongs to a different commit, so it cannot confirm this revision.
 
+### Install the command without a clone
+
+With Go 1.25+, this puts `prism-review` in your own folder and reviews a public pull request:
+
+```bash
+GOBIN="$HOME/.local/bin" go install github.com/prism0101/PRism/cmd/prism-review@main
+"$HOME/.local/bin/prism-review" https://github.com/prism0101/PRism/pull/3
+```
+
+Run the first line again to update, or replace `@main` with a commit you have reviewed. To uninstall, delete that one file.
+
+<details>
+<summary><strong>Without Go: download a build</strong></summary>
+
+1. Sign in to GitHub, open a successful [build of main](https://github.com/prism0101/PRism/actions/workflows/builds.yml?query=branch%3Amain+is%3Asuccess) and download **prism-builds**. Builds expire, so choose a recent one.
+2. Unzip it into an empty folder. It has the command for Linux and macOS (`darwin`), the VS Code extension `prism-pr.vsix`, and `SHA256SUMS`. For the command, `amd64` is Intel or AMD, and `arm64` is Arm or Apple silicon.
+3. In that folder, check the files and unpack yours. On macOS, use `shasum -a 256 -c` instead of `sha256sum -c`.
+
+```bash
+sha256sum -c SHA256SUMS
+tar -xzf prism-review-linux-amd64.tar.gz
+./prism-review https://github.com/prism0101/PRism/pull/3
+```
+
+The checksums detect a damaged download. They do not prove who built it. The macOS builds are not signed by Apple and have not been tried on a Mac.
+
+</details>
+
 ## Run PRism with Docker
 
 Open the review workspace on your own computer, with no account. You need only [Docker](https://docs.docker.com/get-started/get-docker/), on an Intel or Arm computer.
