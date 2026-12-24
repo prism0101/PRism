@@ -4,14 +4,14 @@
 
 ### Added
 
-- `understand-pr`, a skill for Claude Code that explains a pull request in chat by following a request from its entry point to the changed code. See [the plugin](plugins/prism/README.md).
+- `understand-pr`, a skill for Claude Code and Codex that explains a pull request in chat by following a request from its entry point to the changed code. See [the plugin](plugins/prism/README.md).
 - Local CLI reviews of PR metadata and unified diffs, with Markdown and versioned JSON output.
 - Rules for likely secrets, disabled TLS verification and destructive SQL, plus warnings for gaps in verification.
 - Optional recorded responses and opt-in Claude explanations with citation checks.
 - Reviews of a GitHub pull request by URL, including its checks.
 - A human-readable report with a before-and-after code walkthrough and a pre-merge checklist. With a model, it also explains each step, trade-offs, concepts and production risks. `--learn` adds learning notes.
 - `--level beginner|intermediate|expert` adapts model explanations to the reader. Beginner reports add a list of terms.
-- `--same-risks-as` rewords an earlier review's risks and findings for another reader without changing which are reported. Hosted reviews do this automatically.
+- `--same-risks-as` rewords an earlier review's risks and findings for another reader without changing which are reported.
 - Gemini models as a second provider for explanations, with `--model gemini-...` and `GEMINI_API_KEY`.
 - Reviews of a gitlab.com merge request by URL, including its pipeline, on the command line and the website.
 - Both pages fit phones, tablets and short laptop screens. Reports on small screens have section links that stay in view.

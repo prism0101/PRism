@@ -3,7 +3,7 @@
 @AGENTS.md
 
 Use the shared skills via the project-local Claude entry points:
-- `/prism-trace` — follow a request through the checked-out change in this conversation. Detail is on by default.
+- `/understand-pr` — follow a request through a change in this conversation. Full detail is the default.
 - `/prism-review` — PR review and explanation.
 - `/prism-development` — implementation and testing.
 

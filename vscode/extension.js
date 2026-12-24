@@ -23,6 +23,12 @@ async function trace(v) {
   const steps = [location(editor.document.uri, editor.selection.active)]
   const label = s => s.path + ':' + (s.pos.line + 1)
   const visit = s => ui.showTextDocument(s.uri, {preview: true, selection: new v.Range(s.pos, s.pos)})
+  async function search(s) {
+    const doc = await ws.openTextDocument(s.uri)
+    const word = doc.getWordRangeAtPosition(s.pos)
+    if (!word) return ui.showInformationMessage('Place the cursor on a name first.')
+    return commands.executeCommand('workbench.action.findInFiles', {query:doc.getText(word), isRegex:false, isCaseSensitive:true, matchWholeWord:true, triggerSearch:true})
+  }
   let index = 0
   while (true) {
     const here = steps[index]
@@ -84,11 +90,20 @@ async function trace(v) {
       continue
     }
     if (!options.length) {
-      await ui.showInformationMessage('No local matches reported. Check the language server, route registration, macros or runtime dispatch.')
+      const pick = await ui.showInformationMessage('No local matches reported. Check the language server, route registration, macros or runtime dispatch.', 'Search for this name')
+      if (pick) return search(here)
       continue
     }
-    const next = await ui.showQuickPick(options, {title:'Choose a location to inspect', matchOnDescription:true})
+    // Language servers can miss calls through interfaces, macros and async blocks, and then list only tests.
+    let placeHolder
+    if (incoming) {
+      const onlyTests = options.every(o => /(^|[^a-z])tests?([^a-z]|$)/i.test(o.target.path + ' ' + o.label))
+      placeHolder = (onlyTests ? 'Only tests are listed. ' : '') + 'Callers can be missing here. Search for the name before deciding that nothing else calls it.'
+      options.push({label:'Search for this name', search:true})
+    }
+    const next = await ui.showQuickPick(options, {title:'Choose a location to inspect', placeHolder, matchOnDescription:true})
     if (!next) continue
+    if (next.search) return search(here)
     const branch = next.site ? [next.target,next.site] : [next.target]
     if (incoming) {
       steps.splice(0,index,...branch)

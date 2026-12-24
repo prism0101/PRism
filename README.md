@@ -24,7 +24,7 @@
 
 Follow one request from its entry point to the changed function and back to the caller. See what each argument carries, how failures propagate and which test would catch a regression.
 
-**Start without a PRism binary.** Use [the chat skill or VS Code prototype](vscode/README.md) with an approved checkout. Try `/prism-trace --detail POST /path` in Claude Code or `$prism-trace POST /path` in Codex after setup. Keep asking questions in the same thread. [Explore a real Rust request](https://prism.deepak.live/#trace) without signing in.
+**Start in your chat, without a binary.** [Install the skill](#understand-a-pr-in-your-chat), or [explore a real Rust request](https://prism.deepak.live/#trace) without signing in.
 
 <p align="center">
   <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer.gif" width="800" alt="Captioned walkthrough of a PRism review: code before and after, the concept behind it, production risks and a pre-merge checklist"></a>
@@ -42,7 +42,9 @@ No binary needed. In Claude Code, in the terminal or VS Code, follow a request f
 /prism:understand-pr 128
 ```
 
-Read the [plugin guide](https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md) and [how we tested request tracing](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md). Feedback from real reviews is welcome.
+Full detail is the default; add `--brief` for less. Then ask about any numbered step. For Codex and other agents, see [the plugin guide](https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md) and [how we tested request tracing](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md). To step through callers in the editor yourself, try the [VS Code prototype](vscode/README.md).
+
+This is new and needs feedback from real reviews.
 
 ## Before you run PRism
 

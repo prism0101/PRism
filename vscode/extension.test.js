@@ -35,6 +35,26 @@ test('trace caller, return to selection, choose second outbound call site',async
   assert.deepEqual(v.text.match(/lib.rs:\d+/g),[11,15,51,58,91].map(n=>'lib.rs:'+n))
   assert.ok(!v.text.includes('\n'))
 })
+test('a caller list with only tests says so and can search by name',async()=>{
+  const v=mock(['in',1])
+  const seen=[],pick=v.window.showQuickPick,run=v.commands.executeCommand
+  let query
+  v.window.showQuickPick=(options,how)=>{seen.push(how.placeHolder);return pick(options)}
+  v.workspace.openTextDocument=async()=>({getWordRangeAtPosition:()=>({}),getText:()=>'get_key'})
+  v.commands.executeCommand=async(name,arg)=>{
+    if(name==='workbench.action.findInFiles'){query=arg.query;return}
+    const found=await run(name)
+    if(name==='vscode.provideIncomingCalls')found[0].from.name='test_get_key'
+    return found
+  }
+  await trace(v)
+  assert.match(seen[1],/^Only tests are listed/)
+  assert.equal(query,'get_key')
+  const other=mock(['in',0]),notes=[],choose=other.window.showQuickPick
+  other.window.showQuickPick=(options,how)=>{notes.push(how.placeHolder);return choose(options)}
+  await trace(other)
+  assert.match(notes[1],/^Callers can be missing/)
+})
 test('definition stays in folder and cancelling preview leaves clipboard alone',async()=>{
   const v=mock(['def',0,'copy'])
   v.confirm=undefined
