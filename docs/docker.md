@@ -1,6 +1,6 @@
 # PRism on your computer
 
-Start with [Run PRism with Docker](../README.md#run-prism-with-docker). This page covers reviewing files, the limits and publishing the image.
+Start with [Run PRism with Docker](../README.md#run-prism-with-docker). This page covers reviewing files, the limits and common problems.
 
 ## Review a change from files
 
@@ -35,9 +35,3 @@ PRism contacts no code host for files. If you set `PRISM_MODEL`, it still sends 
 - `docker ps` shows whether the container is healthy. `docker logs` with its name shows why a review failed.
 - With Compose, `PRISM_PORT=9000 docker compose up` uses another port.
 - The container runs as user 65532. A folder you mount must be readable by that user.
-
-## Publish to Docker Hub (maintainers)
-
-1. On Docker Hub, as `prism0101`, create an access token with Read & Write permission. Save it in this repository as the Actions secret `DOCKERHUB_TOKEN`.
-2. In Actions, choose **Publish container image**, then **Run workflow** on `main`, and enter a version such as `0.2.0`. A version cannot be published twice.
-3. The workflow pushes that version for Intel and Arm, pulls it without signing in and runs a review with it. Only then does it become `latest`. If the pull fails, check that the repository is public on Docker Hub.

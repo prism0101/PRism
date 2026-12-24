@@ -99,35 +99,90 @@ go build -o prism-review ./cmd/prism-review
 
 ## Run PRism with Docker
 
-Open the review workspace on your own computer, with no account. You need only Docker. This downloads [`prism0101/prism`](https://hub.docker.com/r/prism0101/prism) from Docker Hub and starts it.
+Open the review workspace on your own computer, with no account. You need only [Docker](https://docs.docker.com/get-started/get-docker/), on an Intel or Arm computer.
+
+### 1. Start it
 
 ```bash
 docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism
 ```
 
-Open **http://localhost:8080** and paste a GitHub pull request or GitLab merge request link, or [choose two files](docs/docker.md#review-a-change-from-files) for a change that is on neither. Press Ctrl+C to stop. Reports are kept in memory, so stopping deletes them. Use **Download brief** to keep one.
+The first run downloads [`prism0101/prism`](https://hub.docker.com/r/prism0101/prism) from Docker Hub, about 4 MB. Open **http://localhost:8080**. Press Ctrl+C to stop.
 
-Pass any of these with `-e`.
+### 2. Review a change
+
+- **From a link:** paste a GitHub pull request or GitLab merge request link and choose **Start review**.
+- **From files:** open **Or review a change from two files** and choose `pr.json` and `change.diff`. PRism then contacts no code host. [How to make the files](docs/docker.md#review-a-change-from-files).
+
+Reports are kept in memory, so stopping PRism deletes them. Use **Download brief** to keep one.
+
+### 3. Add private repositories or AI explanations
+
+Both are optional. Set the variables in your shell, then pass their names with `-e`.
 
 | Variable | What it does |
 | --- | --- |
-| `GH_TOKEN`, `GITLAB_TOKEN` | Reads private changes, and raises GitHub's limit for public ones |
+| `GH_TOKEN` | Reads private GitHub changes, and raises GitHub's limit for public ones |
+| `GITLAB_TOKEN` | Reads private gitlab.com changes. It needs the `read_api` scope |
 | `PRISM_MODEL` with `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | Adds AI explanations. This [sends the redacted change](#before-you-run-prism) to that provider, which may bill you |
+
+For private GitHub repositories, with the `gh` CLI signed in:
 
 ```bash
 export GH_TOKEN=$(gh auth token)
 docker run --rm -p 127.0.0.1:8080:8080 -e GH_TOKEN prism0101/prism
 ```
 
-To update, run `docker pull prism0101/prism`. The same image is also the command line tool: give it a link or a mounted folder instead.
+For AI explanations, replace `MODEL_NAME` with a [Claude](https://platform.claude.com/docs/en/about-claude/models/overview) or [Gemini](https://ai.google.dev/gemini-api/docs/models) model and set the matching key:
 
 ```bash
-docker run --rm -e GH_TOKEN prism0101/prism https://github.com/OWNER/REPO/pull/NUMBER
+export PRISM_MODEL=MODEL_NAME GEMINI_API_KEY=YOUR_KEY
+docker run --rm -p 127.0.0.1:8080:8080 -e PRISM_MODEL -e GEMINI_API_KEY prism0101/prism
 ```
 
-To build it from source, clone this repository and run `docker compose up --build`. Compose reads the same variables from your shell or a `.env` file, which Git ignores here.
+In Windows PowerShell, set a variable with `$env:GH_TOKEN = gh auth token` instead of `export`. The `docker` commands are the same.
 
-If port 8080 is taken, use `-p 127.0.0.1:9000:8080` and open http://localhost:9000. **Keep the `127.0.0.1:` part.** There is no sign-in, so without it, others on your network could read your reviews and use your tokens. With Go installed, `./prism-review serve` opens the same workspace without Docker.
+> [!WARNING]
+> Keep the `127.0.0.1:` part. There is no sign-in, so without it, others on your network could read your reviews and use your tokens.
+
+### More Docker commands
+
+| To | Run |
+| --- | --- |
+| Keep it running in the background | `docker run -d --name prism -p 127.0.0.1:8080:8080 prism0101/prism` |
+| Stop and remove that one | `docker rm -f prism` |
+| See why a review failed | `docker logs prism` |
+| Use another port, such as 9000 | `docker run --rm -p 127.0.0.1:9000:8080 prism0101/prism`, then open http://localhost:9000 |
+| Update | `docker pull prism0101/prism`, then start it again |
+| Stay on one version | `docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism:0.2.0-alpha.1` |
+| Print a report in the terminal | `docker run --rm prism0101/prism https://github.com/sredeepak/PRism/pull/3` |
+| Uninstall | `docker rmi prism0101/prism` |
+
+<details>
+<summary><strong>Build it from source</strong></summary>
+
+```bash
+git clone https://github.com/sredeepak/PRism.git
+cd PRism
+docker compose up --build
+```
+
+Compose reads the same variables from your shell or a `.env` file, which Git ignores here. Set `PRISM_PORT` for another port. With Go installed, `./prism-review serve` opens the same workspace without Docker.
+
+</details>
+
+<details>
+<summary><strong>Publish a new version (maintainers)</strong></summary>
+
+Merging a change does not update Docker Hub.
+
+1. Once only: on Docker Hub, as `prism0101`, create an access token with Read & Write permission. Save it in this repository as the Actions secret `DOCKERHUB_TOKEN`. Replace it when it expires.
+2. In Actions, choose **Publish container image**, then **Run workflow** on `main`, and enter a new version such as `0.2.0-alpha.2`. A version cannot be published twice.
+3. The workflow pushes that version for Intel and Arm, pulls it without signing in and runs a review with it. Only then does it become `latest`, alphas included.
+
+</details>
+
+[File reviews, limits and common problems](docs/docker.md)
 
 ## Example review
 
