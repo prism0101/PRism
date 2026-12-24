@@ -30,6 +30,18 @@ PRism turns a pull request diff into a review you can check against the code. Se
 
 **[Watch with sound (1:13)](docs/assets/prism-explainer.mp4)**. The sample explanations are hand-written, and the narration is AI-generated.
 
+## Understand a PR in your chat
+
+No binary needed. In Claude Code, in the terminal or VS Code, follow a request from its route to the changed code:
+
+```
+/plugin marketplace add sredeepak/PRism
+/plugin install prism@prism
+/prism:understand-pr 128
+```
+
+This is new and needs feedback from real reviews. See [how it works and what it does not do](plugins/prism/README.md).
+
 ## Before you run PRism
 
 **Start without giving PRism access to your repository.** Read the [synthetic payment diff](examples/payment-client/change.diff) and [example review](#example-review) in your browser. The [quick start](#quick-start) uses that same public example and requires no credentials.

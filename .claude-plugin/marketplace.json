@@ -1,0 +1,11 @@
+{
+  "name": "prism",
+  "owner": { "name": "PRism contributors" },
+  "plugins": [
+    {
+      "name": "prism",
+      "source": "./plugins/prism",
+      "description": "Understand a pull request in chat: follow the request from its entry point to the changed code."
+    }
+  ]
+}
