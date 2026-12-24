@@ -16,7 +16,6 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 h2{font-size:clamp(28px,3.4vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:680;text-wrap:balance}
 .lead{font-size:clamp(16px,1.3vw,19px);color:var(--muted);max-width:44em;margin-top:14px;text-wrap:pretty}
 .go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:640px;margin-inline:auto}.go button{display:grid;grid-template-columns:52px 1fr;align-items:center;width:308px;min-height:52px;padding:0 16px 0 0;text-align:left;white-space:nowrap;border:0;border-radius:8px;background:light-dark(#1b1340,#fff);color:light-dark(#fff,#1b1340);font-weight:650}.go button:hover{background:light-dark(#3a2c78,#e6e0ff)}.go button{column-gap:16px}.go svg{width:22px;height:22px;justify-self:center;fill:currentColor}.go button{background-image:linear-gradient(light-dark(#ffffff38,#1b134030) 0 0);background-size:1px 24px;background-position:52px 50%;background-repeat:no-repeat}
-.quick{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);visibility:hidden}.quick:has(form){visibility:visible}.quick button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);font-size:0}.quick button:hover{border-color:var(--brand)}.quick svg{width:20px;height:20px;fill:currentColor}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:550}
 .seg button:hover{border-color:var(--brand)}.seg [aria-pressed=true]{background:light-dark(#00695f,#087265);border-color:transparent;color:#fff}
 
@@ -51,12 +50,11 @@ h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font
 .out [aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,light-dark(#ffffff,#150f31));transform:translateX(-10px)}
 .under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:26px;font-size:13px;color:light-dark(#615889,#aaa1d2)}.under button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:light-dark(#43396f,#d9d2f7)}.under button:hover{color:var(--ink)}
 
-
 /* Motion. Scroll effects run only where the browser ties them to scrolling, so nothing can stay hidden. */
 #prism svg{display:block;width:100%;overflow:visible}#prism.live svg{visibility:hidden}#glass{position:absolute;left:-20%;top:-20%;width:140%;height:140%;display:none;pointer-events:none}#prism.live #glass{display:block}
 #motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero:before{content:"";position:absolute;inset:-20%;background:radial-gradient(34% 40% at var(--mx,70%) var(--my,30%),light-dark(#b9a4ff66,#00695f5c),transparent),radial-gradient(26% 34% at 18% 78%,light-dark(#9fd2ff66,#1f7ad13d),transparent),radial-gradient(24% 32% at 86% 82%,light-dark(#ffc9b866,#d5473a30),transparent);animation:aura 16s ease-in-out infinite alternate;pointer-events:none}@keyframes aura{to{transform:translate(3%,-3%) scale(1.08)}}.hero>.wrap{position:relative}
-h1 span,.big2 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)*70ms) cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(.5em) rotate(2deg);filter:blur(10px)}}
+h1 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)*70ms) cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(.5em) rotate(2deg);filter:blur(10px)}}
 .say .now{animation:focus .55s cubic-bezier(.2,.8,.2,1)}@keyframes focus{from{opacity:.1;filter:blur(7px);transform:translateY(5px)}}
 #level{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:fit-content;margin-inline:auto;gap:0;padding:4px;border:1px solid var(--line);border-radius:14px;background:light-dark(#ffffffb0,#150f31b0)}#level button{position:relative;flex:1 0 auto;min-width:116px;border:0;border-radius:10px;transition:color .3s}#level button[aria-pressed=true]{background:none}
 #level:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);border-radius:10px;background:light-dark(#00695f,#087265);box-shadow:0 6px 20px light-dark(#00695f55,#8f78ff55);transform:translateX(calc(var(--at,0)*100%));transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
@@ -69,7 +67,6 @@ h1 span,.big2 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)
 @supports(animation-timeline:view()){
 .head:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--c0),var(--c1),var(--c2),var(--c3));transform-origin:0 0;animation:grow linear both;animation-timeline:scroll(root)}@keyframes grow{from{transform:scaleX(0)}}
 .app{animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 70%}@keyframes lift{from{transform:perspective(1400px) rotateX(18deg) scale(.9);transform-origin:50% 0}to{transform:none;transform-origin:50% 0}}
-.big2{view-timeline:--ask}.big2 span{animation:light linear both;animation-timeline:--ask;animation-range:cover calc(12% + var(--i)*3.5%) cover calc(22% + var(--i)*3.5%)}@keyframes light{from{opacity:.16;transform:translateY(.15em)}}
 .who>div,.facts>div,.steps li,#map{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 60%}@keyframes up{from{opacity:.25;translate:0 50px}}
 .who>div:nth-child(2),.facts>div:nth-child(2),.steps li:nth-child(2){animation-range:entry 10% entry 75%}.who>div:nth-child(3),.facts>div:nth-child(3),.steps li:nth-child(3){animation-range:entry 20% entry 90%}}
 @media(max-width:900px){.pr{transform:none}}@media(max-width:600px){#level{width:100%}#level button{min-width:0;padding:0 4px}}
@@ -103,7 +100,6 @@ h1 span,.big2 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)
 .term{border:1px solid #453a7c;padding:14px 16px;border-radius:10px;background:#0f0a26;color:#d9d2f7;font-size:13px;line-height:1.9;overflow-wrap:anywhere}.term b{color:#83ecaa;font-weight:400}
 .show label{display:flex;gap:10px;align-items:center}.show label i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--c3)}.show label.ok i{background:var(--c3)}.show label.ok i:after{content:"";width:10px;height:5px;margin-top:-3px;border:solid var(--bg);border-width:0 0 2px 2px;transform:rotate(-45deg)}.show .you{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);font-weight:650}
 .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin:36px 0 32px}.who>div{padding-top:18px;border-top:4px solid var(--c0)}.who>div+div{border-color:var(--c2)}.who>div+div+div{border-color:var(--c3)}.who h3{font-size:22px;margin-bottom:6px}.who p{color:var(--muted)}
-.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,56px);align-items:end}.ask p{color:var(--muted);margin-bottom:8px}.ask blockquote{margin:0;text-wrap:balance}.ask .dim{font-size:clamp(20px,2vw,28px);line-height:1.3;color:var(--muted)}.ask .big2{font-size:clamp(30px,3.9vw,54px);line-height:1.1;letter-spacing:-.025em;font-weight:680}
 .end{background:light-dark(#f3efff,#0f0a26);color:light-dark(#1b1440,#f7f5ff);text-align:center;position:relative;overflow:hidden}.end>.wrap{position:relative}.end .go{margin-top:26px}.fan{position:absolute;inset:0;width:100%;height:100%}.end h2{font-size:clamp(34px,4.6vw,64px)}.mark{width:96px;margin-bottom:20px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px;margin:44px auto 0;padding:0;list-style:none;text-align:left}.steps li{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--muted);font-size:15px}.steps b{display:block;color:var(--ink);font-size:17px}
 .spec{display:flex;height:6px}.spec i{flex:1;background:var(--c)}
@@ -264,6 +260,80 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 @media(max-width:1050px){.prices div{gap:7px}.prices div svg{width:32px}.spotlight{gap:4%}}
 @media(max-width:900px){.spotlight{grid-template-columns:1fr;gap:32px;max-width:620px;margin:auto;padding-block:40px}.spotlight .intro{text-align:center}.launch{justify-content:center}.intro p:not([role]){margin:16px auto 22px}.intro h1{text-wrap:balance}}
 @media(max-width:580px){.launch>*{width:auto;padding:0 14px!important}.spotlight{padding-block:30px}.impact{padding:16px}.impact-cap,.impact-cap span{font-size:11px}.prices div{flex-direction:column;text-align:center;font-size:13px}.prices{justify-content:space-around;gap:3px;padding-block:18px}.prices .connection{width:24%}#price-tabs button{font-size:12px}.finding{font-size:14px}.intro h1{font-size:clamp(32px,9.3vw,46px)}}
+/* Navigation stays available when the full link row no longer fits. */
+.top .logo{text-decoration:none}
+.top>.sign-in{margin-left:auto;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;border:none;padding:0 20px;border-radius:10px;min-height:44px}
+.top>.sign-in:hover{background:var(--brand)}
+.top>#look{margin-left:0}
+.top:not(:has(.sign-in))>#look{margin-left:auto}
+#browse{display:none}
+#browse-links{position:fixed;inset:68px 12px auto auto;width:min(320px,94vw);max-height:calc(100dvh - 85px);padding:8px;border-radius:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 50px #062b3d25}
+#browse-links nav{margin:0;display:grid;gap:0}
+#browse-links a{padding:12px;border-radius:9px;font-size:16px;text-decoration:none}
+#browse-links a:hover{background:var(--tint,var(--soft))}
+#paths{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+#paths button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:600;min-height:46px;padding-inline:14px;border-radius:10px}
+#paths button:hover{border-color:var(--brand)}
+#paths svg,#browse svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#paths [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prompt-card h3{font-size:22px;letter-spacing:-.025em}
+.prompt-card p,.prompt-card li{margin:10px 0 16px;color:var(--muted)}
+.prompt-card ol{padding-left:21px}
+.prompt-card a,#prompt-preview summary{font-weight:600;color:var(--brand);text-underline-offset:3px}
+#prompt-preview summary{cursor:pointer;padding:10px 0}
+#in-shell code{display:block;padding:12px 16px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.impact h2{letter-spacing:-.035em}
+.impact .prices{--wash:#194448;--signal:#8bead3;background:radial-gradient(circle,#ffffff15 1px,transparent 1.5px) 0 0/16px 16px,linear-gradient(116deg,#0d303e,#11534f);border-radius:14px;margin:16px 0;padding:24px;gap:6px}
+.impact[data-gap=true] .prices{--signal:#ffbd89;--wash:#663a26}
+.prices div{color:#d2e9eb;gap:10px}
+.prices div b{color:#fff;margin-top:4px;font-size:38px}
+.prices div svg{stroke:#9fead8;fill:#123d46;width:36px}
+.prices div:last-child svg{stroke:var(--signal)}
+.prices .connection{width:17%}
+.finding{min-height:auto}
+.code-story{padding-bottom:40px}
+#flow{padding-block:clamp(44px,5vw,78px)}
+#map{background:var(--soft);border-radius:20px}
+#flow .seg{gap:6px}
+#flow .seg button{font-size:15px;padding-inline:12px}
+@media(max-width:1100px),(pointer:coarse) and (max-width:1200px){
+.top>nav{display:none}
+.top{gap:10px;padding-block:10px}
+#browse{display:grid;place-items:center;order:3;min-width:44px;height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.spotlight{gap:36px;grid-template-columns:1fr;padding-block:42px;max-width:640px;margin:auto}
+.spotlight .intro{text-align:center}
+.intro h1{font-size:clamp(38px,6.3vw,60px)}
+.intro p:not([role]){margin:16px auto 22px;font-size:18px}
+.launch{justify-content:center}
+.handoff-grid,.flow{grid-template-columns:1fr;gap:26px;max-width:780px}
+#stage{grid-template-columns:1fr;gap:32px;max-width:680px;margin:auto}
+#prism{width:135px}
+.out{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pr{transform:none}
+.diff{font-size:14px!important}
+}
+@media(max-width:600px){
+.top{gap:6px}.top .logo{font-size:18px;gap:5px}.top>.sign-in{padding:0 13px}
+.spotlight{padding-block:28px;gap:24px}
+.intro h1{font-size:clamp(32px,9.5vw,46px)}
+.intro p:not([role]){font-size:16px;margin:14px auto 18px}
+.intro .kicker{font-size:11px;letter-spacing:.07em;margin-bottom:12px}
+.intro small{display:flex;flex-wrap:wrap;justify-content:center;column-gap:4px;font-size:13px}
+.launch{gap:8px;margin-bottom:10px}.launch>*{flex:auto}
+.launch :is(button,a){min-height:46px;padding:0 9px!important;font-size:14px}
+.impact .prices{padding:17px 8px;margin:12px 0}
+.prices div{flex-direction:column;text-align:center;gap:5px;font-size:13px}
+.prices div svg{width:30px}
+.prices div b{font-size:30px}
+.prices .connection{width:24%}
+#price-tabs,#scenes{display:grid;grid-template-columns:1fr 1fr}
+#price-tabs button{font-size:14px;min-height:44px}
+#stage{gap:24px}
+.diff{font-size:clamp(9px,2.8vw,13px)!important}
+#paths{gap:5px}
+#paths button{flex:1;font-size:14px;flex-direction:column;justify-content:center;gap:5px;padding:10px 2px}
+.band{padding-block:42px}
+}
 </style>
 <script>
 // The workspace has more themes. Here each one is shown as light or dark.
@@ -272,25 +342,27 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 </head>
 <body>
 <svg hidden aria-hidden="true"><symbol id="b-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol><symbol id="b-slack" viewBox="0 0 24 24"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></symbol><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol><symbol id="azure" viewBox="0 0 24 24"><path d="M0 8.877 2.247 5.91l8.405-3.416V.022l7.37 5.393L2.966 8.338v8.225L0 15.707zm24-4.45v14.651l-5.753 4.9-9.303-3.057v3.056l-5.978-7.416 15.057 1.798V5.415z"/></symbol><symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="gitlab" viewBox="0 0 24 24"><path d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"/></symbol><symbol id="bitbucket" viewBox="0 0 24 24"><path d="M.778 1.213a.768.768 0 00-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 00.77-.646l3.27-20.03a.768.768 0 00-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z"/></symbol></svg>
-<header class="head"><div class="wrap top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#real">Example review</a><a href="#handoff">Jira &amp; Slack</a><a href="#flow">Walkthrough</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav>
-<div class="quick" role="group" aria-label="Sign in"><!--form--></div>
+<header class="head"><div class="wrap top"><a class="logo" href="#overview"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</a><nav aria-label="Page"><a href="#flow">How it works</a><a href="#real">Example review</a><a href="#chat">Get started</a><a href="#handoff">Jira &amp; Slack</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav>
+<button type="button" class="sign-in">Sign in</button>
+<button type="button" id="browse" popovertarget="browse-links" aria-label="Explore PRism"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<div popover id="browse-links"><nav aria-label="Explore"><a href="#flow">How it works</a><a href="#real">Example review</a><a href="#chat">Get started</a><a href="#handoff">Jira &amp; Slack</a><a href="https://github.com/sredeepak/PRism">GitHub</a><a href="#trace">Rust walkthrough</a><a href="#trust">Privacy &amp; trust</a></nav></div>
 <button type="button" id="look" popovertarget="themes" aria-label="Change theme" title="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.300A8.800 8.800 0 1 1 9.700 3.500a7 7 0 0 0 10.800 10.800Z"/></svg></button></div></header>
 <div id="themes" popover><b>Theme</b><div role="group" aria-label="Theme"><button type="button" data-name="system">System</button><button type="button" data-name="light">Light</button><button type="button" data-name="dark">Dark</button></div></div>
 <dialog id="login" aria-labelledby="login-title"><button type="button" aria-label="Close sign in">×</button><h2 id="login-title">Start a review</h2><p>Sign in to review a public pull request or merge request.</p><div class="go"><!--form--></div><small>PRism reads your profile. Repository access is not required.</small></dialog>
-<div class="hero">
+<main id="overview"><div class="hero">
 <div class="wrap">
 <div class="spotlight">
 <div class="intro">
-<strong class="kicker">Open source · Pull request reviews</strong>
+<strong class="kicker">Open-source pull request reviews</strong>
 <h1>Understanding PRs for humans, not for agents.</h1>
-<p>See what changes for customers, follow the code behind it and decide what to verify before release.</p>
-<div class="launch"><button type="button" class="start">Start a review →</button><a href="#chat">Use your own AI</a></div>
+<p>Follow a request through the code. See what changes for customers and what to test before you merge.</p>
+<div class="launch"><button type="button" class="start">Start a review →</button><a href="#chat">Chat, VS Code &amp; CLI</a></div>
 <!--message-->
-<small>GitHub &amp; GitLab &nbsp; · &nbsp; <a href="#trace">Trace a Rust request →</a></small>
+<small>Public GitHub &amp; GitLab reviews &nbsp; · &nbsp; <a href="#trace">Trace a Rust request →</a></small>
 </div>
 <section class="impact" aria-labelledby="impact-title">
-<div class="impact-cap"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v8m12 0v-6q0-5-5-5h-2m3 3-3-3 3-3"/></svg> Interactive sample <span>Product catalog</span></div>
-<h2 id="impact-title">Cache product prices</h2>
+<div class="impact-cap"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v8m12 0v-6q0-5-5-5h-2m3 3-3-3 3-3"/></svg> Interactive demo <span>Product catalog</span></div>
+<h2 id="impact-title">Can shoppers trust the price?</h2>
 <div id="price-tabs" role="group" aria-label="Compare price scenarios"></div>
 <div aria-live="polite" aria-atomic="true">
 <div class="prices">
@@ -303,7 +375,9 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <a href="#flow">Watch the change run <span>↓</span></a>
 </section>
 </div>
-<div class="inside"><h2>Follow the code behind the price</h2><p class="lead">Select a review question to see which lines matter.</p></div>
+</div></div>
+<section class="band" id="flow"><div class="wrap flow"><div><strong class="kicker">01 · Request flow</strong><h2>Watch the change run</h2><p class="lead">Follow the shopper’s request. Switch steps to see when the app reads a saved price instead of the database.</p><div class="seg" id="scenes"></div><div id="says" aria-live="polite"></div></div><svg id="map" role="img" aria-label="Diagram of a request moving between the shopper, the app, the cache and the database"></svg></div></section>
+<div class="wrap code-story"><div class="inside"><strong class="kicker">02 · Code review</strong><h2>Which line changed the outcome?</h2><p class="lead">Select a review question to see which lines matter.</p></div>
 <div id="stage"><svg id="beams" aria-hidden="true"></svg><canvas id="motes" aria-hidden="true"></canvas>
 <div class="pr" id="pr"><header><b>Introduce Redis caching</b><span><span class="open">Open</span>app/products.py</span></header><div class="diff mono" id="diff" role="img" aria-label="Sample diff: get_product now reads from a cache before the database"></div></div>
 <div id="prism" aria-hidden="true"><svg viewBox="0 0 330 300" aria-hidden="true"><defs>
@@ -316,20 +390,42 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <path fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".75" d="M165 12 12 280h306Z"/></svg><canvas id="glass"></canvas></div>
 <div class="out" id="out"></div></div>
 <div class="under"><button type="button" id="pause"></button></div>
-</div></div>
+</div>
 
 <section class="band real" id="chat" aria-labelledby="chat-title"><div class="wrap handoff-grid">
-<div><strong class="kicker">Use your own AI</strong><h2 id="chat-title">Review a change in your chat</h2>
-<p class="lead">Copy a prompt into Claude, ChatGPT, Gemini, Copilot, Cursor or a local assistant. Add a PR or merge request if your tool can read it. Otherwise, paste a redacted diff.</p>
-<p class="lead"><a href="https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md">Set up a reusable skill for Claude Code, Codex or Gemini CLI →</a></p></div>
-<div class="prompt-card"><div class="prompt-options">
+<div><strong class="kicker">Get started</strong><h2 id="chat-title">Where do you review code?</h2>
+<p class="lead">Choose the tool your team already uses. These options work without a PRism account.</p>
+<div id="paths" role="group" aria-label="Choose your review tool">
+<button aria-pressed="true" aria-controls="in-chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8M8 13h5"/></svg>AI chat</button>
+<button aria-pressed="false" aria-controls="in-editor"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>VS Code</button>
+<button aria-pressed="false" aria-controls="in-shell"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7"/></svg>Terminal</button>
+</div></div>
+<div class="prompt-card">
+<div id="in-chat"><h3>Ask your AI assistant</h3>
+<p>Copy the prompt into an approved chat. Add a PR link if your assistant has access, or paste a redacted diff.</p>
+<div class="prompt-options">
 <label>Review focus<select id="chat-focus"><option value="flow">Request flow</option><option value="contract">API compatibility</option><option value="data">Data &amp; migrations</option><option value="ops">Deployment &amp; rollback</option><option value="test">Test coverage</option></select></label>
 <label>Depth<select id="chat-depth"><option value="detail">Detailed</option><option value="brief">Brief</option></select></label></div>
-<label for="chat-text">Prompt preview</label><textarea id="chat-text" rows="9" readonly spellcheck="false"></textarea>
+<details id="prompt-preview"><summary>Preview the prompt</summary><textarea id="chat-text" aria-label="Review prompt" rows="7" readonly spellcheck="false"></textarea></details>
 <div class="prompt-actions"><button type="button" id="chat-copy">Copy prompt</button><small id="chat-status" role="status">No sign-in needed. Nothing is sent.</small></div>
-<small>Share code only with tools approved for your project.</small></div></div></section>
+<small>Share code only with tools approved for your project.</small>
+<p><a href="https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md">Set up a reusable AI skill →</a></p></div>
+<div id="in-editor" hidden><h3>Trace a request in VS Code</h3>
+<ol><li><a href="https://github.com/sredeepak/PRism/blob/main/vscode/README.md">Set up the PRism extension</a> and open a trusted local checkout.</li>
+<li>Open the Command Palette and choose <b>PRism: Explain a Pull Request</b>. Enter the PR number or link and choose your assistant.</li>
+<li>To explore without AI, put the cursor on a function and run <b>PRism: Trace Request from Cursor</b>.</li></ol>
+<small>Use a local file for tracing. Review workspace trust settings before opening unfamiliar code.</small></div>
+<div id="in-shell" hidden><h3>Start in your terminal</h3>
+<p>On macOS, Linux or another Unix system with Git, <a href="https://github.com/sredeepak/PRism/blob/main/install.sh">inspect the installer</a> and run it from a PRism clone.</p>
+<code>sh install.sh</code>
+<p>Open the repository you want to review. Replace 128 with your PR number.</p>
+<code>prism-pr 128</code>
+<p>This starts an installed AI assistant. Its data policy and usage charges apply.</p>
+<a href="https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md">Choose an assistant or uninstall →</a></div>
+</div></div></section>
+
 <section class="band" id="handoff" aria-labelledby="team-title"><div class="wrap handoff-grid">
-<div><strong class="kicker">Decision briefs</strong><h2 id="team-title">Give each team the detail they need</h2>
+<div><strong class="kicker">Decision briefs</strong><h2 id="team-title">Turn a review into a follow-up</h2>
 <p class="lead">A faster product page can still show yesterday’s price. Turn that risk into a test request in Jira or a release update in Slack.</p>
 <div class="destinations" role="group" aria-label="Sample handoff">
 <button aria-pressed="true"><svg aria-hidden="true"><use href="#logo"/></svg>Brief</button>
@@ -343,16 +439,10 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <article hidden><strong>Slack message draft</strong><h3>Catalog release update</h3><p>We’re checking whether shoppers see the latest price after a catalog change.</p><b>What we need</b><p>Catalog team, please share the result of the price update test here before we roll out caching.</p></article>
 </div><div class="delivery-bottom">In your workspace, connect a tool and review the draft before sending.</div></div>
 </div></section>
-<section class="band real" id="real"><div class="wrap"><strong class="kicker">Interactive demo</strong><h2>See the change behind the diff.</h2><p class="lead">Inspect a real PRism change, compare the implementation and check the risks before merging.</p>
+<section class="band real" id="real"><div class="wrap"><strong class="kicker">Interactive demo</strong><h2>Explore a real pull request</h2><p class="lead">Inspect a real PRism change, compare the implementation and check the risks before merging.</p>
 <div class="app"><header><div class="pr-name"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M5 8v8M19 16V9a4 4 0 0 0-4-4h-4m3-3-3 3 3 3"/></svg><div><b>Explain code changes with Claude</b><a href="https://github.com/sredeepak/PRism/pull/3">PRism #3 ↗</a><span>15 files changed</span></div></div></header>
 <nav id="views" role="group" aria-label="Part of the review"></nav><div id="page" aria-live="polite"></div></div>
 <div class="fine" id="shown"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg><span id="scope"></span></div></div></section>
-
-<section class="band" id="flow"><div class="wrap flow"><div><h2>Watch the change run</h2><p class="lead">Same pull request, seen as a system. Follow one product request and find the problem the diff doesn’t show.</p><div class="seg" id="scenes"></div><div id="says" aria-live="polite"></div></div><svg id="map" role="img" aria-label="Diagram of a request moving between the shopper, the app, the cache and the database"></svg></div></section>
-
-
-
-<section class="band real"><div class="wrap ask"><div><p>Most review bots ask</p><blockquote class="dim">Is something wrong with this code?</blockquote></div><div><p>PRism also asks</p><blockquote class="big2">Does the person approving it understand this change?</blockquote></div></div></section>
 
 <section class="band" id="trace"><div class="wrap"><strong class="kicker">Rust · Source walkthrough</strong><h2>Why did a 404 advertise allowed methods?</h2>
 <p class="lead">Follow POST /path through <a href="https://github.com/tokio-rs/axum/pull/3465">Axum #3465</a>. The route accepts GET. Its custom fallback returns 404. The fix happens after the handler returns.</p>
@@ -360,7 +450,7 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <div class="boxtrace" aria-live="polite" id="hop"></div>
 <p class="fine">Static trace from the PR source and tests. No server was run. <a href="https://github.com/sredeepak/PRism/tree/main/vscode">Try tracing your own PR in VS Code</a></p></div></section>
 
-<section class="band real"><div class="wrap"><h2>Built to be checked, not just trusted</h2><div class="facts">
+<section class="band real" id="trust"><div class="wrap"><h2>What happens to your code?</h2><div class="facts">
 <div><div class="show" aria-hidden="true"><div class="ln mono"><i>9</i>cache.set(product_id, product)</div><div class="says">This saved copy has no expiry.</div></div><h3>The code shown is your code</h3><p>Explanations cite lines, and PRism copies those lines from the diff itself, never from the model.</p></div>
 <div><div class="show" aria-hidden="true"><div class="term mono"><b>$</b> prism-review ./my-change<br>Report ready</div></div><h3>Private code can stay with you</h3><p>Reviews here are for public pull requests. For private code, run the open source tool on your computer.</p></div>
 <div><div class="show" aria-hidden="true"><label class="ok"><i></i>Read the price after an update</label><label class="ok"><i></i>Try it with the cache down</label><label><i></i>Send two requests at once</label><div class="you">Ready to merge? You decide.</div></div><h3>You make the decision</h3><p>PRism suggests what to verify. It never approves or merges a pull request.</p></div>
@@ -368,7 +458,7 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 
 <div class="spec" aria-hidden="true"><i style="--c:var(--c0)"></i><i style="--c:var(--c1)"></i><i style="--c:var(--c2)"></i><i style="--c:var(--c3)"></i></div>
 <section class="band end"><svg class="fan" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--c0)" opacity=".13" d="M600 90-200 300v360Z"/><path fill="var(--c1)" opacity=".13" d="M600 90-200 660h800Z"/><path fill="var(--c2)" opacity=".13" d="M600 90v570h800Z"/><path fill="var(--c3)" opacity=".13" d="M600 90l800 210v360Z"/></svg><div class="wrap"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>PRism reads your profile, not your repositories. Sessions last up to eight hours.</small><ol class="steps"><li><b>1. Paste a link</b>A public GitHub pull request or GitLab merge request.</li><li><b>2. Trace the change</b>Read the walkthrough and inspect the diff.</li><li><b>3. Read the report</b>What changed, what could go wrong and what to check.</li></ol></div></section>
-<footer class="wrap"><span>PRism is open source under Apache 2.0</span><nav aria-label="Footer"><a href="https://github.com/sredeepak/PRism/blob/main/docs/reviewer-guide.md">Reviewer guide</a><a href="https://github.com/sredeepak/PRism#before-you-run-prism">Privacy and trust</a><a href="https://github.com/sredeepak/PRism#quick-start">Install the CLI</a><a href="https://github.com/sredeepak/PRism">Source code</a></nav></footer>
+</main><footer class="wrap"><span>PRism is open source under Apache 2.0</span><nav aria-label="Footer"><a href="https://github.com/sredeepak/PRism/blob/main/docs/reviewer-guide.md">Reviewer guide</a><a href="https://github.com/sredeepak/PRism#before-you-run-prism">Privacy and trust</a><a href="https://github.com/sredeepak/PRism#quick-start">Install the CLI</a><a href="https://github.com/sredeepak/PRism">Source code</a></nav></footer>
 <script>
 {
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -472,11 +562,11 @@ function live(t){
     drift(dt)}
   requestAnimationFrame(live)
 }
-const hero=document.querySelector('.hero');
-hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;want=[x*2-1,1-y*2];hero.style.setProperty('--mx',x*100+'%');hero.style.setProperty('--my',y*100+'%')});
+const hero=document.querySelector('.code-story');
+hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;want=[x*2-1,1-y*2];});
 hero.addEventListener('pointerleave',()=>want=[0,0]);
 document.querySelectorAll('.facts>div,.who>div,.app').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--gx',e.clientX-r.left+'px');c.style.setProperty('--gy',e.clientY-r.top+'px')}));
-document.querySelectorAll('h1,.big2').forEach(h=>{h.setAttribute('aria-label',h.textContent);h.innerHTML=h.textContent.split(' ').map((w,i)=>'<span aria-hidden="true" style="--i:'+i+'">'+w+'</span>').join(' ')});
+document.querySelectorAll('h1').forEach(h=>{h.setAttribute('aria-label',h.textContent);h.innerHTML=h.textContent.split(' ').map((w,i)=>'<span aria-hidden="true" style="--i:'+i+'">'+w+'</span>').join(' ')});
 
 // Request flow. Each scene is [button, legs, heading, text, saved price, database price, what the dot carries on each leg].
 const flows=[
@@ -511,7 +601,7 @@ function showPrice(i){
   $('shopper-price').textContent=shopper;
   $('price-mark').setAttribute('d',gap?'M42 9v8m0 5v.5':'M35 16l5 5 9-10');
   $('price-title').textContent=gap?'The storefront shows an outdated price':title;
-  $('price-note').textContent=gap?'The saved price survived the update. Before release, check that a price change clears the saved copy.':note;
+  $('price-note').textContent=gap?'The catalog changed, but the cache still holds $10. Ask for a test that updates the price and reads it back.':note;
 }
 function pick(i){scene=i;showPrice(i);draw();[...$('scenes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
 function tick(t){if(on&&seen){if(!t0)t0=t;const k=Math.min(1,(t-t0)/750);place(k<.5?2*k*k:1-2*(1-k)*(1-k));map.querySelectorAll('.busy').forEach(e=>e.classList.remove('busy'));$('n-'+legs[leg][k>.8?1:0]).classList.add('busy');if(k===1){leg=(leg+1)%legs.length;t0=t+(leg?60:900)}}else t0=0;requestAnimationFrame(tick)}
@@ -582,7 +672,6 @@ const marks=[...$('themes').querySelectorAll('button')],mark=()=>{const now=them
 marks.forEach(b=>b.onclick=()=>{const c=document.documentElement.classList;c.add('swap');setTimeout(()=>{c.remove('swap');lane();if(!on&&glass)glass.draw(1.2)},60);try{localStorage.setItem('prism-theme',b.dataset.name);mark()}catch{document.documentElement.style.colorScheme=b.dataset.name==='system'?'':b.dataset.name}});
 addEventListener('storage',mark);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{lane();still&&glass&&glass.draw(1.2)});mark();
 const top=document.querySelector('.head'),moved=()=>top.classList.toggle('moved',scrollY>8);addEventListener('scroll',moved,{passive:true});moved();
-document.querySelectorAll('.quick button').forEach(b=>b.title=b.textContent);
 
 const size=new ResizeObserver(()=>requestAnimationFrame(beams));size.observe(stage);
 let was=0;const fit=new ResizeObserver(()=>{const w=map.clientWidth>560;if(w!==was){was=w;requestAnimationFrame(()=>pick(scene))}});fit.observe(map);
@@ -622,14 +711,26 @@ choices.forEach((button,i)=>button.onclick=()=>{
       await navigator.clipboard.writeText(text);
       if(area.value===text)status.textContent='Copied. Paste it into your chat with the change.';
     }catch{
-      area.focus();area.select();status.textContent='Text selected. Use your device’s Copy command.';
+      document.getElementById('prompt-preview').open=true;area.focus();area.select();status.textContent='Text selected. Use your device’s Copy command.';
     }
   };
 }
+const menu=document.getElementById('browse-links');
+menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.hidePopover()});
+const paths=document.querySelectorAll('#paths button');
+paths.forEach(button=>button.onclick=()=>{
+  for(const option of paths){
+    option.setAttribute('aria-pressed',option===button);
+    document.getElementById(option.getAttribute('aria-controls')).hidden=option!==button;
+  }
+});
 const loginDialog=document.getElementById('login');
-document.querySelector('.start').onclick=()=>loginDialog.showModal();
+for(const button of document.querySelectorAll('.start,.sign-in')){
+  if(!loginDialog.querySelector('.go form'))button.remove();
+  else button.onclick=()=>loginDialog.showModal();
+}
 loginDialog.querySelector('button').onclick=()=>loginDialog.close();
-if(!loginDialog.querySelector('.go form'))document.querySelector('.start').remove();
+
 </script>
 </body>
 </html>
