@@ -7,8 +7,8 @@
 <meta name="description" content="Understand a pull request, its trade-offs and what to verify before merging.">
 <style>
 :root{color-scheme:light dark}
-:root,[data-theme]{--bg:light-dark(#fff,#0d1117);--subtle:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);--soft:light-dark(#e4e8ec,#2a313a);
---ink:light-dark(#1f2328,#f0f6fc);--muted:light-dark(#59636e,#9198a1);
+:root,[data-theme]{--bg:light-dark(#fff,#0d1117);--subtle:light-dark(#f1f7f7,#151b23);--line:light-dark(#d4e2e4,#3d444d);--soft:light-dark(#e4e8ec,#2a313a);
+--ink:light-dark(#112f3c,#f0f6fc);--muted:light-dark(#486270,#9198a1);
 --brand:light-dark(#5b3fd1,#6e56cf);--link:light-dark(#5b3fd1,#b3a4ff);--tint:light-dark(#f1eeff,#241f3d);
 --red:light-dark(#c4212b,#ff8d86);--redbg:light-dark(#ffebe9,#3c1b1f);--amber:light-dark(#855a00,#e3b341);--amberbg:light-dark(#fff8c5,#332a12);
 --green:light-dark(#18712f,#56d364);--greenbg:light-dark(#dafbe1,#12301c);--hit:light-dark(#e3dcff,#39306a)}
@@ -20,7 +20,7 @@
 [data-accent=coral][data-theme=light-contrast],[data-accent=coral] [data-theme=light-contrast]{--brand:#8a2a14;--link:#8a2a14}
 [data-accent=blue],[data-accent=blue] [data-theme]{--brand:light-dark(#1f62d0,#2b66cf);--link:light-dark(#1a5bc4,#85b6ff);--tint:light-dark(#e9f1fe,#172842);--hit:light-dark(#d3e3fd,#213b63)}
 [data-accent=blue][data-theme=light-contrast],[data-accent=blue] [data-theme=light-contrast]{--brand:#0a3f94;--link:#0a3f94}
-[data-accent=green],[data-accent=green] [data-theme]{--brand:light-dark(#0b7350,#0f7a56);--link:light-dark(#0a6b4a,#5fd8a8);--tint:light-dark(#e6f6ef,#15322a);--hit:light-dark(#cdeedd,#1b4a36)}
+[data-accent=green],[data-accent=green] [data-theme]{--brand:light-dark(#00695f,#0f7a56);--link:light-dark(#00695f,#5fd8a8);--tint:light-dark(#e2f6f2,#15322a);--hit:light-dark(#cdeedd,#1b4a36)}
 [data-accent=green][data-theme=light-contrast],[data-accent=green] [data-theme=light-contrast]{--brand:#064d35;--link:#064d35}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -221,8 +221,22 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 .pm-jump b{color:var(--link)}
 @media(max-width:760px){.pm-stats{grid-template-columns:1fr 1fr;gap:8px}.pm-stats button{padding:10px 13px}.pm-board{grid-template-columns:minmax(0,1fr)}.pm-list{max-height:245px}.pm-detail{padding:16px}.pm-field{flex-basis:100%}.pm-list button{padding:12px}}
 .pm-detail{scroll-margin-top:70px}
+
+#briefs .head h1{font-size:28px;letter-spacing:-.035em}
+#pm-summary{background:linear-gradient(115deg,var(--tint),var(--subtle));padding:20px 22px;margin-top:16px;border:1px solid var(--line);border-radius:14px;gap:20px}
+#pm-summary strong{font-size:19px;line-height:1.35;letter-spacing:-.02em}
+#pm-summary p{margin:5px 0 0;color:var(--muted)}
+.pm-mix{display:flex;overflow:hidden;border-radius:6px;gap:3px;height:9px;width:100%;background:var(--soft)}
+.pm-chart{flex:1 1 240px;max-width:380px}
+.pm-chart small{display:block;color:var(--muted);margin-bottom:7px}
+.pm-stats button,.pm-list button,.pm-detail{box-shadow:0 3px 12px #12334108;border-radius:12px}
+.pm-stats strong{font-variant-numeric:tabular-nums}
+.pm-stats button:hover,.pm-list button:hover{box-shadow:0 4px 12px #12334112}
+#briefs .pm-action{background:var(--tint)}
+#briefs .pm-board h2{letter-spacing:-.025em;font-size:23px}
+@media(max-width:760px){#pm-summary{padding:15px;gap:12px}.pm-chart{max-width:none}.pm-detail{padding:16px}}
 </style>
-<script>{let t='system';try{t=localStorage.getItem('prism-theme')||t}catch{}const d=document.documentElement.dataset;d.theme=t;try{d.accent=localStorage.getItem('prism-accent')||'violet'}catch{}}</script>
+<script>{let t='system';try{t=localStorage.getItem('prism-theme')||t}catch{}const d=document.documentElement.dataset;d.theme=t;try{d.accent=localStorage.getItem('prism-accent')||'green'}catch{}}</script>
 </head>
 <body>
 <svg hidden aria-hidden="true">
@@ -302,6 +316,10 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <div class="head pm-row"><div><h1>Decision briefs</h1><p class="muted">Review customer impact, draft a Jira ticket or prepare a Slack update.</p></div>
 <select id="pm-source" aria-label="Review source"><option value="mine">My completed reviews</option><option value="demo">Sample reviews</option></select></div>
 <div id="pm-status" class="muted" role="status">Loading reviews…</div>
+<div id="pm-summary" class="pm-row" hidden>
+<div><strong id="pm-headline"></strong><p id="pm-guidance"></p></div>
+<div class="pm-chart"><small id="pm-caption"></small><div class="pm-mix" aria-hidden="true"></div></div>
+</div>
 <div id="pm-stats" class="pm-stats"></div>
 <div class="pm-board"><div class="pm-list" id="pm-list" aria-label="Choose a review"></div>
 <div id="pm-detail" class="pm-detail box" aria-live="polite"></div></div>
@@ -355,7 +373,7 @@ function setTheme(name,keep=true){
 const glyph=name=>name==='system'?'screen':name.startsWith('dark')?'moon':'sun';
 const ACCENTS=[['coral','Coral','#e07a5f'],['blue','Blue','#3b82f6'],['violet','Violet','#8b8cff'],['green','Green','#10b981']];
 function setAccent(name,keep=true){
-  if(!ACCENTS.some(a=>a[0]===name))name='violet';
+  if(!ACCENTS.some(a=>a[0]===name))name='green';
   document.documentElement.dataset.accent=name;if(keep)try{localStorage.setItem('prism-accent',name)}catch{}
   for(const b of document.querySelectorAll('.accents button'))b.setAttribute('aria-pressed',b.dataset.name===name);
 }
@@ -569,7 +587,25 @@ function board(){
   $('pm-status').textContent=demo?'Sample data only · These examples are separate from your reviews.':
     pmError?'Could not load reviews.': 'Last seven days · Completed reports only. Recommendations are advisory.';
   const matches=(r,i)=>!i||(r.sample?category(r.tone):r.group)===i;
-  $('pm-stats').innerHTML=categories.map((name,i)=>'<button aria-pressed="'+(i===pmFilter)+'"><strong style="color:var(--'+(['link','red','amber','ink'][i])+')">'+rows.filter(r=>matches(r,i)).length+'</strong>'+name+'</button>').join('');
+  const counts=categories.map((_,i)=>rows.filter(r=>matches(r,i)).length);
+  const [total,changes,investigate,clear]=counts;
+  const follow=changes+investigate, unknown=total-follow-clear;
+  $('pm-summary').hidden=!total||(!demo&&pmError);
+  $('pm-headline').textContent=follow+' of '+total+(total===1?' review':' reviews')+' flagged for follow-up';
+  $('pm-guidance').textContent=changes?'Start with suggested changes and confirm the owner and next check.':
+    investigate?'Check the open questions before making a release decision.':
+    unknown?'Some reports have no recognized recommendation. Open them to verify.':'Confirm test coverage before deciding to ship.';
+  $('pm-caption').textContent=[changes+' changes suggested',investigate+' to investigate',clear+' with no blockers found',unknown?unknown+' unclassified':''].filter(Boolean).join(' · ');
+  const mix=$('pm-summary').querySelector('.pm-mix');
+  mix.replaceChildren();
+  [changes,investigate,clear,unknown].forEach((n,i)=>{
+    if(!n)return;
+    const segment=document.createElement('span');
+    segment.style.flex=String(n);
+    segment.style.background='var(--'+['red','amber','green','muted'][i]+')';
+    mix.append(segment);
+  });
+  $('pm-stats').innerHTML=categories.map((name,i)=>'<button aria-pressed="'+(i===pmFilter)+'"><strong style="color:var(--'+(['link','red','amber','green'][i])+')">'+counts[i]+'</strong>'+name+'</button>').join('');
   Array.from($('pm-stats').children).forEach((b,i)=>b.onclick=()=>{pmFilter=i;board();$('pm-stats').children[i].focus()});
   const subset=rows.filter(r=>matches(r,pmFilter));
   const selected=subset.find(r=>r.id===pmId)||subset[0];
