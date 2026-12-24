@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
-const script = fileURLToPath(new URL('skills/understand-pr/check-citations.sh', import.meta.url))
+const script = fileURLToPath(new URL('skills/understand-pr/scripts/check-citations.sh', import.meta.url))
+
+// Installers for other AI tools take the first skill they find with this name, so a second copy or a pointer would replace it.
+test('the repository has one understand-pr skill, named as the Agent Skills format requires', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url))
+  const skills = execFileSync('git', ['ls-files', '*SKILL.md'], { cwd: root, encoding: 'utf8' }).trim().split('\n')
+  const named = skills.filter(f => /^name: understand-pr$/m.test(readFileSync(join(root, f), 'utf8')))
+  assert.deepEqual(named, ['plugins/prism/skills/understand-pr/SKILL.md'])
+})
 
 test('citations are checked against the commit, not the working tree', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'cite-'))

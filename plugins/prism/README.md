@@ -11,20 +11,26 @@ Follow a request from a route, command or job to the changed code and back. Ask 
 
 The prompt picker works without sign-in and takes no code. Your chat's permissions and data policies apply. No PRism binary or additional model key is required.
 
-## Codex and Gemini CLI
+## Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode and others
 
-Inspect the skill first. From a PRism clone on macOS or Linux, copy the standalone skill into your personal skills directory.
+Inspect the skill first. Then run this in the repository you review, and pick your tools when asked:
 
 ```bash
-mkdir -p ~/.agents/skills/understand-pr
-cp -i plugins/prism/skills/understand-pr/{SKILL.md,check-citations.sh} ~/.agents/skills/understand-pr/SKILL.md
+npx skills add sredeepak/PRism --skill understand-pr
+```
+
+[`skills`](https://github.com/vercel-labs/skills) is an open source installer by Vercel. It needs Node.js and reports installs unless `DISABLE_TELEMETRY=1` is set. To do without it, copy the whole folder from a PRism clone on macOS or Linux:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -R plugins/prism/skills/understand-pr ~/.agents/skills/
 ```
 
 Restart the client in the project you want to review.
 
 - Codex — `$understand-pr 128`
 - Gemini CLI — check `gemini skills list --all`, then ask “Use the understand-pr skill to trace the current branch against main.”
-- Other clients with skill support — put the same file in their documented skill directory. If discovery fails, paste the instructions directly.
+- Other clients with skill support — put the same folder in their documented skill directory. If discovery fails, paste the instructions directly.
 
 ## Claude Code
 
@@ -39,10 +45,22 @@ Start a new session and use `/prism:understand-pr 128`. Replace 128 with your ow
 
 Detailed tracing is the default (`--detail`). Add `--brief` for the flow and pre-merge checks. Ask about a specific function, error path, data change or test. When available, existing editor definitions and call hierarchy can help verify callers.
 
-The instructions ask the assistant to stay read-only, flag missing evidence and avoid posting or approving. Enforce permissions in your own client. We verified discovery in Codex and Gemini CLI and plugin validation in Claude Code. Model responses and tool access vary.
+The instructions ask the assistant to stay read-only, flag missing evidence and avoid posting or approving. Enforce permissions in your own client. Model responses and tool access vary.
+
+## What has been tried
+
+| Tool | Result |
+|---|---|
+| Claude Code, terminal | Runs on six real pull requests, including three with this version |
+| Codex CLI, Gemini CLI, OpenCode | Each finds the installed skill. No full explanation has been run with a GPT or Gemini model yet |
+| Cursor, GitHub Copilot | The installer puts the files in place. Not opened in the tool |
+| Plain instructions, with a smaller Claude model | Worked, including the citation check |
+| Pasted diff, no repository | Worked with a Claude model, and marked what it could not trace |
+
+GitLab, Azure DevOps, Bitbucket and Windows have not had a full run. On Windows the citation check needs the shell that comes with Git. [Tell us](https://github.com/sredeepak/PRism/issues) how it does in your tool.
 
 ## Citation checks
 
-With a trusted installation, shell permission and the relevant commits in local Git, the skill uses [check-citations.sh](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/check-citations.sh) to compare cited text against committed lines. Inspect it before use. It cannot verify the interpretation. Copy only SKILL.md for a text-only workflow. Without the helper, expect a disclosure that the script did not run.
+With a trusted installation, shell permission and the relevant commits in local Git, the skill uses [check-citations.sh](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/scripts/check-citations.sh) to compare cited text against committed lines. Inspect it before use. It cannot verify the interpretation. Copy only SKILL.md for a text-only workflow. Without the helper, expect a disclosure that the script did not run.
 
 Read [Decision 0010 — Follow the request, in chat](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md) for the test results and limitations.

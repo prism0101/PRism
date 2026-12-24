@@ -41,7 +41,8 @@ Follow one request from its entry point to the changed function and back to the 
 | Claude Code | `/prism:understand-pr 128` |
 | Codex | `$understand-pr 128` |
 | Gemini CLI | “Use the understand-pr skill to trace PR 128.” |
-| ChatGPT, Copilot, Cursor, Gemini web or a local chat | Paste the prompt and approved context. No installation required. |
+| Cursor, GitHub Copilot, OpenCode | “Use the understand-pr skill to trace PR 128.” |
+| ChatGPT, Gemini web or a local chat | Paste the prompt and approved context. No installation required. |
 
 Full detail is the default. Add `--brief` for a shorter review. Ask about any numbered step and verify the cited lines. Try the [VS Code prototype](vscode/README.md) to inspect callers yourself or read [how we tested request tracing](docs/decisions/0010-request-flow-in-chat.md).
 

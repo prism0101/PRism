@@ -3,7 +3,7 @@
 @AGENTS.md
 
 Use the shared skills via the project-local Claude entry points:
-- `/understand-pr` — follow a request through a change in this conversation. Full detail is the default.
+- `/prism:understand-pr` — follow a request through a change in this conversation. Install it first: see [the plugin guide](plugins/prism/README.md).
 - `/prism-review` — PR review and explanation.
 - `/prism-development` — implementation and testing.
 

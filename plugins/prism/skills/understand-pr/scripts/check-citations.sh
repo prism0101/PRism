@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks that cited lines exist and contain what they are cited for.
 #
-#   check-citations.sh <commit> <<'CITED'
+#   sh check-citations.sh <commit> <<'CITED'
 #   src/cache.py:42 get_product
 #   CITED
 #
