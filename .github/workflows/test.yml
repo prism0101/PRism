@@ -59,4 +59,4 @@ jobs:
         working-directory: web
       - run: npm ci --ignore-scripts && npm test
         working-directory: service
-      - run: node --test vscode/extension.test.js
+      - run: node --test vscode/extension.test.js plugins/prism/check-citations.test.mjs

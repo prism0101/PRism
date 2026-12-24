@@ -2,7 +2,7 @@
 
 Pull requests explained for humans, not agents.
 
-A skill that explains a pull request where you already work: the Claude Code terminal, or its extension inside VS Code. It follows a request from its entry point (a route, command or job) to the code that changed and back out, then explains each changed function and argument. There is no binary to install: the plugin is [one text file of instructions](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md) that you can read first.
+A skill that explains a pull request where you already work: the Claude Code terminal, or its extension inside VS Code. It follows a request from its entry point (a route, command or job) to the code that changed and back out, then explains each changed function and argument. There is no binary to install. The plugin is [one text file of instructions](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md) and [a short shell script](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/check-citations.sh) that checks its citations. You can read both first.
 
 ## Install
 
@@ -26,11 +26,17 @@ Full detail is the default. `--brief` gives the flow and the questions to settle
 
 ### Codex and other agents
 
-Copy [SKILL.md](https://github.com/sredeepak/PRism/blob/main/plugins/prism/skills/understand-pr/SKILL.md) to `~/.agents/skills/understand-pr/SKILL.md` and start a new session. In Codex, use `$understand-pr 128`. Any chat that can read your repository can also follow the file as instructions. Only Claude Code has been tried.
+Copy the [understand-pr folder](https://github.com/sredeepak/PRism/tree/main/plugins/prism/skills/understand-pr) to `~/.agents/skills/understand-pr` and start a new session. In Codex, use `$understand-pr 128`. Any chat that can read your repository can also follow the file as instructions. Only Claude Code has been tried.
 
 ### Better call information
 
 If a [code intelligence plugin](https://code.claude.com/docs/en/plugins/code-intelligence) is installed and the PR is already checked out, the skill also uses its call information.
+
+## The citation check
+
+Before answering, the skill runs a script that looks up each cited line in Git, at the PR's commit, and compares it with the text it was cited for. The answer ends with the count. The script needs only Git and a shell, reads nothing but the repository's history, and sends nothing. The skill asks Claude Code to run this one script without a prompt.
+
+It catches made-up files and wrong line numbers. It does not catch a wrong explanation of a real line, or a citation the model left off its list.
 
 ## What it does not do
 

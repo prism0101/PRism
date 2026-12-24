@@ -17,7 +17,7 @@ There is one skill. A second one, `prism-trace`, was written in parallel from th
 
 ## What the trials showed
 
-Seven runs on six merged pull requests, in sessions that could only read files and Git history and had not seen our notes:
+The first seven runs, on six merged pull requests, in sessions that could only read files and Git history and had not seen our notes:
 
 | Change | Language | What makes it hard |
 |---|---|---|
@@ -34,11 +34,15 @@ We checked a sample of cited lines and the main claims against the source. We di
 
 **Opening a PR can run it.** Language servers can execute build scripts and macros. The skill therefore reads the PR with `git show` and does not check it out.
 
+**Models misplace lines.** The skill now ends by running [a small script](../../plugins/prism/skills/understand-pr/check-citations.sh) that looks up each cited line in Git at the PR's commit. We ran the skill again on axum #3465 and warehouse #21051 with it. All axum citations were right the first time. In warehouse, 2 of 29 pointed one or two lines away from the code they named, and the skill corrected them before answering. The model supplies the list, so a citation it leaves out is not checked.
+
+The script is plain shell rather than part of the Go tool, so that the skill still needs no binary and can be read in a minute.
+
 ## Limits
 
 - Runs took about one to two minutes and each one costs model usage.
 - One trial used a PR number; the others passed commits. PR URLs, Codex and Claude Code's VS Code extension have not been tried.
-- Quality depends on the model. There is no automated check of the explanations.
+- Quality depends on the model. A script checks that cited lines are real; nothing checks the explanations.
 
 ## Next
 

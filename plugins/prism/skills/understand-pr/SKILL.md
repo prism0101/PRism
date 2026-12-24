@@ -2,6 +2,7 @@
 name: understand-pr
 description: Explain a pull request to the human reviewing it by following a request from its entry point (route, command, job) to the changed code, then walking through each changed function and argument. Use when someone asks to understand, walk through, trace or explain a PR, branch or diff. Not for finding bugs or approving.
 argument-hint: "[PR URL, number, branch, route or symbol] [--brief]"
+allowed-tools: Bash("${CLAUDE_SKILL_DIR}/check-citations.sh" *)
 ---
 
 # Understand a pull request
@@ -69,6 +70,16 @@ End with one line inviting a question about any numbered step. When answering on
 ## Before you answer
 
 - Open every `file:line` you cite and confirm it says what you claim, at the head commit.
+- Then check every citation with the script next to this file. Give the full path, one line number, and a name or short piece of code copied from that line:
+
+  ```
+  "${CLAUDE_SKILL_DIR}/check-citations.sh" <head sha> <<'CITED'
+  src/cache.py:42 get_product
+  CITED
+  ```
+
+  Check lines cited from before the change in a second run, with the base commit. Fix or remove each `WRONG` one, then run it again. List every citation in your answer, not only the ones you are sure of. If you cannot run the script, look each one up with `git grep -n` instead.
+- Just before the closing invitation, add one line with the script's count: "Citations: 14 of 14 point to real lines. That does not prove the explanation." If the script did not run, say "Citations were not checked by the script" instead. Lines outside this repository cannot be checked; say which they are.
 - For each risk, check whether it already existed before this PR. If it did, say so.
 - Remove any sentence that would be true of most pull requests.
 - If you did not understand something, say which part. Do not smooth over it.
