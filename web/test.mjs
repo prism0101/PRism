@@ -49,6 +49,9 @@ const session=login['Set-Cookie'][1].split(';')[0]
 assert.match(login['Set-Cookie'][1],/HttpOnly; Secure; SameSite=Lax/)
 const page=await call('/',session)
 assert.match(page.body,/@demo/)
+for (const id of ['finder','priority','scope','order','query','refresh']) {
+  assert.ok(page.body.includes('id="'+id+'"'))
+}
 assert.match(page.body,/id="pm-summary"[^>]+hidden/)
 assert.match(page.body,/id="pm-headline"/)
 assert.match(page.body,/Sign out/)
