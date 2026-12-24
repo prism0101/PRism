@@ -17,6 +17,9 @@ const landing = (await call()).body
 assert.match(landing,/<dialog id="login"[^]*?Continue with GitHub[^]*?<\/dialog>/)
 assert.match(landing,/href="#handoff"/)
 assert.match(landing,/id="trace"/)
+assert.match(landing,/href="#chat"/)
+assert.match(landing,/<textarea id="chat-text"[^>]+readonly/)
+assert.match(landing,/id="chat-copy"/)
 assert.match(landing,/Watch the change run/)
 assert.doesNotMatch(landing,/id="(who|level)"/)
 process.env.VERCEL_ENV = 'preview'

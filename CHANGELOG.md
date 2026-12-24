@@ -4,7 +4,9 @@
 
 ### Added
 
-- `understand-pr`, a skill for Claude Code and Codex that explains a pull request in chat by following a request from its entry point to the changed code. A script checks that the lines it cites are real. See [the plugin](plugins/prism/README.md).
+- Copy a focused review prompt into any text chat and trace a PR, MR, local change or pasted diff without installing a binary.
+
+- `understand-pr`, a shared skill for Claude Code, Codex and Gemini CLI that explains a pull request in chat by following a request from its entry point to the changed code. An optional script checks citations against local Git commits. See [the plugin](plugins/prism/README.md).
 - Local CLI reviews of PR metadata and unified diffs, with Markdown and versioned JSON output.
 - Rules for likely secrets, disabled TLS verification and destructive SQL, plus warnings for gaps in verification.
 - Optional recorded responses and opt-in Claude explanations with citation checks.
