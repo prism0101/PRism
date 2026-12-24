@@ -99,17 +99,15 @@ go build -o prism-review ./cmd/prism-review
 
 ## Run PRism with Docker
 
-Open the review workspace on your own computer, with no account. You need Docker, not Go.
+Open the review workspace on your own computer, with no account. You need only Docker. This downloads [`prism0101/prism`](https://hub.docker.com/r/prism0101/prism) from Docker Hub and starts it.
 
 ```bash
-git clone https://github.com/sredeepak/PRism.git
-cd PRism
-docker compose up --build
+docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism
 ```
 
 Open **http://localhost:8080** and paste a GitHub pull request or GitLab merge request link. Press Ctrl+C to stop. Reports are kept in memory, so stopping deletes them. Use **Download brief** to keep one.
 
-Set any of these before you start it. Compose also reads them from a `.env` file, which Git ignores here.
+Pass any of these with `-e`.
 
 | Variable | What it does |
 | --- | --- |
@@ -117,16 +115,17 @@ Set any of these before you start it. Compose also reads them from a `.env` file
 | `PRISM_MODEL` with `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | Adds AI explanations. This [sends the redacted change](#before-you-run-prism) to that provider, which may bill you |
 
 ```bash
-GH_TOKEN=$(gh auth token) docker compose up --build
+export GH_TOKEN=$(gh auth token)
+docker run --rm -p 127.0.0.1:8080:8080 -e GH_TOKEN prism0101/prism
 ```
 
-Without Compose, build and run the image yourself. The same image is also the command line tool.
+To update, run `docker pull prism0101/prism`. The same image is also the command line tool: give it a link or a mounted folder instead.
 
 ```bash
-docker build -t prism .
-docker run --rm -p 127.0.0.1:8080:8080 -e GH_TOKEN prism
-docker run --rm -v "$PWD/examples:/examples:ro" prism /examples/payment-client
+docker run --rm -e GH_TOKEN prism0101/prism https://github.com/OWNER/REPO/pull/NUMBER
 ```
+
+To build it from source, clone this repository and run `docker compose up --build`. Compose reads the same variables from your shell or a `.env` file, which Git ignores here.
 
 If port 8080 is taken, use `-p 127.0.0.1:9000:8080` and open http://localhost:9000. **Keep the `127.0.0.1:` part.** There is no sign-in, so without it, others on your network could read your reviews and use your tokens. With Go installed, `./prism-review serve` opens the same workspace without Docker.
 

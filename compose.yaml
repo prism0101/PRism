@@ -1,7 +1,7 @@
-# docker compose up --build, then open http://localhost:8080
+# docker compose up, then open http://localhost:8080. Add --build to use your own copy of the source.
 services:
   prism:
-    image: prism
+    image: prism0101/prism
     build: .
     ports:
       - "127.0.0.1:8080:8080" # this computer only, because there is no sign-in
