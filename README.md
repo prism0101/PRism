@@ -42,7 +42,7 @@ No binary needed. In Claude Code, in the terminal or VS Code, follow a request f
 /prism:understand-pr 128
 ```
 
-This is new and needs feedback from real reviews. See [how it works and what it does not do](plugins/prism/README.md).
+Read the [plugin guide](https://github.com/sredeepak/PRism/blob/main/plugins/prism/README.md) and [how we tested request tracing](https://github.com/sredeepak/PRism/blob/main/docs/decisions/0010-request-flow-in-chat.md). Feedback from real reviews is welcome.
 
 ## Before you run PRism
 
