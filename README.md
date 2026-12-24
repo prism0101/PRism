@@ -45,7 +45,7 @@ Follow one request from its entry point to the changed function and back to the 
 | Cursor, GitHub Copilot, OpenCode | “Use the understand-pr skill to trace PR 128.” |
 | ChatGPT, Gemini web or a local chat | Paste the prompt and approved context. No installation required. |
 
-On macOS, Linux and other Unix systems, `sh install.sh` from a clone adds the skill and a `prism-pr 128` command. In VS Code, [the extension](vscode/README.md) explains a pull request from the Command Palette or GitHub's pull request list.
+On macOS, Linux and other Unix systems, `sh install.sh` from a clone adds the skill and a `prism-pr 128` command. In VS Code, [install the extension](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr) and it explains a pull request from the Command Palette or GitHub's pull request list ([guide](vscode/README.md)).
 
 Full detail is the default. Add `--brief` for a shorter review. Ask about any numbered step and verify the cited lines. You can also [step through callers yourself](vscode/README.md#trace-callers-from-the-cursor) or read [how we tested request tracing](docs/decisions/0010-request-flow-in-chat.md).
 
@@ -328,7 +328,7 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub or GitLab | Not implemented |
-| Request tracing in chat and VS Code | Source prototype with mocked editor tests |
+| Request tracing in chat and VS Code | Implemented as a preview, with mocked editor tests |
 | Diagrams, questions about a change | Not implemented |
 | History retrieval, external review bots, benchmarks | Not implemented |
 

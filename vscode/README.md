@@ -11,7 +11,7 @@ No binary, PRism account or extra API key. The extension is one readable file, [
 
 ## Explain a pull request
 
-Open a clone of the repository, then do one of these:
+[Install PRism from the Marketplace](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr). Open a clone of the repository, then do one of these:
 
 - Run **PRism: Explain a Pull Request** from the Command Palette and enter a number, URL, branch or route.
 - With [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github) installed, right-click a pull request in its list and choose the same command.
