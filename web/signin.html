@@ -6,7 +6,7 @@
 <title>PRism · Understanding PRs for humans, not for agents.</title>
 <meta name="description" content="Trace a pull request from entry point to implementation, follow the response and check what changes for users.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0a1c);--ink:light-dark(#1b1733,#f4f2ff);--muted:light-dark(#5b5674,#b7b0d6);--line:light-dark(#dcd8ec,#3a3163);--soft:light-dark(#f5f3fc,#17122e);--brand:light-dark(#5b3fd1,#a793ff);
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1b24);--ink:light-dark(#112f3c,#edf9f8);--muted:light-dark(#486270,#b0c8ce);--line:light-dark(#d4e3e5,#314a53);--soft:light-dark(#f0f7f7,#122932);--brand:light-dark(#00695f,#71e0c7);
 --c0:light-dark(#1f7ad1,#7cc8ff);--c1:light-dark(#d5473a,#ff9b91);--c2:light-dark(#b07800,#ffd66b);--c3:light-dark(#178a49,#83ecaa);--beam:light-dark(#8a76e0,#fff)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
@@ -18,7 +18,7 @@ h2{font-size:clamp(28px,3.4vw,46px);line-height:1.1;letter-spacing:-.025em;font-
 .go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:640px;margin-inline:auto}.go button{display:grid;grid-template-columns:52px 1fr;align-items:center;width:308px;min-height:52px;padding:0 16px 0 0;text-align:left;white-space:nowrap;border:0;border-radius:8px;background:light-dark(#1b1340,#fff);color:light-dark(#fff,#1b1340);font-weight:650}.go button:hover{background:light-dark(#3a2c78,#e6e0ff)}.go button{column-gap:16px}.go svg{width:22px;height:22px;justify-self:center;fill:currentColor}.go button{background-image:linear-gradient(light-dark(#ffffff38,#1b134030) 0 0);background-size:1px 24px;background-position:52px 50%;background-repeat:no-repeat}
 .quick{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);visibility:hidden}.quick:has(form){visibility:visible}.quick button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);font-size:0}.quick button:hover{border-color:var(--brand)}.quick svg{width:20px;height:20px;fill:currentColor}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;font-weight:550}
-.seg button:hover{border-color:var(--brand)}.seg [aria-pressed=true]{background:light-dark(#5b3fd1,#6e56cf);border-color:transparent;color:#fff}
+.seg button:hover{border-color:var(--brand)}.seg [aria-pressed=true]{background:light-dark(#00695f,#087265);border-color:transparent;color:#fff}
 
 /* Hero */
 .hero{position:relative;background:radial-gradient(60% 50% at 50% 62%,light-dark(#dcd0ff,#2a1c66),transparent) light-dark(#f3efff,#0f0a26);color:light-dark(#1b1440,#f7f5ff);overflow:hidden}
@@ -55,14 +55,14 @@ h1{font-size:clamp(36px,5.2vw,74px);line-height:1.02;letter-spacing:-.035em;font
 /* Motion. Scroll effects run only where the browser ties them to scrolling, so nothing can stay hidden. */
 #prism svg{display:block;width:100%;overflow:visible}#prism.live svg{visibility:hidden}#glass{position:absolute;left:-20%;top:-20%;width:140%;height:140%;display:none;pointer-events:none}#prism.live #glass{display:block}
 #motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero:before{content:"";position:absolute;inset:-20%;background:radial-gradient(34% 40% at var(--mx,70%) var(--my,30%),light-dark(#b9a4ff66,#5b3fd15c),transparent),radial-gradient(26% 34% at 18% 78%,light-dark(#9fd2ff66,#1f7ad13d),transparent),radial-gradient(24% 32% at 86% 82%,light-dark(#ffc9b866,#d5473a30),transparent);animation:aura 16s ease-in-out infinite alternate;pointer-events:none}@keyframes aura{to{transform:translate(3%,-3%) scale(1.08)}}.hero>.wrap{position:relative}
+.hero:before{content:"";position:absolute;inset:-20%;background:radial-gradient(34% 40% at var(--mx,70%) var(--my,30%),light-dark(#b9a4ff66,#00695f5c),transparent),radial-gradient(26% 34% at 18% 78%,light-dark(#9fd2ff66,#1f7ad13d),transparent),radial-gradient(24% 32% at 86% 82%,light-dark(#ffc9b866,#d5473a30),transparent);animation:aura 16s ease-in-out infinite alternate;pointer-events:none}@keyframes aura{to{transform:translate(3%,-3%) scale(1.08)}}.hero>.wrap{position:relative}
 h1 span,.big2 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)*70ms) cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(.5em) rotate(2deg);filter:blur(10px)}}
 .say .now{animation:focus .55s cubic-bezier(.2,.8,.2,1)}@keyframes focus{from{opacity:.1;filter:blur(7px);transform:translateY(5px)}}
 #level{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:fit-content;margin-inline:auto;gap:0;padding:4px;border:1px solid var(--line);border-radius:14px;background:light-dark(#ffffffb0,#150f31b0)}#level button{position:relative;flex:1 0 auto;min-width:116px;border:0;border-radius:10px;transition:color .3s}#level button[aria-pressed=true]{background:none}
-#level:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);border-radius:10px;background:light-dark(#5b3fd1,#6e56cf);box-shadow:0 6px 20px light-dark(#5b3fd155,#8f78ff55);transform:translateX(calc(var(--at,0)*100%));transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#level:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);border-radius:10px;background:light-dark(#00695f,#087265);box-shadow:0 6px 20px light-dark(#00695f55,#8f78ff55);transform:translateX(calc(var(--at,0)*100%));transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .under{justify-content:flex-end}#pause{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:light-dark(#ffffffb0,#150f31b0)}#pause:hover{border-color:var(--brand)}#pause svg{width:20px;fill:currentColor}
 .pr{transition:transform .3s;transform:perspective(900px) rotateY(3deg)}
-.facts>div,.who>div,.app{position:relative}.facts>div:after,.app:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px at var(--gx,50%) var(--gy,50%),light-dark(#7a5cff1c,#a793ff26),transparent)}.facts>div:hover:after,.app:hover:after{opacity:1}
+.facts>div,.who>div,.app{position:relative}.facts>div:after,.app:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px at var(--gx,50%) var(--gy,50%),light-dark(#7a5cff1c,#71e0c726),transparent)}.facts>div:hover:after,.app:hover:after{opacity:1}
 .facts>div{transition:transform .35s,box-shadow .35s}.facts>div:hover{transform:translateY(-6px);box-shadow:0 24px 50px light-dark(#3a2a8026,#0008)}
 .facts,.end,.real{overflow:clip}.facts{padding-block:8px;overflow:visible}
 .fan path{transform-origin:600px 90px;animation:fan 9s ease-in-out infinite alternate}.fan path:nth-child(2n){animation-duration:12s;animation-direction:alternate-reverse}@keyframes fan{from{transform:scaleX(.82);opacity:.09}to{transform:scaleX(1.16);opacity:.22}}.mark{animation:float 6s ease-in-out infinite}
@@ -82,7 +82,7 @@ h1 span,.big2 span{display:inline-block}h1 span{animation:rise .8s calc(var(--i)
 #map .wire{stroke:var(--line);stroke-width:3;fill:none}#map .box{fill:var(--bg);stroke:var(--line);stroke-width:2}#map .busy{stroke:var(--brand);stroke-width:4}#map .bad{stroke:light-dark(#cf222e,#ff8d86);stroke-width:4}#map .off{opacity:.22}
 
 /* Real review */
-.real{background:light-dark(#efeafd,#17122e)}
+.real{background:light-dark(#eff7f6,#122932)}
 .app{margin-top:32px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:0 24px 60px light-dark(#3a2a8026,#0006)}
 .app header{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:center;padding:16px 22px;background:var(--soft);border-bottom:1px solid var(--line)}.app header b{display:block;font-size:18px}.app header a{font-size:14px;color:var(--brand);margin-right:12px}.app header span{font-size:14px;color:var(--muted)}
 #views{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto}#views button{flex:none;min-height:50px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:none;font-weight:550;color:var(--muted)}#views button:hover{color:var(--ink)}#views [aria-pressed=true]{border-color:var(--brand);color:var(--ink)}#views span{margin-left:4px;padding:1px 8px;border-radius:12px;background:var(--soft);font-size:13px}#views :focus-visible{outline-offset:-3px}
@@ -125,7 +125,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulse{display:none}}
 .launch,.destinations{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
 .launch button,.launch a,.destinations button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:10px;font-size:15px;font-weight:650;text-decoration:none;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
-.launch .start{background:#5738c7;color:white;box-shadow:0 4px 12px #452a9626;border-color:transparent}
+.launch .start{background:#00695f;color:white;box-shadow:0 4px 12px #452a9626;border-color:transparent}
 .launch :is(a,button):hover,.destinations button:hover{border-color:var(--brand);transform:translateY(-1px)}
 #login{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;text-align:center;width:min(410px,94vw);padding:36px 20px;box-shadow:0 20px 70px #14093740;margin:auto}
 #login::backdrop{background:#100d2866;backdrop-filter:blur(6px)}
@@ -219,9 +219,51 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 #chat select,#chat textarea{display:block;font-family:inherit;font-weight:400;font-size:15px;line-height:1.55;color:var(--ink);width:100%;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px;margin-top:6px}
 #chat textarea{resize:vertical;min-height:160px;padding:14px}
 .prompt-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 10px}
-#chat-copy{border:0;border-radius:9px;background:#5738c7;color:white;padding:12px 18px;font-weight:600}
+#chat-copy{border:0;border-radius:9px;background:#00695f;color:white;padding:12px 18px;font-weight:600}
 #chat :focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 @media(max-width:530px){.prompt-options{grid-template-columns:1fr}#chat-copy{width:100%}}
+/* The sample and the request map share a selected scenario. */
+.head{background:color-mix(in srgb,var(--bg) 93%,transparent);border-color:var(--line)}
+.top nav a,.intro small,.intro p:not([role]){color:var(--muted)}
+.hero{color:var(--ink);background:linear-gradient(165deg,var(--bg),var(--soft))}
+.hero:before{inset:0;background:radial-gradient(ellipse 44% 37% at 79% 25%,light-dark(#9be7d680,#13777355),transparent),radial-gradient(ellipse 38% 34% at 95% 53%,light-dark(#ffdbb377,#94532333),transparent);animation:none}
+.spotlight{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding-block:clamp(54px,6vw,96px)}
+.spotlight .intro{text-align:left;padding:0}
+.intro .kicker,.impact-cap{font-size:12px;letter-spacing:.1em;font-weight:700}
+.intro h1{font-size:clamp(42px,4.65vw,67px);line-height:1.06;letter-spacing:-.052em;text-wrap:balance}
+.intro h1 span:nth-child(4),.intro small a{color:var(--brand)}
+.intro p:not([role]){margin:22px 0 28px;max-width:29em;font-size:clamp(17px,1.4vw,20px)}
+.launch{justify-content:flex-start;margin-bottom:15px}
+.launch .start{background:#00695f;box-shadow:0 4px 10px #00493c1a}
+.launch .start:hover{background:#00554e}
+.intro small a{text-underline-offset:3px}
+.impact{background:var(--bg);border:1px solid var(--line);padding:clamp(20px,2.3vw,32px);border-radius:22px;box-shadow:0 22px 60px #103f4614,0 4px 10px #103f4608}
+.impact-cap{display:flex;gap:9px;align-items:center;color:var(--brand);text-transform:uppercase}
+.impact-cap span{font-weight:500;letter-spacing:0;text-transform:none;margin-left:auto;color:var(--muted);font-size:13px}
+.impact h2{font-size:clamp(23px,2vw,30px);margin:14px 0 20px}
+#price-tabs{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:4px}
+#price-tabs button{background:none;border:none;border-radius:8px;flex:1;min-height:40px;padding:3px;color:var(--muted);font-size:14px;font-weight:600}
+#price-tabs button:hover{color:var(--ink)}
+#price-tabs [aria-pressed=true]{background:var(--bg);color:var(--brand);box-shadow:0 1px 5px #15343926}
+.impact{--signal:var(--brand);--wash:var(--soft)}
+.impact[data-gap=true]{--signal:light-dark(#a14320,#ffb48a);--wash:light-dark(#fff2e7,#412b22)}
+.prices{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:26px}
+.prices div{display:flex;align-items:center;gap:13px;font-size:14px;color:var(--muted)}
+.prices b{display:block;font-size:34px;line-height:1.15;letter-spacing:-.04em;color:var(--ink)}
+.prices div:last-child b{color:var(--signal)}
+.prices svg{width:42px;stroke:var(--brand);stroke-width:2;fill:var(--soft);stroke-linecap:round;stroke-linejoin:round}
+.prices .connection{width:20%;stroke:var(--signal);fill:var(--wash)}
+.finding{background:var(--wash);border-radius:12px;padding:15px 18px;font-size:15px;min-height:7.4em}
+.finding b{color:var(--signal)}
+.finding p{margin-top:4px}
+.impact>a{display:flex;justify-content:space-between;margin-top:18px;font-size:15px;color:var(--brand);font-weight:650;text-decoration:none}
+.impact>a:hover{text-decoration:underline}
+.inside{text-align:center;border-top:1px solid var(--line);padding:48px 0 26px}
+.inside .lead{margin-inline:auto}
+.real{background:var(--soft)}
+@media(max-width:1050px){.prices div{gap:7px}.prices div svg{width:32px}.spotlight{gap:4%}}
+@media(max-width:900px){.spotlight{grid-template-columns:1fr;gap:32px;max-width:620px;margin:auto;padding-block:40px}.spotlight .intro{text-align:center}.launch{justify-content:center}.intro p:not([role]){margin:16px auto 22px}.intro h1{text-wrap:balance}}
+@media(max-width:580px){.launch>*{width:auto;padding:0 14px!important}.spotlight{padding-block:30px}.impact{padding:16px}.impact-cap,.impact-cap span{font-size:11px}.prices div{flex-direction:column;text-align:center;font-size:13px}.prices{justify-content:space-around;gap:3px;padding-block:18px}.prices .connection{width:24%}#price-tabs button{font-size:12px}.finding{font-size:14px}.intro h1{font-size:clamp(32px,9.3vw,46px)}}
 </style>
 <script>
 // The workspace has more themes. Here each one is shown as light or dark.
@@ -230,16 +272,38 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 </head>
 <body>
 <svg hidden aria-hidden="true"><symbol id="b-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol><symbol id="b-slack" viewBox="0 0 24 24"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></symbol><symbol id="logo" viewBox="0 0 36 36"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></symbol><symbol id="azure" viewBox="0 0 24 24"><path d="M0 8.877 2.247 5.91l8.405-3.416V.022l7.37 5.393L2.966 8.338v8.225L0 15.707zm24-4.45v14.651l-5.753 4.9-9.303-3.057v3.056l-5.978-7.416 15.057 1.798V5.415z"/></symbol><symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="gitlab" viewBox="0 0 24 24"><path d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"/></symbol><symbol id="bitbucket" viewBox="0 0 24 24"><path d="M.778 1.213a.768.768 0 00-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 00.77-.646l3.27-20.03a.768.768 0 00-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z"/></symbol></svg>
-<header class="head"><div class="wrap top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#real">A real review</a><a href="#handoff">Jira &amp; Slack</a><a href="#flow">Walkthrough</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav>
+<header class="head"><div class="wrap top"><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg>PRism</div><nav aria-label="Page"><a href="#real">Example review</a><a href="#handoff">Jira &amp; Slack</a><a href="#flow">Walkthrough</a><a href="https://github.com/sredeepak/PRism">GitHub</a></nav>
 <div class="quick" role="group" aria-label="Sign in"><!--form--></div>
 <button type="button" id="look" popovertarget="themes" aria-label="Change theme" title="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.300A8.800 8.800 0 1 1 9.700 3.500a7 7 0 0 0 10.800 10.800Z"/></svg></button></div></header>
 <div id="themes" popover><b>Theme</b><div role="group" aria-label="Theme"><button type="button" data-name="system">System</button><button type="button" data-name="light">Light</button><button type="button" data-name="dark">Dark</button></div></div>
 <dialog id="login" aria-labelledby="login-title"><button type="button" aria-label="Close sign in">×</button><h2 id="login-title">Start a review</h2><p>Sign in to review a public pull request or merge request.</p><div class="go"><!--form--></div><small>PRism reads your profile. Repository access is not required.</small></dialog>
 <div class="hero">
 <div class="wrap">
-<div class="intro"><h1>Understanding PRs for humans, not for agents.</h1><p>Follow a request from the route to the changed code and back. See what each function receives, what it returns and where behavior changes.</p>
-<div class="launch"><button type="button" class="start">Start a review →</button><a href="#chat">Use your own AI ↓</a><a href="#trace">Trace a Rust request ↓</a></div>
-<!--message--></div>
+<div class="spotlight">
+<div class="intro">
+<strong class="kicker">Open source · Pull request reviews</strong>
+<h1>Understanding PRs for humans, not for agents.</h1>
+<p>See what changes for customers, follow the code behind it and decide what to verify before release.</p>
+<div class="launch"><button type="button" class="start">Start a review →</button><a href="#chat">Use your own AI</a></div>
+<!--message-->
+<small>GitHub &amp; GitLab &nbsp; · &nbsp; <a href="#trace">Trace a Rust request →</a></small>
+</div>
+<section class="impact" aria-labelledby="impact-title">
+<div class="impact-cap"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v8m12 0v-6q0-5-5-5h-2m3 3-3-3 3-3"/></svg> Interactive sample <span>Product catalog</span></div>
+<h2 id="impact-title">Cache product prices</h2>
+<div id="price-tabs" role="group" aria-label="Compare price scenarios"></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="prices">
+<div><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="11" rx="16" ry="6"/><path d="M8 11v26a16 6 0 0 0 32 0V11M8 24a16 6 0 0 0 32 0"/></svg><span>Catalog price<b id="catalog-price"></b></span></div>
+<svg viewBox="0 0 84 32" class="connection" aria-hidden="true"><path d="M0 16h84" stroke-dasharray="4 5"/><circle cx="42" cy="16" r="14"/><path id="price-mark" d="M42 9v8m0 5v.5"/></svg>
+<div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19v23h34V19M4 16l5-10h30l5 10a5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-10 0ZM14 16l2-10m8 10V6m10 10L32 6M14 42V28h10v14m5-14h6v6h-6z"/></svg><span>Shopper sees<b id="shopper-price"></b></span></div>
+</div>
+<div class="finding"><b id="price-title"></b><p id="price-note"></p></div>
+</div>
+<a href="#flow">Watch the change run <span>↓</span></a>
+</section>
+</div>
+<div class="inside"><h2>Follow the code behind the price</h2><p class="lead">Select a review question to see which lines matter.</p></div>
 <div id="stage"><svg id="beams" aria-hidden="true"></svg><canvas id="motes" aria-hidden="true"></canvas>
 <div class="pr" id="pr"><header><b>Introduce Redis caching</b><span><span class="open">Open</span>app/products.py</span></header><div class="diff mono" id="diff" role="img" aria-label="Sample diff: get_product now reads from a cache before the database"></div></div>
 <div id="prism" aria-hidden="true"><svg viewBox="0 0 330 300" aria-hidden="true"><defs>
@@ -418,7 +482,7 @@ document.querySelectorAll('h1,.big2').forEach(h=>{h.setAttribute('aria-label',h.
 const flows=[
 ['Before',['sa','ad','da','as'],'Every request reaches the database','Prices are always current, but a busy product means the same query again and again.','','$10',['42','42','$10','$10']],
 ['First visit',['sa','ac','ca','ad','da','ac','ca','as'],'The cache is empty, so nothing is saved yet','The app checks the cache, reads the database, then keeps a copy for next time.','none yet','$10',['42','42','–','42','$10','$10','','$10']],
-['Next visit',['sa','ac','ca','as'],'The saved copy answers','The database isn’t asked at all. This is why the change is worth making.','$10','$10',['42','42','$10','$10']],
+['Next visit',['sa','ac','ca','as'],'The shop reuses the saved price','Returning shoppers see the same price without a second database lookup.','$10','$10',['42','42','$10','$10']],
 ['Price update',['sa','ac','ca','as'],'The shopper still sees $10','The database now says $12, but nothing in this diff removes the saved copy or gives it an expiry. This is what to ask the author.','$10','$12',['42','42','$10','$10']]];
 let scene=0,legs=[],leg=0,t0=0,nodes,seen=true;
 const map=$('map');
@@ -427,12 +491,29 @@ function draw(){
   map.setAttribute('viewBox',w?'0 0 780 420':'0 0 420 510');nodes=P;
   const wire=(a,b,c='')=>`<path class="wire ${c}" d="M${P[a]}L${P[b]}"/>`,off=scene?'':'off',bad=scene===3;
   const node=(k,name,sub,c='',cls='')=>`<g class="${c}"><rect class="box ${cls}" id="n-${k}" x="${P[k][0]-82}" y="${P[k][1]-44}" width="164" height="88" rx="12"/><text x="${P[k][0]}" y="${P[k][1]-4}">${name}</text><text class="sub" x="${P[k][0]}" y="${P[k][1]+20}">${sub}</text></g>`;
-  map.innerHTML=wire('s','a')+wire('a','c',off)+wire('a','d')+'<g id="dot"><circle r="24" fill="#8f78ff" opacity=".28"/><circle r="17" fill="#5b3fd1"/><text y="5" style="fill:#fff;font-size:13px"></text></g>'+node('s','Shopper',bad?'sees $10':'opens product 42','',bad?'bad':'')+node('a','Product service','get_product(42)')+node('c','Cache',scene?'saved copy: '+f[4]:'not used yet',off,bad?'bad':'')+node('d','Database','price: '+f[5]);
+  map.innerHTML=wire('s','a')+wire('a','c',off)+wire('a','d')+'<g id="dot"><circle r="24" fill="#8f78ff" opacity=".28"/><circle r="17" fill="#00695f"/><text y="5" style="fill:#fff;font-size:13px"></text></g>'+node('s','Shopper',bad?'sees $10':'opens product 42','',bad?'bad':'')+node('a','Product service','get_product(42)')+node('c','Cache',scene?'saved copy: '+f[4]:'not used yet',off,bad?'bad':'')+node('d','Database','price: '+f[5]);
   $('says').innerHTML='<b>'+f[2]+'</b>'+f[3];legs=f[1];leg=0;t0=0;place(0)
 }
 // Going out, the dot asks for product 42. Coming back, it carries the price it was given.
 function place(k){const[a,b]=legs[leg],A=nodes[a],B=nodes[b],f=flows[scene];$('dot').lastChild.textContent=f[6][leg];$('dot').setAttribute('transform','translate('+(A[0]+(B[0]-A[0])*k)+' '+(A[1]+(B[1]-A[1])*k)+')')}
-function pick(i){scene=i;draw();[...$('scenes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+const prices=$('price-tabs');
+flows.forEach(([label],i)=>{
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;button.onclick=()=>pick(i);
+  prices.append(button);
+});
+function showPrice(i){
+  const [, ,title,note,,catalog,values]=flows[i],shopper=values.at(-1);
+  const gap=catalog!==shopper;
+  prices.closest('.impact').dataset.gap=gap;
+  Array.from(prices.children).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  $('catalog-price').textContent=catalog;
+  $('shopper-price').textContent=shopper;
+  $('price-mark').setAttribute('d',gap?'M42 9v8m0 5v.5':'M35 16l5 5 9-10');
+  $('price-title').textContent=gap?'The storefront shows an outdated price':title;
+  $('price-note').textContent=gap?'The saved price survived the update. Before release, check that a price change clears the saved copy.':note;
+}
+function pick(i){scene=i;showPrice(i);draw();[...$('scenes').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
 function tick(t){if(on&&seen){if(!t0)t0=t;const k=Math.min(1,(t-t0)/750);place(k<.5?2*k*k:1-2*(1-k)*(1-k));map.querySelectorAll('.busy').forEach(e=>e.classList.remove('busy'));$('n-'+legs[leg][k>.8?1:0]).classList.add('busy');if(k===1){leg=(leg+1)%legs.length;t0=t+(leg?60:900)}}else t0=0;requestAnimationFrame(tick)}
 $('scenes').innerHTML=flows.map(f=>'<button type="button">'+f[0]+'</button>').join('');[...$('scenes').children].forEach((b,i)=>b.onclick=()=>pick(i));
 
