@@ -1,13 +1,17 @@
 name: Local Docker workspace
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 permissions:
   contents: read
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -29,3 +33,51 @@ jobs:
           diff <(jq -S . /tmp/report) <(jq -S . /tmp/cli)
       - if: always()
         run: docker compose down
+
+  publish:
+    needs: smoke
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: prism-dockerhub
+    env:
+      IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Authenticate to Docker Hub
+        env:
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${USERNAME:?Set DOCKERHUB_USERNAME}" "${TOKEN:?Set DOCKERHUB_TOKEN}"
+          [[ "$IMAGE" =~ ^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9._-]*$ ]] || {
+            echo 'Set DOCKERHUB_IMAGE to namespace/repository'
+            exit 1
+          }
+          printf '%s' "$TOKEN" | docker login --username "$USERNAME" --password-stdin
+      - name: Publish the commit and verify public access before updating latest
+        run: |
+          set -euo pipefail
+          docker buildx create --driver docker-container --use
+          ref="docker.io/$IMAGE"
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --metadata-file /tmp/build.json --push -t "$ref:sha-$GITHUB_SHA" .
+          digest=$(jq -er '."containerimage.digest"' /tmp/build.json)
+          anonymous=$(mktemp -d)
+          docker --config "$anonymous" pull "$ref@$digest"
+          docker run -d --pull never --name prism --read-only --cap-drop ALL \
+            --security-opt no-new-privileges -p 127.0.0.1:8080:8080 "$ref@$digest"
+          trap 'docker rm -f prism' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/healthz
+          curl -fsS http://127.0.0.1:8080/ -o /tmp/ui
+          grep -q 'id="files-form"' /tmp/ui
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          docker buildx imagetools create -t "$ref:latest" "$ref@$digest"
+          docker --config "$anonymous" pull "$ref:latest"
+          printf 'Verified public image\n\n```sh\ndocker pull %s:latest\ndocker run --rm -p 127.0.0.1:8080:8080 %s@%s\n```\n' "$ref" "$ref" "$digest" >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        run: docker logout

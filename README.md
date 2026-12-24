@@ -85,7 +85,7 @@ Both commands should produce a report. Compare the findings with the [diff](exam
 
 ## Local workspace with Docker
 
-Run the review UI on Linux, macOS or Windows with Docker Compose v2.
+For a prebuilt image, follow the [Docker Hub pull instructions](docs/docker.md#pull-from-docker-hub) once a verified image is published. You can also build the UI locally on Linux, macOS or Windows with Docker Compose v2.
 
 ```sh
 git clone https://github.com/sredeepak/PRism.git

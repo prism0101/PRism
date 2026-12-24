@@ -1,5 +1,20 @@
 # Run PRism on your computer
 
+## Pull from Docker Hub
+
+Once published, get the exact image name from the latest successful **publish** job summary in [Local Docker workspace](https://github.com/sredeepak/PRism/actions/workflows/docker.yml). If there is no successful publication, use the source build below. Avoid similarly named third-party images.
+
+Replace `NAMESPACE/REPOSITORY` with that name. With Docker Desktop or Docker Engine running Linux containers on AMD64 or ARM64, no checkout or sign-in is required.
+
+```sh
+docker pull NAMESPACE/REPOSITORY:latest
+docker run -d --rm --name prism --read-only --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 NAMESPACE/REPOSITORY:latest
+```
+
+Open [localhost:8080](http://localhost:8080). Stop with `docker stop prism`. Repeat both commands to upgrade. For repeatable installs use the exact `@sha256:…` reference from the summary in place of the tag. The CLI example below also accepts the pulled image in place of `prism-local:dev`.
+
+## Build from source
+
 Use Docker Desktop or Docker Engine with Compose v2. The first build downloads the Go image and dependencies. There is no host Go or Node installation, hosted login, or model key to configure.
 
 ```sh
@@ -66,3 +81,10 @@ The container uses UID 65532. Mount only files that user is allowed to read.
 - Update a clean main checkout with `git pull --ff-only`, then run `docker compose up --build -d` again.
 - Check `docker compose logs prism` and `curl http://127.0.0.1:8080/healthz`. A healthy server returns `ok`. Use your chosen port.
 - For blocked host APIs or private repositories, use the two-file workflow.
+
+## Publish to Docker Hub (maintainers)
+
+1. Create a public Docker Hub repository. In GitHub Actions repository variables set `DOCKERHUB_IMAGE` to its lowercase `namespace/repository` and `DOCKERHUB_USERNAME` to the Docker ID with push access.
+2. Save an expiring Docker Hub read/write access token as the Actions secret `DOCKERHUB_TOKEN`. Keep it out of code, logs and chat.
+3. In Actions select **Local Docker workspace → Run workflow → main**. Pull requests and ordinary pushes only test. The manual job waits for both native smoke tests, then pushes `sha-<full commit>`, pulls anonymously on AMD64 and checks the UI before promoting the digest to `latest`.
+4. Confirm the final anonymous pull succeeded and share the verified image name and digest from the run summary. If the pull fails, check repository visibility and pull limits before retrying.
