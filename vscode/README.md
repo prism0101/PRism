@@ -4,10 +4,10 @@ This is a source-only VS Code prototype. No npm install, compiled PRism executab
 
 ## Start in chat without the extension
 
-Copy the single [trace skill](../.agents/skills/prism-trace/SKILL.md) into your personal skills directory as `~/.claude/skills/prism-trace/SKILL.md` for Claude Code or `~/.agents/skills/prism-trace/SKILL.md` for Codex. Skip this if you are reviewing PRism itself. Start a fresh session in the checked-out repository. Use only a chat service allowed to read that repository.
+Install the [understand-pr skill](../plugins/prism/README.md). It needs nothing from this folder. Use only a chat service allowed to read the repository.
 
-- Claude Code — `/prism-trace POST /path`
-- Codex — `$prism-trace --detail POST /path`
+- Claude Code — `/prism:understand-pr POST /path`
+- Codex — `$understand-pr POST /path`
 - Any repository-aware chat — use the skill text as instructions, then give it a route, symbol or PR link.
 
 Detail is on by default. Try `--brief` for a quick pass. Ask “Where is the response header actually written?” in the same conversation. You should get evidence inline. No new document per PR.
@@ -17,7 +17,7 @@ Detail is on by default. Try `--brief` for a quick pass. Ask “Where is the res
 1. Clone PRism to a separate, trusted directory. From its root on macOS or Linux, run `code --new-window --extensionDevelopmentPath="$PWD/vscode" /path/to/review-checkout`. On Windows use absolute paths for both directories. This opens an Extension Development Host. The extension is available only in that window.
 2. Use [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github) to check out the PR, or use a pre-existing checkout. Verify the commit. Open the actual working file on the changed side. Virtual diffs, remote workspaces and untrusted folders are unsupported.
 3. Enable the language extension for that repository, for example rust-analyzer for Rust. Wait for indexing. Place the cursor on a changed function and run **PRism: Trace Request from Cursor** from the Command Palette.
-4. **Follow a caller** toward a route. Pick a numbered location to inspect a call site. **Follow a call** moves into an implementation. Use **Go to definition** for indirection and **Inspect type and documentation** for a symbol. Esc ends the trace. Start again on an argument to inspect it directly. Changing direction from an earlier location replaces that side of the path.
+4. **Follow a caller** toward a route. Pick a numbered location to inspect a call site. The list can be incomplete: in our trials rust-analyzer missed production callers in two of three pull requests and showed only tests. Use **Search for this name** before deciding that nothing else calls it. **Follow a call** moves into an implementation. Use **Go to definition** for indirection and **Inspect type and documentation** for a symbol. Esc ends the trace. Start again on an argument to inspect it directly. Changing direction from an earlier location replaces that side of the path.
 5. **Preview chat prompt** shows the exact single-line prompt. Confirm **Copy** only if the paths may be shared. Paste it into an approved repository-aware chat, never a shell. PRism neither opens the terminal nor sends code. Your chat tool may independently read and transmit files.
 
 No PR API integration or automatic route discovery is required. The editor shows candidate locations in one workspace folder. It cannot prove runtime order, bridge every macro or match callbacks across queues. The chat verifies the path against source and tests. Restart the trace after edits or a branch change.

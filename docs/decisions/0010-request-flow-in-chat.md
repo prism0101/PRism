@@ -11,11 +11,13 @@ Feedback from a developer who reviews about ten pull requests a day:
 
 Ship a skill, [`understand-pr`](../../plugins/prism/skills/understand-pr/SKILL.md), as a Claude Code plugin. It is a text file, works in the terminal and in the VS Code extension, and reuses the model and access the reader already has. Full detail is the default; `--brief` shortens it. It has no reader levels.
 
-The command line tool and website keep `--level` for now. Whether to remove it there is a separate decision, which would replace [0006](0006-experience-levels.md).
+The website dropped reader levels at the same time. The command line tool keeps `--level` for existing scripts, with details on by default.
+
+There is one skill. A second one, `prism-trace`, was written in parallel from the same feedback. Its best parts moved here: starting from a route or symbol, separating startup from the request, following the response back out, and comparing with an unaffected input.
 
 ## What the trials showed
 
-Five runs on four merged pull requests, in sessions that could only read files and Git history and had not seen our notes:
+Seven runs on six merged pull requests, in sessions that could only read files and Git history and had not seen our notes:
 
 | Change | Language | What makes it hard |
 |---|---|---|
@@ -23,6 +25,8 @@ Five runs on four merged pull requests, in sessions that could only read files a
 | [crates.io #15349](https://github.com/rust-lang/crates.io/pull/15349) | Rust | Starts from a signal, not a request; concurrent tasks |
 | [warehouse #21139](https://github.com/pypi/warehouse/pull/21139) | Python | Upload that ends in a queued email |
 | [warehouse #21051](https://github.com/pypi/warehouse/pull/21051), `--brief` | Python | Two sign-in methods, one of them untested |
+| [PRism #21](https://github.com/sredeepak/PRism/pull/21), `--brief`, given only the number | Go, JavaScript | Found that reused risks could outlive the seven days we documented |
+| [axum #3465](https://github.com/tokio-rs/axum/pull/3465), after combining the skills | Rust | The change only shows on the response path |
 
 We checked a sample of cited lines and the main claims against the source. We did not check every line, and nobody outside the project has used it yet.
 
@@ -33,9 +37,9 @@ We checked a sample of cited lines and the main claims against the source. We di
 ## Limits
 
 - Runs took about one to two minutes and each one costs model usage.
-- The trials passed commits directly. Fetching a PR by number or URL, and the VS Code extension, have not been tried.
+- One trial used a PR number; the others passed commits. PR URLs, Codex and Claude Code's VS Code extension have not been tried.
 - Quality depends on the model. There is no automated check of the explanations.
 
 ## Next
 
-Ask reviewers to use it on their own PRs before building more. A dedicated VS Code extension, with the flow shown beside GitHub's pull request view and steps that open the code, is only worth building if the flow itself proves useful in chat.
+Ask reviewers to use it on their own PRs before building more. The [VS Code prototype](../../vscode/README.md) steps through callers with the language server, so it has the gap described above. It now says so and offers a text search. Extend it only if the flow proves useful in chat.

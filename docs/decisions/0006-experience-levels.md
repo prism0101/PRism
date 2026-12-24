@@ -23,9 +23,11 @@ See one change at each level: [beginner](../../examples/product-cache/review.beg
 
 Live runs at three levels on one pull request reported five, three and three risks, with only two in common. Instructions cannot fix that, because each run is free to choose again.
 
-`--same-risks-as` takes an earlier JSON review of the same commit. The model receives its risks and findings as a numbered list and may only return new wording. PRism keeps the number of items, cited lines, severity and confidence, and an item that comes back missing or incomplete keeps its earlier wording. If the commit differs, nothing is reused and the report says so. Hosted reviews always reuse the latest explained review of a pull request.
+`--same-risks-as` takes an earlier JSON review of the same commit. The model receives its risks and findings as a numbered list and may only return new wording. PRism keeps the number of items, cited lines, severity and confidence, and an item that comes back missing or incomplete keeps its earlier wording. If the commit differs, nothing is reused and the report says so.
 
-This guarantees the same items, not that the new wording is faithful. It also means that a risk the first review missed stays missed until the pull request changes or, on the website, seven days pass.
+This guarantees the same items, not that the new wording is faithful. It also means that a risk the first review missed stays missed until the pull request changes.
+
+Hosted reviews used to do this too. The website no longer has reader levels, so each new review there looks again. Reuse had also let a missed risk outlive the seven days that reports are kept, because every reworded report seeded the next.
 
 ## Limits
 

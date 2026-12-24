@@ -13,12 +13,7 @@ const siteKey = publicKey.export({ format: 'jwk' }).x
 
 let isPrivate = false, hold = null, claude = 200
 const seen = []
-// Like a model that ignores the instructions, the second answer tries to drop every risk but the first.
-function geminiAnswer(body) {
-  const answer = JSON.parse(readFileSync(example + 'model-response.json', 'utf8'))
-  if (!JSON.parse(body).contents[0].parts[0].text.includes('<earlier>')) return JSON.stringify(answer)
-  return JSON.stringify({ ...answer, risks: [{ n: 1, title: 'Simpler words', trigger: 't', impact: 'i', check: 'c' }], findings: [] })
-}
+const geminiAnswer = () => readFileSync(example + 'model-response.json', 'utf8')
 async function internet(request) {
   const url = new URL(request.url)
   seen.push({ host: url.host, path: url.pathname, auth: request.headers.get('authorization'), key: request.headers.get('x-api-key'), body: request.method === 'POST' ? await request.text() : '' })
@@ -37,7 +32,7 @@ async function internet(request) {
   }
   if (url.host === 'generativelanguage.googleapis.com') {
     seen.at(-1).key = request.headers.get('x-goog-api-key')
-    return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: geminiAnswer(seen.at(-1).body) }] } }], usageMetadata: {}, modelVersion: 'gemini-test' })
+    return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: geminiAnswer() }] } }], usageMetadata: {}, modelVersion: 'gemini-test' })
   }
   if (url.host === 'gitlab.com') {
     assert.equal(request.headers.get('authorization'), null)
@@ -163,13 +158,9 @@ try {
   assert.deepEqual([merge.report.title, merge.report.checks.map(c => c.name + ' ' + c.status)], [meta.title, ['GitLab pipeline passed', 'unit passed']])
   assert.match((await finish(callGoogle, 'gitlab:7', (await callGoogle('submit', 'gitlab:7', lab(8))).id)).error, /could not read/)
 
-  // Another level of the same pull request keeps the risks of the first and only rewords them.
-  const expert = await finish(callGoogle, 'github:2', (await callGoogle('submit', 'github:2', { ...pr(1), level: 'expert' })).id)
-  const places = r => r.report.risks.map(x => x.evidence.path + ':' + x.evidence.line)
-  assert.ok(places(other).length > 1)
-  assert.deepEqual(places(expert), places(other))
-  assert.equal(expert.report.risks[0].title, 'Simpler words')
-  assert.equal(expert.report.risks[1].title, other.report.risks[1].title)
-  assert.equal(expert.report.level, 'expert')
+  // A second review of the same pull request looks again, instead of repeating the first one's risks.
+  const second = await finish(callGoogle, 'github:2', (await callGoogle('submit', 'github:2', { ...pr(1), level: 'expert' })).id)
+  assert.ok(second.report.risks.length > 1)
+  assert.ok(seen.filter(s => s.host === 'generativelanguage.googleapis.com').every(s => !s.body.includes('<earlier>')))
   console.log('Hosted review checks passed')
 } finally { await Promise.all([mf.dispose(), plain.dispose(), google.dispose()]) }
