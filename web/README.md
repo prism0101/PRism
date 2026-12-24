@@ -52,3 +52,9 @@ The workspace uses one explanation without a reader selector. Sample checks rese
 ## Hosted reviews
 
 The Review button sends the pull request link, the fixed legacy service value `intermediate`, and the visitor's service and account ID to the [review service](../service/README.md). Set `REVIEWS_URL` to use another address. The link to run PRism on your computer only builds a command in the browser.
+
+## Find reviews in the workspace
+
+Use Ctrl+K or Cmd+K to find a page or a recent review by title, repository or number. Search runs locally against your loaded seven-day list. Overview counts open filtered lists. **Needs follow-up** includes changes suggested and investigations. Incomplete jobs are separate. **Brief** opens the selected completed report for handoff. Filters last only for the current session in this tab.
+
+For optional browser checks, run `node web/workspace.browser.cjs` from the project root with Playwright and Chromium available. Set `CHROMIUM_PATH` to use a local browser executable. The test intercepts requests and uses synthetic reviews without credentials.

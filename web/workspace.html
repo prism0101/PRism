@@ -206,7 +206,6 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 .pm-field input,#pm-source{min-width:0;max-width:100%;padding:9px 10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;font:inherit}
 .pm-field input{width:100%}
 .pm-detail .pm-row:last-child{margin-top:18px;border-top:1px solid var(--soft);padding-top:16px}
-.pm-jump{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);color:var(--ink);padding:14px 18px;border-radius:9px;margin-top:18px}
 .handoff{margin:16px 0 20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--subtle)}
 .handoff h3{margin:0;font-size:15px}
 .handoff-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr));gap:12px;margin:12px 0}
@@ -218,7 +217,6 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 .handoff-tools span{grid-column:3;grid-row:1/3;color:var(--link);font-size:18px}
 #fields .preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--subtle);border-radius:8px;margin-bottom:14px}
 .pm-detail .plain{margin-bottom:16px}
-.pm-jump b{color:var(--link)}
 @media(max-width:760px){.pm-stats{grid-template-columns:1fr 1fr;gap:8px}.pm-stats button{padding:10px 13px}.pm-board{grid-template-columns:minmax(0,1fr)}.pm-list{max-height:245px}.pm-detail{padding:16px}.pm-field{flex-basis:100%}.pm-list button{padding:12px}}
 .pm-detail{scroll-margin-top:70px}
 
@@ -235,11 +233,68 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 #briefs .pm-action{background:var(--tint)}
 #briefs .pm-board h2{letter-spacing:-.025em;font-size:23px}
 @media(max-width:760px){#pm-summary{padding:15px;gap:12px}.pm-chart{max-width:none}.pm-detail{padding:16px}}
+/* Workspace navigation and review triage */
+.bar{background:var(--bg)}
+.bar>.row:has(#face){flex:none}
+#minebox header .row{gap:18px}
+#minebox header a{font-size:13px}
+#priority .other{grid-column:1/-1;font-size:13px;padding:10px 16px}
+#priority .other span:first-child{grid-column:1}
+#find-open{margin-left:auto;width:min(340px,38vw);color:var(--muted);font-weight:400;background:var(--subtle);height:36px;border-radius:9px}
+#find-open kbd{margin-left:auto;font:inherit;font-size:12px;background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+#finder{border-radius:16px}
+#finder header{padding:10px 14px}
+#finder input{border:none;margin:0;font-size:16px;flex:1}
+#find-close{font-size:22px}
+#found{overflow:auto;max-height:50vh;padding:8px}
+#found a{display:flex;align-items:center;gap:12px;padding:11px 14px;color:var(--ink);border-radius:8px;font-weight:550;overflow-wrap:anywhere}
+#found a:hover,#found a:focus{background:var(--tint);text-decoration:none}
+#found small{display:block;font-weight:400;color:var(--muted)}
+#finder footer{display:flex;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;font-size:12px;color:var(--muted);background:var(--subtle)}
+#home,#queue{max-width:1120px}
+#home .box,#queue .box{border-radius:14px;box-shadow:0 3px 12px #15353606}
+#home .ask{background:linear-gradient(115deg,var(--tint),var(--subtle));border-color:var(--line)}
+.ask .pad{padding:22px}
+#generate label{margin-bottom:10px;font-size:16px}
+#generate #url,#generate #start,.tools-row :is(input,select){height:42px;border-radius:8px}
+#priority{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+#priority a{display:grid;grid-template-columns:1fr auto;align-items:center;background:var(--bg);padding:16px 18px 12px;border:1px solid var(--line);border-radius:13px;color:var(--ink);gap:6px}
+#priority a:hover,#find-open:hover{border-color:var(--link);text-decoration:none;background:var(--subtle)}
+#priority a span:first-child{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:550}
+#priority svg,#priority b{color:var(--tone)}
+#priority b{font-size:28px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+#priority a span:last-child{color:var(--muted);font-size:18px}
+.tools-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tools-row :is(input,select){border:1px solid var(--line);padding-inline:10px;background:var(--bg)}
+.tools-row input{flex:1 1 210px}
+.work-row{align-items:center;padding:16px 18px}
+.work-row .name{overflow-wrap:anywhere}
+.work-row .brief-link{position:relative;z-index:1;font-size:14px;font-weight:550;padding:6px}
+.work-row>svg{color:var(--link);margin:0}
+#home-samples summary{cursor:pointer;font-size:16px;font-weight:600;padding:16px}
+#home-samples summary small{font-weight:400;margin-left:8px}
+#home-samples[open] summary{border-bottom:1px solid var(--line)}
+@media(max-width:1100px){#priority{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+#find-open{width:38px;padding:0;flex:none}
+#find-open span,#find-open kbd{display:none}
+#priority{gap:8px}
+#priority a{padding:12px;font-size:13px}
+.work-row{grid-template-columns:16px 1fr;padding:14px}
+.work-row .side{grid-column:2;flex-wrap:wrap;gap:6px}
+.tools-row :is(select,input){width:100%;flex:auto;font-size:16px}
+.ask .pad{padding:16px}
+#generate .row{flex-direction:column}
+#generate #url{flex:none;width:100%}
+}
 </style>
 <script>{let t='system';try{t=localStorage.getItem('prism-theme')||t}catch{}const d=document.documentElement.dataset;d.theme=t;try{d.accent=localStorage.getItem('prism-accent')||'green'}catch{}}</script>
 </head>
 <body>
 <svg hidden aria-hidden="true">
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
 <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v8M18 16V9q0-4-4-4h-3m3-3-3 3 3 3"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM8 11h8m-8 5h6"/></symbol>
@@ -267,6 +322,7 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <div class="row"><button class="btn icon" id="toggle" aria-label="Toggle sidebar"><svg><use href="#i-menu"/></svg></button>
 <a class="brand" href="#home"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#7652e4" d="M18 1 1 32h34Z"/><path fill="#b3afff" d="M18 1v19L1 32Z"/><path fill="#433599" d="m18 20 17 12H1Z"/></svg>PRism</a>
 <span class="crumb">/ <b id="crumb"></b></span></div>
+<button class="btn" id="find-open" aria-label="Find reviews and pages" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"><svg><use href="#i-search"/></svg><span>Find reviews and pages</span><kbd>Ctrl / ⌘ K</kbd></button>
 <div class="row"><button class="btn icon" id="look" popovertarget="themebox" aria-label="Change theme" title="Theme"><svg class="moon"><use href="#i-moon"/></svg></button>
 <button class="face" id="face" popovertarget="menu" aria-label="Your account"><span class="avatar" aria-hidden="true"><!--initial--></span></button></div>
 <div id="themebox" class="pop" popover><b class="cap">Theme</b><div id="quick" role="group" aria-label="Theme"></div></div>
@@ -275,6 +331,10 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 <a href="#settings"><svg><use href="#i-gear"/></svg>Settings</a>
 <form action="/api/auth?action=logout" method="post"><button><svg><use href="#i-exit"/></svg>Sign out</button></form></div>
 </div>
+<dialog id="finder" aria-label="Find reviews and pages">
+<header class="row"><svg><use href="#i-search"/></svg><input type="search" id="find" aria-label="Search reviews and pages" placeholder="Title, repository, PR number or page" autocomplete="off" autofocus><button class="btn icon" id="find-close" aria-label="Close search">×</button></header>
+<div id="found"></div><footer><span id="found-count" role="status"></span><span>↑ ↓ Navigate · Enter Open · Esc Close</span></footer>
+</dialog>
 <aside>
 <a title="New review" class="btn primary" href="#home" id="new"><svg><use href="#i-plus"/></svg><span>New review</span></a>
 <nav aria-label="Workspace">
@@ -295,21 +355,27 @@ h1{font-size:20px}.item{grid-template-columns:16px minmax(0,1fr)}.item .side{gri
 </aside>
 <main>
 <section id="home" hidden>
-<div class="head"><h1>What do you need to understand?</h1><p class="muted">Paste a pull request. PRism explains the change, its trade-offs and what to verify before you merge.</p></div>
+<div class="head"><h1>Review overview</h1><p class="muted">Start a review or pick up where you left off.</p></div>
 <div class="box ask">
-<div class="pad"><form id="generate"><label for="url">GitHub pull request or GitLab merge request URL</label>
-<div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><button class="btn primary" id="start">Review</button></div>
+<div class="pad"><form id="generate"><label for="url">Review a public GitHub PR or GitLab merge request</label>
+<div class="row"><input id="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" spellcheck="false" required><button class="btn primary" id="start">Start review</button></div>
 <p class="muted"><small>Public pull requests only. <button type="button" class="link" id="local">Review private code on your computer</button><span class="dot"> · </span><button type="button" class="link" popovertarget="data">How your data is used</button></small></p></form>
 <div id="data" class="pop" popover><b>How your data is used</b><p id="terms">PRism reviews public pull requests only.</p></div>
-<div class="try"><b>Or try a public one:</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
+<div class="try"><b>Example links</b><button type="button" class="link" data-try="https://github.com/sredeepak/PRism/pull/3">sredeepak/PRism#3</button><button type="button" class="link" data-try="https://gitlab.com/gitlab-org/cli/-/merge_requests/4833">gitlab-org/cli!4833</button></div>
 <div id="response" role="status" hidden></div></div></div>
-<a id="pm-jump" class="pm-jump" hidden href="#briefs"></a>
-<div class="box gap" id="minebox" hidden><header class="row spread"><h2>Your reviews</h2><small class="muted" id="left"></small></header><div id="mine"></div></div>
-<div class="box gap"><header class="row spread"><h2>Sample reviews</h2><a href="#queue">View all</a></header><div id="recent"></div></div>
+<nav id="priority" aria-label="Filter reviews from the last seven days" hidden></nav>
+<div class="box gap" id="minebox" hidden><header class="row spread"><h2>Recent reviews</h2><div class="row"><a id="pm-jump" hidden href="#briefs">Decision briefs</a><a id="view-all" href="#queue">View all →</a></div></header><div id="mine"></div></div>
+<details class="box gap" id="home-samples" open><summary>Explore sample reviews <small class="muted">Hand-written · No quota used</small></summary><div id="recent"></div></details>
 </section>
 <section id="queue" hidden>
 <div class="head"><h1>Reviews</h1><p class="muted">Your reviews are kept for seven days.</p></div>
-<div class="box"><header class="row spread"><h2>Your reviews</h2><a href="#home">New review</a></header><div id="allmine"></div></div>
+<div class="box"><header class="row spread"><h2>Your reviews</h2><div class="row"><button class="btn" id="refresh">Refresh</button><a href="#home">New review</a></div></header>
+<div class="tools-row">
+<input id="query" type="search" aria-label="Search your reviews" autocomplete="off" placeholder="Title, repository or PR number">
+<select id="scope" aria-label="Review status"></select>
+<select id="order" aria-label="Sort reviews"><option value="recent">Newest first</option><option value="priority">Follow-up first</option></select>
+<small class="muted" role="status" id="results"></small>
+</div><div id="allmine">Loading reviews…</div></div>
 <div class="box gap"><header class="row spread"><h2>Samples <small class="muted" style="font-weight:400">Hand-written explanations</small></h2><div class="filter" id="filter"></div></header><div id="items"></div></div>
 </section>
 <section id="briefs" hidden>
@@ -573,9 +639,6 @@ function updatePortfolio(rows,failed=false){
     return {id:r.id,title:r.title||short(r.url),area:short(r.url),status,tone,group:r.recommendation=== 'no_blocking_concerns_in_reviewed_scope'?3:tone?category(tone):0};
   });
   pmError=failed;
-  const changes=portfolio.filter(r=>r.group===1).length;
-  const investigate=portfolio.filter(r=>r.group===2).length;
-  $('pm-jump').innerHTML='<span><strong>Release follow-up</strong> · '+changes+' with changes suggested · '+investigate+' to investigate</span><b>View decision briefs →</b>';
   $('pm-jump').hidden=!portfolio.length;
   if(!pmLoaded)$('pm-source').value=portfolio.length||failed?'mine':'demo';
   pmLoaded=true;
@@ -692,20 +755,148 @@ function paintBrief(r,href,d){
   };
 }
 
+// Search only the list already returned for this signed-in account.
+let library=[],listFailed=false;
+const buckets=[
+  ['all','All reviews','pr','link'],
+  ['action','Needs follow-up','warn','amber'],
+  ['active','In progress','time','link'],
+  ['failed','Incomplete','retry','red'],
+  ['clear','No blockers found','check','green'],
+  ['other','Unclassified','doc','muted']
+];
+function bucket(r){
+  if(r.state==='queued'||r.state==='running')return 'active';
+  if(r.state==='failed')return 'failed';
+  if(r.state!=='done')return 'other';
+  if(r.recommendation==='no_blocking_concerns_in_reviewed_scope')return 'clear';
+  return ['changes_recommended','needs_investigation'].includes(r.recommendation)?'action':'other';
+}
+function matching(rows,query){
+  const words=query.toLowerCase().trim().split(/\s+/);
+  return rows.filter(r=>{
+    const text=[r.title,r.url,short(r.url)].join(' ').toLowerCase();
+    return words.every(w=>text.includes(w));
+  });
+}
+function reviewRow(r){
+  const done=r.state==='done';
+  const status=done?verdict(r.recommendation):[STATE[r.state]||'Unknown',r.state==='failed'?'red':''];
+  const ref=esc(short(r.url)),title=esc(r.title)||ref;
+  const date=new Date(r.created).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  return '<div class="item work-row">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+title+'</a>'+
+    '<p class="muted">'+(r.title?ref+' · ':'')+date+'</p></div><div class="side">'+pill(status)+
+    (done?'<a class="brief-link" href="#briefs" data-brief="'+esc(r.id)+'" aria-label="Decision brief for '+title+'">Brief →</a>':'')+'</div></div>';
+}
+function openBrief(id,source){
+  pmFilter=0;pmId=id;$('pm-source').value=source;
+}
+document.addEventListener('click',e=>{
+  const link=e.target.closest('[data-brief]');
+  if(link)openBrief(link.dataset.brief,'mine');
+});
+function inbox(){
+  const key=$('scope').value;
+  const rows=matching(library,$('query').value).filter(r=>key==='all'||bucket(r)===key);
+  if($('order').value==='priority'){
+    const rank=['action','failed','active','other','clear'];
+    rows.sort((a,b)=>rank.indexOf(bucket(a))-rank.indexOf(bucket(b)));
+  }
+  $('results').textContent=listFailed?'':rows.length+' of '+library.length+(library.length===1?' review':' reviews');
+  $('allmine').innerHTML=listFailed?retryMessage:rows.map(reviewRow).join('')||
+    (library.length?'<div class="pad">No matching reviews. <button class="link" data-clear>Clear filters</button></div>':
+      '<div class="pad">Your first review will appear here. <a href="#home">Review a public PR</a></div>');
+}
+const retryMessage='<div class="pad">Could not load your reviews. <button class="link" data-retry>Try again</button></div>';
+$('scope').innerHTML=buckets.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('');
+$('scope').onchange=$('order').onchange=$('query').oninput=inbox;
+$('allmine').onclick=e=>{
+  if(!e.target.closest('[data-clear]'))return;
+  $('query').value='';$('scope').value='all';inbox();$('query').focus();
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-retry]'))mine()});
+function loadLibrary(rows,failed=false){
+  library=rows;listFailed=failed;
+  $('scope').lastElementChild.hidden=!rows.some(r=>bucket(r)==='other')&&$('scope').value!=='other';
+  $('priority').hidden=!rows.length;
+  $('priority').innerHTML=buckets.slice(1).map(([key,label,symbol,color])=>{
+    const count=rows.filter(r=>bucket(r)===key).length;
+    if(key==='other'){
+      return count?'<a class="other" href="#queue" data-scope="other"><span>'+count+' unclassified · Check the full review</span>→</a>':'';
+    }
+    return '<a href="#queue" data-scope="'+key+'" style="--tone:var(--'+(count?color:'muted')+')">'+
+      '<span>'+icon(symbol)+label+'</span><b>'+count+'</b><span aria-hidden="true">→</span></a>';
+  }).join('');
+  $('mine').innerHTML=failed?retryMessage:rows.slice(0,5).map(reviewRow).join('');
+  $('minebox').hidden=!rows.length&&!failed;
+  if(!rows.length||!$('home-samples').dataset.loaded)$('home-samples').open=!rows.length;
+  $('home-samples').dataset.loaded='yes';
+  inbox();
+  if($('finder').open)searchResults();
+}
+$('view-all').onclick=()=>{
+  $('query').value='';$('scope').value='all';$('order').value='recent';inbox();
+};
+$('refresh').onclick=async()=>{
+  $('refresh').disabled=true;
+  $('results').textContent='Refreshing…';
+  try{await mine()}finally{$('refresh').disabled=false}
+};
+$('priority').onclick=e=>{
+  const link=e.target.closest('[data-scope]');
+  if(link){$('scope').value=link.dataset.scope;$('query').value='';inbox()}
+};
+function searchResults(){
+  const query=$('find').value;
+  const matches=matching(library,query);
+  const pages=[['home','Start a review'],['queue','All reviews'],['briefs','Decision briefs'],['integrations','Integrations'],['settings','Settings']]
+    .filter(([,label])=>label.toLowerCase().includes(query.trim().toLowerCase()));
+  $('found').innerHTML=matches.slice(0,8).map(r=>'<a href="#pr/'+esc(r.id)+'">'+icon('pr')+'<span>'+esc(r.title||short(r.url))+
+    '<small>'+esc(short(r.url))+'</small></span></a>').join('')+
+    pages.map(([page,label])=>'<a href="#'+page+'">'+icon('out')+label+'</a>').join('')||
+    '<p class="pad muted">No matches. Try a repository or PR number.</p>';
+  $('found-count').textContent=listFailed?'Review list unavailable':matches.length>8?'Showing 8 of '+matches.length+' matches':matches.length===1?'1 review match':matches.length+' review matches';
+}
+function findReview(){
+  if(document.querySelector('dialog[open]'))return;
+  document.querySelectorAll('.pop:popover-open').forEach(p=>p.hidePopover());
+  $('find').value='';searchResults();$('finder').showModal();$('find').focus();
+}
+$('find-open').onclick=findReview;
+$('find').oninput=searchResults;
+$('find-close').onclick=()=>$('finder').close();
+$('found').onclick=e=>{if(e.target.closest('a'))$('finder').close()};
+$('finder').onkeydown=e=>{
+  const links=Array.from($('found').querySelectorAll('a'));
+  if(e.key==='Enter'&&e.target===$('find')){e.preventDefault();links[0]?.click()}
+  if(!['ArrowDown','ArrowUp'].includes(e.key)||e.target===$('find-close'))return;
+  e.preventDefault();
+  const next=links.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+  (links[next]||$('find')).focus();
+};
+document.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&!document.querySelector('dialog[open]')){
+    e.preventDefault();findReview();
+  }
+});
+
 let mineTurn=0;
 async function mine(){
   const ticket=++mineTurn;
-  let got;try{got=await post('review',{do:'list'})}catch{if(ticket===mineTurn)updatePortfolio([],true);return}
+  let got;try{got=await post('review',{do:'list'})}catch{if(ticket===mineTurn){
+    updatePortfolio([],true);loadLibrary([],true);own=0;
+    $('recentbox').hidden=$('total').hidden=$('today').hidden=true;
+  }return}
   if(ticket!==mineTurn)return;
+  got.reviews.sort((a,b)=>b.created-a.created);
   updatePortfolio(got.reviews);
   $('terms').textContent=got.explains?'PRism sends the change to the '+esc(got.explains)+' API with likely secrets removed, and keeps the report for seven days.'+(got.explains==='Gemini'?' On the free tier, Google may use what it receives to improve its products, and people may read it.':''):'AI explanations are not switched on yet, so you get the changed code and automatic checks. Reports are kept for seven days.';
-  $('minebox').hidden=!got.reviews.length;$('left').textContent=got.left+' left today';
+  loadLibrary(got.reviews);
   own=got.reviews.length;$('total').textContent=own;$('total').hidden=!own;
   $('today').hidden=!got.daily;if(got.daily){$('leftof').textContent=got.left+' of '+got.daily;$('today').querySelector('i').style.width=100*got.left/got.daily+'%'}
   $('recentbox').hidden=!own;
   $('recents').innerHTML=got.reviews.slice(0,4).map(r=>{const [word,tone]=r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':'busy'];return '<a href="#pr/'+esc(r.id)+'" title="'+esc((r.title||short(r.url))+': '+word)+'"><i class="'+tone+'"></i><span><b>'+esc(r.title||short(r.url))+'</b><small>'+esc(r.title?short(r.url):word)+'</small></span></a>'}).join('');here();
-  const rows=got.reviews.map(r=>'<div class="item">'+icon('pr')+'<div><a class="name" href="#pr/'+esc(r.id)+'">'+esc(r.title||short(r.url))+'</a>'+pill(r.state==='done'?verdict(r.recommendation):[STATE[r.state],r.state==='failed'?'red':''])+'<p class="muted">'+esc(short(r.url))+'</p></div><div class="side"><span>'+new Date(r.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</span></div></div>');
-  $('mine').innerHTML=rows.slice(0,5).join('');$('allmine').innerHTML=rows.join('')||'<p class="pad muted">You have no reviews yet. Paste a pull request link on the overview page to start one.</p>';
+
 }
 // Model text marks code with backticks.
 const rich=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -748,7 +939,7 @@ function draw(job,id){
   const p=job.report,[status,tone]=verdict(p.recommendation.status),risk=p.risks[0];
   const tasks=p.checklist.map(c=>c.action);
   shown=reportBrief(job,id);
-  $('pm-open').onclick=()=>{pmFilter=0;pmId=id;$('pm-source').value='mine'};
+  $('pm-open').onclick=()=>openBrief(id,'mine');
   $('r-title').textContent=p.title;
   $('r-meta').innerHTML=pill([status,tone])+'<a href="'+esc(job.url)+'">'+esc(short(job.url))+'</a><span class="path">'+esc(p.head_sha.slice(0,7))+'</span><span>'+p.files.length+' file'+(p.files.length===1?'':'s')+'</span>';
   $('r-body').innerHTML='<div class="layout"><div>'+(p.explained_by?'<div class="box"><div class="lead"><b>What changed</b>'+rich(p.inferred_summary)+'</div>'+(risk?'<div class="first"><b>Look at this first</b><h3>'+rich(risk.title)+'</h3><p>'+rich(risk.impact)+'</p></div>':'')+'</div>':'<p class="told">This review has no AI explanation. It shows the changed code and automatic checks.</p>')+
@@ -810,7 +1001,7 @@ function route(){
   const page=hosted?'report':found?'view':['queue','briefs','integrations','settings'].includes(name)?name:'home';
   if(found&&found!==current){current=found;step=mode=0}
   if(matchMedia('(max-width:960px)').matches)document.body.classList.remove('closed');
-  $('compose').close();for(const p of document.querySelectorAll('.pop:popover-open'))p.hidePopover();for(const p of ['home','queue','briefs','integrations','settings','view','report'])$(p).hidden=p!==page;
+  $('finder').close();$('compose').close();for(const p of document.querySelectorAll('.pop:popover-open'))p.hidePopover();for(const p of ['home','queue','briefs','integrations','settings','view','report'])$(p).hidden=p!==page;
   for(const a of document.querySelectorAll('[data-nav]'))a.dataset.nav===(hosted||found?'queue':page)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('crumb').textContent=hosted?'Review':found?found.title:{home:'Overview',queue:'Reviews',briefs:'Decision briefs',integrations:'Integrations',settings:'Settings'}[page];document.title=TITLE;
   pmTurn++;
@@ -832,7 +1023,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&small.matches&&docu
 $('toggle').onclick=()=>{const on=!document.body.classList.contains('closed');drawer(on);if(!small.matches)try{localStorage.setItem('prism-sidebar',on?'icons':'full')}catch{}};
 try{if(!small.matches&&localStorage.getItem('prism-sidebar')==='icons')document.body.classList.add('closed')}catch{}
 $('back').onclick=()=>{step--;mode=0;render()};
-$('next').onclick=()=>{if(step===3){step=0;location.hash='briefs'}else{step++;mode=0;render()}};
+$('next').onclick=()=>{if(step===3){step=0;openBrief(current.id,'demo');location.hash='briefs'}else{step++;mode=0;render()}};
 for(const b of document.querySelectorAll('[data-try]'))b.onclick=()=>{$('url').value=b.dataset.try;$('response').hidden=true;$('url').focus()};
 $('new').onclick=()=>{$('generate').reset();$('response').hidden=true;setTimeout(()=>$('url').focus())};
 $('url').oninput=()=>$('response').hidden=true;
@@ -863,7 +1054,7 @@ $('generate').onsubmit=async e=>{
 };
 $('local').onclick=()=>{
   const url=link();if(!url)return;
-  const cmd='./prism-review --learn '+url,box=$('response');box.hidden=false;
+  const cmd='./prism-review --detail '+url,box=$('response');box.hidden=false;
   box.innerHTML='<b>Run this in your PRism folder</b><code></code><div class="row spread"><a href="https://github.com/sredeepak/PRism#quick-start">Setup guide</a><button type="button" class="btn">Copy command</button></div><p class="muted"><small>The CLI contacts '+(url.includes('gitlab.com')?'GitLab and uses GITLAB_TOKEN':'GitHub and uses GH_TOKEN or GITHUB_TOKEN')+' if set. This command does not call an AI provider.</small></p>';
   box.querySelector('code').textContent=cmd;
   const copy=box.querySelector('button');copy.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);copy.textContent='Copied'}catch{copy.textContent='Select the command above'}};
