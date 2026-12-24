@@ -59,4 +59,17 @@ jobs:
         working-directory: web
       - run: npm ci --ignore-scripts && npm test
         working-directory: service
-      - run: node --test vscode/extension.test.js plugins/prism/check-citations.test.mjs
+      - run: node --test vscode/extension.test.js plugins/prism/check-citations.test.mjs cli/install.test.mjs
+      - run: node vscode/package.mjs
+  macos:
+    name: Install on macOS
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test plugins/prism/check-citations.test.mjs cli/install.test.mjs

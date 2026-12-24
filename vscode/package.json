@@ -1,10 +1,29 @@
 {
-  "name": "prism-request-trace",
-  "displayName": "PRism · Trace a request",
-  "description": "Follow callers and implementations in a checked-out pull request.",
+  "name": "prism-pr",
+  "displayName": "PRism · Understand a pull request",
+  "description": "Follow a request through a pull request, in the AI tool you already use. Trace callers from the cursor.",
   "publisher": "prism-local",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sredeepak/PRism.git",
+    "directory": "vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/sredeepak/PRism/issues"
+  },
+  "categories": [
+    "Chat",
+    "Other"
+  ],
+  "keywords": [
+    "pull request",
+    "code review",
+    "github",
+    "gitlab",
+    "ai"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -20,6 +39,10 @@
   "contributes": {
     "commands": [
       {
+        "command": "prism.explain",
+        "title": "PRism: Explain a Pull Request"
+      },
+      {
         "command": "prism.trace",
         "title": "PRism: Trace Request from Cursor"
       }
@@ -31,10 +54,23 @@
           "when": "resourceScheme == file",
           "group": "navigation@90"
         }
+      ],
+      "view/item/context": [
+        {
+          "command": "prism.explain",
+          "when": "view == pr:github && viewItem =~ /pullrequest/",
+          "group": "9_prism"
+        }
       ]
-    }
+    },
+    "chatSkills": [
+      {
+        "path": "./skills/understand-pr/SKILL.md"
+      }
+    ]
   },
   "scripts": {
-    "test": "node --test extension.test.js"
+    "test": "node --test extension.test.js",
+    "package": "node package.mjs"
   }
 }
