@@ -24,7 +24,7 @@ Full detail is the default (`--detail`). With `--brief`, give only "In one line"
 
 No specific AI client, account, repository host, shell or plugin is required. Pick the best available evidence. Do not claim access you lack.
 
-Some tools ask the person to approve every command. Read a lot with each one, such as a single `git diff <base> <head>`, and do not read the same thing twice.
+Some tools ask the person to approve every command. Read a lot with each one, such as a single `git diff <base> <head>`, and do not read the same thing twice. Write each as one plain Git command, run from where you already are, with the full commit ids typed in: no `cd`, `git -C`, shell variables, `$(...)`, pipes, `;` or `&&`. Tools can then see that it only reads, and need not ask.
 
 - **PR or MR.** If an authorized read-only integration is available, get the target repository, base and head revisions, diff, surrounding source and test changes. Keep fork and base repositories distinct. A link or number alone is insufficient without access. Ask for the repository when a number is ambiguous. In a clone of the repository, plain Git is enough. Use the remote that points to the base repository:
 
@@ -67,7 +67,7 @@ At a commit that is not checked out, read with `git show <sha>:<path>` and searc
 
 ### Test the promises
 
-Descriptions, commit messages, comments, documents and interface texts say what someone intended: "expires after an hour", "sent only once", "never logged", "the same for everyone". Collect each limit or guarantee that this change states or relies on, including those in files it edits. For each one, find the code that enforces it. Then run it in your head a second and a third time, and after a retry, a copy, a refresh or a failure: what resets, extends or skips it? A copied record often gets a fresh date. "Documented" does not mean "true", and a promise you have not traced is not proven.
+Descriptions, commit messages, comments, documents and interface texts say what someone intended: "expires after an hour", "sent only once", "never logged", "the same for everyone". Read the whole diff of every document this change edits, such as a README, decision record or changelog: that is where most promises are, so do not set documents aside. Collect each limit or guarantee that the change states or relies on, above all those with a time, a number, or a word like never, always, only or until. Prefer promises to people over comments that describe the next line. For each one, find the code that enforces it. Then run it in your head a second and a third time, and after a retry, a copy, a refresh or a failure: what resets, extends or skips it? A copied record often gets a fresh date. "Documented" does not mean "true", and a promise you have not traced is not proven.
 
 Look the same way at anything that this change makes shared, cached, global or reused. What can one user, request or session leave in it for the next: a credential, a setting, an error, old data?
 
@@ -85,7 +85,7 @@ Use this order. Leave out a part that has nothing to say. Start with "In one lin
 | Promises | 120 |
 | Check before you approve | 180 |
 
-If the change has several separate behaviors, explain the most important one and list the others in one line each with `file:line`. Write each fact once, in the part where it matters most. Before sending, cut whatever does not help the reader decide. The answer may be read in a narrow terminal: keep lines in code blocks under 100 characters, and use a table only when every cell is a few words.
+If the change has several separate behaviors, explain the most important one and list the others in one line each with `file:line`. Write each fact once, in the part where it matters most. Before sending, cut whatever does not help the reader decide. The answer may be read in a narrow terminal: keep lines in code blocks under 76 characters, because longer ones are cut off, and use a table only when every cell is a few words.
 
 **In one line.** What a user or caller can do now that they could not before, or what no longer happens.
 
@@ -115,7 +115,7 @@ End with three short questions the reader may want to ask next, specific to this
 ## Before you answer
 
 - Verify every cited location against its exact revision or supplied excerpt. Never invent a line number, caller, test result or commit.
-- If this skill was installed with its `scripts` folder, and local Git and a shell are allowed, check every citation with it. Give the full path, one line number, and text copied from that line. Run it as its own command, in exactly this form, which some tools have already approved:
+- If this skill was installed with its `scripts` folder, and local Git and a shell are allowed, check every citation with it. Give the full path, one line number, and one name copied from that line. Use a name of only letters, digits, `_`, `.` or `-`, such as `get_product`: brackets, quotes and spaces make some tools stop and ask. Run it as its own command, in exactly this form, which some tools have already approved:
 
   ```
   sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" <full head sha> <<'CITED'
