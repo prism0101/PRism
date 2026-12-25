@@ -304,7 +304,9 @@ const citedIn = text => [...text.matchAll(CITED)].filter(m => !m[1].split('/').i
 // The commit an answer is about: the one it names, the one just fetched for this number, or the tip of the branch.
 async function headOf(repo, {target = '', text = ''}) {
   const known = async id => { try { return (await repo.getCommit(id)).hash } catch {} }
-  for (const [, id] of text.matchAll(/\b(?:commit|head)\b[^\n0-9a-f]{0,12}([0-9a-f]{7,40})\b/gi)) { const hash = await known(id); if (hash) return hash }
+  // Not any commit it mentions: a merged pull request also has a merge commit, with other lines.
+  for (const by of [/^\W*Commit:\W*([0-9a-f]{7,40})\b/gim, /\bhead(?: commit)?\W{1,6}([0-9a-f]{7,40})\b/gi])
+    for (const [, id] of text.matchAll(by)) { const hash = await known(id); if (hash) return hash }
   const number = /^\d+$/.test(target) ? target : /\/(?:pull|merge_requests)\/(\d+)/.exec(target)?.[1]
   if (!number) return target ? known(target) : undefined
   try {
@@ -360,17 +362,20 @@ const PARTS = /^\W*(In one line|Before you approve|The flow|Watch it run|Each ch
 function stepsIn(text) {
   const parts = new Map(), full = new Map()
   let part = 'Cited lines', last
-  for (const row of text.split(/\r?\n/)) {
+  for (const raw of text.split(/\r?\n/)) {
+    // Some chats write [a.js:3](src/a.js#L3). The link has the full path.
+    const row = raw.replace(/\[([^\]]*)\]\(([^()\s#]+)#L(\d+)[^()\s]*\)/g, (_, label, path, line) => path + ':' + line + (/\bbase\b/.test(label) ? ' at base' : ''))
     part = PARTS.exec(row)?.[1] || part
     // A bare `:112` means the file named just before it.
     const cited = [...citedIn(row), ...[...row.matchAll(/(?<=[\s(`]):(\d+)\b/g)].map(m => ({line:+m[1], at:m.index}))].sort((a, b) => a.at - b.at)
     for (const c of cited) {
       if (!(c.path ||= last)) continue
       last = c.path
+      c.old = / at base\b/.test(row.slice(c.at + (c.length || 0)).slice(0, 10))
       const name = c.path.split('/').pop()
       if (name !== c.path) full.set(name, full.has(name) && full.get(name) !== c.path ? '' : c.path)
       const list = parts.get(part) || parts.set(part, []).get(part)
-      if (!list.some(o => o.path === c.path && o.line === c.line)) list.push({...c, row})
+      if (!list.some(o => o.path === c.path && o.line === c.line && o.old === c.old)) list.push({...c, row})
     }
   }
   // Follow the request first.
@@ -385,12 +390,15 @@ async function steps(v) {
   const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository the explanation is about'}) : ws.workspaceFolders[0]
   if (!folder) return
   const repo = repoOf(v, folder), commit = repo && await headOf(repo, {target:recent, text})
-  const items = parts.flatMap(([name, list]) => [{label:name, kind:v.QuickPickItemKind.Separator},
-    ...list.map(c => ({label:c.path.split('/').pop() + ':' + c.line, description:c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140), cited:c}))])
+  // Lines from before the change are read at the base commit.
+  const base = repo && await headOf(repo, {text:/\bbase(?: commit)?\W{1,6}([0-9a-f]{7,40})\b/i.exec(text)?.[1].replace(/^/, 'Commit: ') || ''})
+  const at = c => c.old ? base : commit
+  const items = parts.filter(([, list]) => list.length).flatMap(([name, list]) => [{label:name, kind:v.QuickPickItemKind.Separator},
+    ...list.map(c => ({label:c.path.split('/').pop() + ':' + c.line, description:c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/\(\s*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140), cited:c}))])
   const box = ui.createQuickPick()
   Object.assign(box, {title:'PRism · Walk through the steps' + (commit ? ' at ' + commit.slice(0, 7) : ''), placeholder:'Up and down show each line. Enter stays there, Esc closes', items, matchOnDescription:true})
-  box.onDidChangeActive(([item]) => { if (item?.cited) openCited(v, folder, item.cited, commit, {preview:true}).catch(() => {}) })
-  box.onDidAccept(async () => { const [item] = box.selectedItems; box.hide(); if (item?.cited) await openCited(v, folder, item.cited, commit) })
+  box.onDidChangeActive(([item]) => { if (item?.cited) openCited(v, folder, item.cited, at(item.cited), {preview:true}).catch(() => {}) })
+  box.onDidAccept(async () => { const [item] = box.selectedItems; box.hide(); if (item?.cited) await openCited(v, folder, item.cited, at(item.cited)) })
   box.onDidHide(() => box.dispose())
   box.show()
 }
