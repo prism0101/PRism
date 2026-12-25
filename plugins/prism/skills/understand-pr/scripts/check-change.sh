@@ -3,6 +3,7 @@
 #
 #   sh check-change.sh <base commit> <head commit>
 #
+# MERGED   the change is already in the main branch, with the title from the merge, and which of its files changed there since
 # PACKAGE  the change imports or needs something that no package list names
 # ROUTE    a new route that is missing from a document listing the others
 # TEST     new functions that no test names, or code changed without tests
@@ -33,6 +34,18 @@ added=$(git -c core.quotepath=off diff --no-color --no-ext-diff --no-textconv --
   /^@@ / { split($2, a, ","); split($3, b, ","); gone = (a[2] == "" ? 1 : a[2]); line = substr(b[1], 2); left = (b[2] == "" ? 1 : b[2]) }')
 code=$(printf '%s\n' "$added" | awk -F '\t' -v t="$is_test" -v d="$is_doc" '$1 !~ t && $1 !~ d')
 tab=$(printf '\t')
+
+# --- Merged. A squashed or rebased change gets new commits, so it cannot be recognized.
+for main in refs/remotes/origin/HEAD refs/remotes/upstream/HEAD refs/remotes/origin/main refs/remotes/origin/master; do
+  tip=$(commit "$main") || continue
+  git merge-base --is-ancestor "$head" "$tip" || break
+  merge=$(git rev-list --merges --ancestry-path "$head..$tip" | tail -n 1)
+  say MERGED "${merge:-$head}" "already in ${main#refs/remotes/}. $(git log -1 --format=%B "${merge:-$head}" | grep . | head -n 2 | cut -c1-200 | tr '\n' ' ')"
+  since=$(git -c core.quotepath=off diff --name-only --no-renames "$base" "$head" | while IFS= read -r f; do
+    [ "$(git rev-parse --verify --quiet "$head:$f")" = "$(git rev-parse --verify --quiet "$tip:$f")" ] || printf '%s, ' "$f"; done)
+  [ -z "$since" ] || say MERGED "$tip" "changed there since: ${since%, }"
+  break
+done
 
 # --- Packages
 lists=$(printf '%s\n' "$files" | grep -E '(^|/)(requirements[^/]*\.(txt|in)|requirements/[^/]*|pyproject\.toml|setup\.(py|cfg)|Pipfile|environment\.ya?ml|tox\.ini|noxfile\.py|Makefile|Dockerfile[^/]*|package\.json)$|^\.github/workflows/')
