@@ -51,6 +51,7 @@
 
 ### Fixed
 
+- In the Claude Code panel and Copilot chat, arguments are in tables every time, and the reading view colors new and changed steps however they are numbered. From VS Code extension 0.4.1.
 - `understand-pr` checks what it says about the old behavior against the old code. An answer had claimed that a request was answered the same way before a new route existed.
 - **PRism: Open Review Page on This Computer** offers Docker installed inside WSL when Windows itself has none. In VS Code from 0.3.5.
 - `understand-pr` explains each argument on its own line, and in Claude Code no longer asks before reading a pull request's title and description with `gh` or `glab`.

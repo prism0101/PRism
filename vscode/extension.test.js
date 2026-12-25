@@ -128,7 +128,7 @@ test('explains a listed pull request without asking, in the chosen terminal tool
 test('opens chat, and copies the prompt when chat cannot be opened',async()=>{
   const v=reviewer('Copilot chat',' 128 ')
   await explain(v)
-  assert.deepEqual(v.opened,['/understand-pr 128'])
+  assert.deepEqual(v.opened,['/understand-pr 128. The answer is shown in a chat panel.'])
   v.broken=true
   await explain(v)
   assert.equal(v.text,'Use the understand-pr skill to explain PR 128.')
@@ -160,7 +160,7 @@ test('the Claude panel is offered only when installed, and gets the request',asy
   await explain(v,undefined,undefined,'c:\\x\\SKILL.md')
   const url=new URL(v.url)
   assert.equal(url.protocol+url.host+url.pathname,'vscode:anthropic.claude-code/open')
-  assert.equal(url.searchParams.get('prompt'),'Use the understand-pr skill to explain feat/a b. If it is not installed, follow c:\\x\\SKILL.md')
+  assert.equal(url.searchParams.get('prompt'),'Use the understand-pr skill to explain feat/a b. The answer is shown in a chat panel. If it is not installed, follow c:\\x\\SKILL.md')
   assert.equal(v.text,undefined)
   v.broken=true
   await explain(v)

@@ -117,7 +117,7 @@ function render(text, { commit = '', nonce = '' } = {}) {
     let out = '', at = 0
     for (const m of line.matchAll(/(?<![\w/.:@\\-])((?:[\w.@+-]+\/)*[\w@+-][\w.@+-]*\.[A-Za-z]\w*):(\d+)/g)) { out += escape(line.slice(at, m.index)) + cite(m[1], m[2], false, m[0]); at = m.index + m[0].length }
     out += escape(line.slice(at))
-    const mark = /^\s*\d*\.?\s*([●+])\s/.exec(line)
+    const mark = /^\s*(?:\d+\.?)?\s*([●+])[\s\d]/.exec(line)
     return mark ? `<span class="${mark[1] === '+' ? 'new' : 'changed'}">${out}</span>` : out
   }
 
