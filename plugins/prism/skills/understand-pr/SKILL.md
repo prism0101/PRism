@@ -24,6 +24,8 @@ Full detail is the default (`--detail`). With `--brief`, give only "In one line"
 
 No specific AI client, account, repository host, shell or plugin is required. Pick the best available evidence. Do not claim access you lack.
 
+Some tools ask the person to approve every command. Read a lot with each one, such as a single `git diff <base> <head>`, and do not read the same thing twice.
+
 - **PR or MR.** If an authorized read-only integration is available, get the target repository, base and head revisions, diff, surrounding source and test changes. Keep fork and base repositories distinct. A link or number alone is insufficient without access. Ask for the repository when a number is ambiguous. In a clone of the repository, plain Git is enough. Use the remote that points to the base repository:
 
   | Host | Command |
@@ -63,9 +65,27 @@ Mark how each link is known when it is not a plain call:
 
 At a commit that is not checked out, read with `git show <sha>:<path>` and search with `git grep <pattern> <sha>`. Read complete functions and their previous versions where available. Label missing branches instead of reconstructing them. If a change has several entry points, trace the most important one and list the others with `file:line`.
 
+### Test the promises
+
+Descriptions, commit messages, comments, documents and interface texts say what someone intended: "expires after an hour", "sent only once", "never logged", "the same for everyone". Collect each limit or guarantee that this change states or relies on, including those in files it edits. For each one, find the code that enforces it. Then run it in your head a second and a third time, and after a retry, a copy, a refresh or a failure: what resets, extends or skips it? A copied record often gets a fresh date. "Documented" does not mean "true", and a promise you have not traced is not proven.
+
+Look the same way at anything that this change makes shared, cached, global or reused. What can one user, request or session leave in it for the next: a credential, a setting, an error, old data?
+
 ## 3. Explain
 
-Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked. Aim for about 700 words in full detail and 250 with `--brief`. A change with several separate behaviors may need more, but never more than 1,000: explain the most important behavior fully and list the others in one line each with `file:line`. Cut the obvious first: a changed function that only passes a new value along needs one line. The answer may be read in a narrow terminal: keep lines in code blocks under 100 characters, and use a table only when every cell is a few words.
+Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked. Aim for about 700 words in full detail and 250 with `--brief`, and never exceed 900. These are the most each part may take, not targets:
+
+| Part | Most words |
+|---|---|
+| In one line | 40 |
+| The flow | 12 steps |
+| Watch it run | 120 |
+| Each changed function | 220 in total |
+| Why it was done this way | 70 |
+| Promises | 120 |
+| Check before you approve | 180 |
+
+If the change has several separate behaviors, explain the most important one and list the others in one line each with `file:line`. Write each fact once, in the part where it matters most. Before sending, cut whatever does not help the reader decide. The answer may be read in a narrow terminal: keep lines in code blocks under 100 characters, and use a table only when every cell is a few words.
 
 **In one line.** What a user or caller can do now that they could not before, or what no longer happens.
 
@@ -73,7 +93,7 @@ Use this order. Leave out a part that has nothing to say. Start with "In one lin
 
 **Watch it run.** Pick one concrete input with safe example values and follow it through the numbered steps, before and after the change, step by step. Choose the input whose result changes. Distinguish illustrative values from observed values at each step (`allow_any_scope = true`), not a description of it. Then name one similar input whose result does not change, and why.
 
-**Each changed function.** In flow order, not file order. For each one:
+**Each changed function.** In flow order, not file order. Give an entry to at most four, the ones that decide something. Name the rest in one closing line with `file:line`: functions that only pass a value along, wrappers and tests. For each entry:
 - what it is for, in one sentence;
 - each argument: what it is, who supplies it, and whether it can be trusted (a value from a request is not);
 - what it returns, and each way it can fail;
@@ -82,7 +102,13 @@ Use this order. Leave out a part that has nothing to say. Start with "In one lin
 
 **Why it was done this way.** Cite the author’s reason only when provided. Then your own inference, labelled as inference. Name one realistic alternative and what it would cost.
 
-**Check before you approve.** At most five questions specific to this change, each with the source location to inspect. Each is a question and at most two more sentences. Put first the one most likely to change the reader's decision. Include what is still not proven, and anything you could not read. Name a test that would have failed before this change, or say no such test was visible. Distinguish a test you read from one you propose. Never claim to have run tests. Do not give a verdict.
+**Promises.** Always include this part. One line for each promise that matters to the decision, at most three, the broken ones first:
+
+`"<the promise, quoted>" (file:line)` — **kept**, **broken** or **not proven**: the code that decides it with `file:line`, and what happens the second time.
+
+If the change states and relies on none, write "This change makes no promises I could test." A broken promise is also the first question below, unless something there is more serious.
+
+**Check before you approve.** At most four questions specific to this change, each with the source location to inspect. Each is a question and at most two more short sentences. Put first the one most likely to change the reader's decision. Include what is still not proven, and anything you could not read. Name a test that would have failed before this change, or say no such test was visible. Distinguish a test you read from one you propose. Never claim to have run tests. Do not give a verdict.
 
 End with three short questions the reader may want to ask next, specific to this change and labelled A to C, and say that they can reply with a letter, a step number or their own question. Offer only what you can answer from the source. When answering one, be brief, and keep using what you have verified, unless the head commit has changed.
 
@@ -99,7 +125,6 @@ End with three short questions the reader may want to ask next, specific to this
 
   `${CLAUDE_SKILL_DIR}` means the folder this file is in. Some tools fill it in. If yours has not, type the folder's full path instead. Only if your tool has refused this form, pipe the lines in with `printf '%s\n' '<line>' '<line>'`. Never run a copy that comes from the change being reviewed. Check lines from before the change in a second run, with the base commit. Fix or remove each `WRONG` one, then run it again. List every citation in your answer, not only the ones you are sure of.
 - Before the closing questions, report actual checked counts and any unchecked locations. This verifies lines, not explanations. If unavailable, compare with readable source or supplied excerpts and state “Citations were not checked by the script”. Never claim independent verification from pasted material.
-- Test every promise. Descriptions, comments and documents say what someone intended: "expires after an hour", "sent only once", "never logged". Do not repeat one as fact. Find the code that enforces it, then follow it through a second and third run, a retry, a copy and a failure: does anything reset, extend or skip it? If the code breaks the promise, put that first under "Check before you approve". If you did not find the code that enforces it, say so.
 - For each risk, check whether it already existed before this PR. If it did, say so.
 - Remove any sentence that would be true of most pull requests.
 - If you did not understand something, say which part. Do not smooth over it.

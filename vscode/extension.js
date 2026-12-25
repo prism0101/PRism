@@ -161,8 +161,8 @@ function listedTarget(node) {
 }
 
 function toolsFor(v) {
-  return [{label:'Chat in VS Code', description:'Uses the skill in this extension'},
-    ...(v.extensions?.getExtension(CLAUDE) ? [{label:'Claude Code panel', panel:true, description:'Fills in the request. You press Enter, and allow it to read the PRism skill file'}] : []),
+  return [...(v.extensions?.getExtension(CLAUDE) ? [{label:'Claude Code panel', panel:true, description:'Fills in the request. You press Enter, and allow it to read the PRism skill file'}] : []),
+    {label:'Copilot chat', description:"VS Code's own chat, with Copilot or a model you added"},
     ...TERMINAL.map(([label, run]) => ({label, run, description:'Must be installed'})), {label:'Copy the prompt', copy:true, description:'Full instructions for any chat'}]
 }
 

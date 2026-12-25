@@ -41,3 +41,9 @@ go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 30s
 Commit the intended files, push your branch with `git push -u origin HEAD`, and open a PR against `prism0101/PRism:main`. Explain the reviewer problem, show a small before/after example, and list checks run and skipped. For docs, verify links and commands. Credit substantive contributors, including AI assistance as described in AGENTS.md.
 
 Maintainers review evidence, compatibility and privacy before deciding whether to merge. Address feedback on the same branch. If a check fails, share a sanitized reproduction. A passing check or a PRism recommendation alone does not approve a change.
+
+## Publish the VS Code extension (maintainers)
+
+1. Once only: on the [publisher page](https://marketplace.visualstudio.com/manage/publishers/prism0101), open **Trusted Publishing**, then **Create**. Enter repository owner `prism0101`, repository `PRism` and workflow `publish-vscode.yml`, and leave the environment empty. No token is stored.
+2. Raise `version` in [package.json](vscode/package.json) and merge it. A version cannot be published twice.
+3. In Actions, choose **Publish VS Code extension**, then **Run workflow** on `main`. The Marketplace checks the upload for a few minutes before it goes live.

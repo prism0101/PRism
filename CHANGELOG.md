@@ -4,6 +4,8 @@
 
 ### Added
 
+- VS Code extension 0.3.2: "Copilot chat" replaces the unclear name "Chat in VS Code", and the Claude Code panel comes first for people who have it. Maintainers can publish new versions from GitHub Actions, with no stored token.
+- `understand-pr` answers now have a **Promises** part: each limit or guarantee the change states, whether the code keeps it, and what happens the second time. It also asks what one user or request can leave behind in anything shared.
 - VS Code extension 0.3.1: the AI tool is asked for once, the current branch is filled in, and explanations can start in the Claude Code panel. **PRism: Open Review Page on This Computer** opens the same change on a local page to compare. Copying the prompt now gives any chat the full instructions.
 - `understand-pr` tests documented limits and guarantees against the code, keeps answers shorter and terminal-friendly, and ends with questions to ask next.
 - Install the command with `go install`, or download Linux and macOS builds and the VS Code extension, with checksums, from the `Downloadable builds` workflow.
