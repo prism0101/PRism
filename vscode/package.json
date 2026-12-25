@@ -3,7 +3,7 @@
   "displayName": "PRism · Understand a pull request",
   "description": "Follow a request through a pull request, in the AI tool you already use. Trace callers from the cursor.",
   "publisher": "prism0101",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "preview": true,
   "icon": "images/icon.png",
   "galleryBanner": {

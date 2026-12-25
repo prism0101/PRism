@@ -1,0 +1,33 @@
+name: Publish VS Code extension
+
+# Run by a maintainer from the Actions tab. It publishes the version in vscode/package.json.
+# The Marketplace trusts this file by name, so no token is stored: see "Publish the VS Code extension" in CONTRIBUTING.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-vscode
+
+jobs:
+  publish:
+    if: github.repository == 'prism0101/PRism' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # proves to the Marketplace which workflow is asking
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test vscode/extension.test.js plugins/prism/check-citations.test.mjs
+      - run: node vscode/package.mjs
+      - name: Publish
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath prism-pr.vsix
+        working-directory: vscode

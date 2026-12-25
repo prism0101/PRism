@@ -20,7 +20,7 @@ The first time, pick where the answer should appear. PRism remembers it, so next
 
 | Choice | What happens |
 | --- | --- |
-| Chat in VS Code | Opens chat with `/understand-pr` and the skill in this extension. Needs Copilot or a model you added |
+| Copilot chat | Opens VS Code's own chat with `/understand-pr` and the skill in this extension. Needs Copilot or a model you added. It may ask before each command: PRism only needs to read, so `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, once or for the session |
 | Claude Code panel | Shown if you have Claude's extension. Fills in the request; you press Enter. VS Code asks once to open the link, and Claude may ask to read PRism's skill file. Allowing that one read is enough |
 | Claude Code in the terminal | Starts it with this extension's skill loaded, so it does not ask to read files elsewhere |
 | Codex, Gemini CLI, Copilot CLI, OpenCode | Opens a terminal and starts that tool with one sentence. It must be installed |

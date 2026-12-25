@@ -114,7 +114,7 @@ test('explains a listed pull request without asking, in the chosen terminal tool
   assert.equal(v.sent[1][1],'codex "Use the understand-pr skill to explain PR 8."')
 })
 test('opens chat, and copies the prompt when chat cannot be opened',async()=>{
-  const v=reviewer('Chat in VS Code',' 128 ')
+  const v=reviewer('Copilot chat',' 128 ')
   await explain(v)
   assert.deepEqual(v.opened,['/understand-pr 128'])
   v.broken=true
