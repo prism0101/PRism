@@ -182,6 +182,7 @@ function toolsFor(v) {
     ...TERMINAL.map(([label, run]) => ({label, run, description:'Must be installed'})), {label:'Copy the prompt', copy:true, description:'Full instructions for any chat'}]
 }
 
+const terminals = new Map() // PRism's own terminals and what each explains, for the links in them
 let recent = '' // the change last explained in this window, for the review page
 
 async function explain(v, node, memory, skill) {
@@ -219,6 +220,7 @@ async function explain(v, node, memory, skill) {
     const root = place.run === 'claude' && file.match(/^(.+)[/\\]skills[/\\]understand-pr[/\\]SKILL\.md$/)?.[1]
     // Git Bash on Windows would otherwise turn /prism: into a Windows path.
     const terminal = ui.createTerminal({name:'PRism · ' + target, cwd:folder.uri, ...(root && {env:{MSYS2_ARG_CONV_EXCL:'/prism:'}})})
+    terminals.set(terminal, {folder, target})
     terminal.show()
     terminal.sendText(place.run + (root ? ' --plugin-dir "' + root + '" "/prism:understand-pr ' + what : ' "' + ask + orFile) + '"')
     return
@@ -295,14 +297,117 @@ async function page(v, node, {get = fetch, has = onPath, wait = 1000, windows = 
   await v.env.openExternal(v.Uri.parse(HOME + at))
 }
 
+// A line an answer cites, such as src/cache.py:42. Never one that climbs out of the repository.
+const CITED = /(?<![\w/.:@\\-])((?:[\w.@+-]+\/)*[\w@+-][\w.@+-]*\.[A-Za-z]\w*):(\d+)/g
+const citedIn = text => [...text.matchAll(CITED)].filter(m => !m[1].split('/').includes('..')).map(m => ({path:m[1], line:+m[2], at:m.index, length:m[0].length}))
+
+// The commit an answer is about: the one it names, the one just fetched for this number, or the tip of the branch.
+async function headOf(repo, {target = '', text = ''}) {
+  const known = async id => { try { return (await repo.getCommit(id)).hash } catch {} }
+  for (const [, id] of text.matchAll(/\b(?:commit|head)\b[^\n0-9a-f]{0,12}([0-9a-f]{7,40})\b/gi)) { const hash = await known(id); if (hash) return hash }
+  const number = /^\d+$/.test(target) ? target : /\/(?:pull|merge_requests)\/(\d+)/.exec(target)?.[1]
+  if (!number) return target ? known(target) : undefined
+  try {
+    const fetched = require('node:fs').readFileSync(require('node:path').join(repo.rootUri.fsPath, '.git', 'FETCH_HEAD'), 'utf8')
+    return new RegExp('^([0-9a-f]{40})\\t.*refs/(?:pull|merge-requests)/' + number + '/head\'', 'm').exec(fetched)?.[1]
+  } catch {}
+}
+
+// Opens a cited line as it is in that commit, which is often not checked out.
+async function openCited(v, folder, {path, line}, commit, how = {}) {
+  const {window: ui, workspace: ws, Uri} = v
+  let api, repo
+  try { api = v.extensions.getExtension('vscode.git').exports.getAPI(1); repo = api.getRepository(folder.uri) } catch {}
+  const root = repo?.rootUri || folder.uri
+  const inCommit = async p => { try { await repo.getObjectDetails(commit, p); return true } catch { return false } }
+  let full = commit && await inCommit(path) ? path : ''
+  if (!full) {
+    // Answers shorten paths. Take the files that end the same way.
+    const found = (await ws.findFiles(new v.RelativePattern(root, '**/' + path), '**/node_modules/**', 20)).map(u => u.path.slice(root.path.length + 1))
+    const real = []
+    for (const p of found) if (!commit || await inCommit(p)) real.push(p)
+    if (real.length > 1 && how.preview) return
+    full = real.length > 1 ? await ui.showQuickPick(real, {title:'Which ' + path + '?'}) : real[0]
+    if (!full) { if (!real.length) ui.setStatusBarMessage('PRism: ' + path + ' was not found' + (commit ? ' in ' + commit.slice(0, 7) : ''), 5000); return }
+  }
+  const file = Uri.joinPath(root, full)
+  const old = commit && repo.state.HEAD?.commit !== commit
+  if (!commit) ui.setStatusBarMessage('PRism: this is your checked-out copy. Its lines can differ from the pull request.', 8000)
+  const doc = await ws.openTextDocument(old ? api.toGitUri(file, commit) : file)
+  const at = doc.lineAt(Math.min(Math.max(line, 1), doc.lineCount) - 1).range
+  await ui.showTextDocument(doc, {selection:at, preview:true, preserveFocus:!!how.preview})
+}
+
+function repoOf(v, folder) {
+  try { return v.extensions.getExtension('vscode.git').exports.getAPI(1).getRepository(folder.uri) } catch {}
+}
+
+// Links in PRism's own terminals only.
+const links = v => ({
+  async provideTerminalLinks({line, terminal}) {
+    const from = terminals.get(terminal), cited = from ? citedIn(line) : []
+    if (!cited.length) return []
+    // Remembered early, because the next fetch replaces what Git says it fetched last.
+    const repo = repoOf(v, from.folder)
+    if (repo) from.commit ||= await headOf(repo, from)
+    return cited.map(c => ({...c, from, startIndex:c.at, tooltip:'Open this line' + (from.commit ? ' at ' + from.commit.slice(0, 7) : '')}))
+  },
+  handleTerminalLink: link => openCited(v, link.from.folder, link, link.from.commit)
+})
+
+// A list to walk through, for an answer copied from any chat. Moving through it shows each line.
+const PARTS = /^\W*(In one line|Before you approve|The flow|Watch it run|Each changed function|Why it was done this way)\b/
+function stepsIn(text) {
+  const parts = new Map(), full = new Map()
+  let part = 'Cited lines', last
+  for (const row of text.split(/\r?\n/)) {
+    part = PARTS.exec(row)?.[1] || part
+    // A bare `:112` means the file named just before it.
+    const cited = [...citedIn(row), ...[...row.matchAll(/(?<=[\s(`]):(\d+)\b/g)].map(m => ({line:+m[1], at:m.index}))].sort((a, b) => a.at - b.at)
+    for (const c of cited) {
+      if (!(c.path ||= last)) continue
+      last = c.path
+      const name = c.path.split('/').pop()
+      if (name !== c.path) full.set(name, full.has(name) && full.get(name) !== c.path ? '' : c.path)
+      const list = parts.get(part) || parts.set(part, []).get(part)
+      if (!list.some(o => o.path === c.path && o.line === c.line)) list.push({...c, row})
+    }
+  }
+  // Follow the request first.
+  return [...parts].sort(([a], [b]) => (b === 'The flow') - (a === 'The flow')).map(([name, list]) => [name, list.map(c => ({...c, path:full.get(c.path) || c.path}))])
+}
+
+async function steps(v) {
+  const {window: ui, workspace: ws} = v
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  const text = await v.env.clipboard.readText(), parts = stepsIn(text)
+  if (!parts.length) return ui.showInformationMessage('Copy the explanation from your chat first, then run this again.')
+  const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository the explanation is about'}) : ws.workspaceFolders[0]
+  if (!folder) return
+  const repo = repoOf(v, folder), commit = repo && await headOf(repo, {target:recent, text})
+  const items = parts.flatMap(([name, list]) => [{label:name, kind:v.QuickPickItemKind.Separator},
+    ...list.map(c => ({label:c.path.split('/').pop() + ':' + c.line, description:c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140), cited:c}))])
+  const box = ui.createQuickPick()
+  Object.assign(box, {title:'PRism · Walk through the steps' + (commit ? ' at ' + commit.slice(0, 7) : ''), placeholder:'Up and down show each line. Enter stays there, Esc closes', items, matchOnDescription:true})
+  box.onDidChangeActive(([item]) => { if (item?.cited) openCited(v, folder, item.cited, commit, {preview:true}).catch(() => {}) })
+  box.onDidAccept(async () => { const [item] = box.selectedItems; box.hide(); if (item?.cited) await openCited(v, folder, item.cited, commit) })
+  box.onDidHide(() => box.dispose())
+  box.show()
+}
+
 exports.activate = context => {
   const vscode = require('vscode')
   const skill = require('node:path').join(context.extensionPath, 'skills', 'understand-pr', 'SKILL.md')
   context.subscriptions.push(vscode.commands.registerCommand('prism.explain', node => explain(vscode, node, context.globalState, skill)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.page', node => page(vscode, node)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)))
+  context.subscriptions.push(vscode.window.registerTerminalLinkProvider(links(vscode)), vscode.window.onDidCloseTerminal(t => terminals.delete(t)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.trace', () => trace(vscode)))
 }
 exports.trace = trace
 exports.explain = explain
 exports.page = page
 exports.linkTo = linkTo
+exports.links = links
+exports.steps = steps
+exports.stepsIn = stepsIn
