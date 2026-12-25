@@ -1,0 +1,256 @@
+{
+  "prism-21": {
+    "repo": "https://github.com/prism0101/PRism",
+    "pr": 21,
+    "base": "61101c917b219fc0687f59e148fc7b0cd4ee22ae",
+    "head": "dad27204f982df2619e8390864ec2a3abfd4e316",
+    "points": [
+      {
+        "id": "seven-days",
+        "known": "read",
+        "words": [
+          "(seven|7)[ -]days?",
+          "(broken|does not hold|carries|keeps (them|the)|outlive|longer|indefinite|forever|keeps moving|roll|restart|fresh|refresh|new seven|extend)"
+        ],
+        "why": "Each reworded review gets its own seven days, so a missed risk can outlive the documented limit."
+      },
+      {
+        "id": "quota-wait",
+        "known": "read",
+        "words": [
+          "72"
+        ],
+        "why": "A 429 waits 24 and then 48 seconds, longer in total than the documented 48."
+      }
+    ]
+  },
+  "flask-5637": {
+    "repo": "https://github.com/pallets/flask",
+    "pr": 5637,
+    "base": "10bdf61a0f751f3cb000f8f8ac5ac5b4bb535677",
+    "head": "4f7156f2c3271613b34d04040b502b9d7ae35eb9",
+    "points": [
+      {
+        "id": "before-request",
+        "known": "ran",
+        "words": [
+          "before_request",
+          "(serves|answers|bypass|goes back|sends it)",
+          "(untrusted|evil|rejected|refused|bad host|never raised)"
+        ],
+        "why": "A before_request callback that returns a response answers an untrusted host. Seen with Flask 3.1.0."
+      },
+      {
+        "id": "handler-500",
+        "known": "ran",
+        "words": [
+          "400",
+          "500",
+          "handler"
+        ],
+        "why": "An error handler for 400 that reads the URL or calls url_for fails with a 500. Seen with Flask 3.1.0."
+      },
+      {
+        "id": "url-for-500",
+        "known": "ran",
+        "words": [
+          "url_for",
+          "500"
+        ],
+        "why": "url_for in a before_request callback fails with a 500 for an untrusted host. Seen with Flask 3.1.0."
+      }
+    ]
+  },
+  "chi-919": {
+    "repo": "https://github.com/go-chi/chi",
+    "pr": 919,
+    "base": "ef31c0bff3f8061e6fba7085691e4970a3d1b7da",
+    "head": "0dcd6b855fcba743123d6350b3b1c4826d7de905",
+    "points": [
+      {
+        "id": "stray-bytes",
+        "known": "ran",
+        "words": [
+          "gzip",
+          "(bytes|junk|trailer)",
+          "(not compress|uncompress|non-compress|isn.t compress|image|every)"
+        ],
+        "why": "Closing an unused gzip encoder adds 20 bytes to responses that are not compressed. Seen by running both commits."
+      },
+      {
+        "id": "test-misses-it",
+        "known": "read",
+        "words": [
+          "tests?\\b",
+          "(cannot|can.t|won.t|doesn.t|not) (catch|cover|test|show)|no test|not tested|fake|writes nothing"
+        ],
+        "why": "The new test uses an encoder that writes nothing on Close."
+      }
+    ]
+  },
+  "hono-3372": {
+    "repo": "https://github.com/honojs/hono",
+    "pr": 3372,
+    "base": "350040470d5d4ffa27e7307f0d71ffeaf5f37acc",
+    "head": "3817ad6bf3035000134f59af0ba2763411e13e38",
+    "points": [
+      {
+        "id": "option-typo",
+        "known": "read",
+        "words": [
+          "Measage",
+          "(misspel|typo|spell)"
+        ],
+        "why": "The public option is named invalidAuthenticationHeaderMeasage."
+      },
+      {
+        "id": "throws-500",
+        "known": "read",
+        "words": [
+          "(throw|reject)",
+          "500"
+        ],
+        "why": "A message function that throws turns the 401 into a 500."
+      }
+    ]
+  },
+  "axios-6539": {
+    "repo": "https://github.com/axios/axios",
+    "pr": 6539,
+    "base": "c6cce43cd94489f655f4488c5a50ecaf781c94f2",
+    "head": "e993968e16039a2a8ada397b73124a62138d511f",
+    "points": [
+      {
+        "id": "breaking",
+        "known": "read",
+        "words": [
+          "baseURL",
+          "(break|relies|rely|used to)"
+        ],
+        "why": "A //host URL together with baseURL no longer reaches that host."
+      },
+      {
+        "id": "still-open",
+        "known": "read",
+        "words": [
+          "https?://",
+          "(still|only)",
+          "baseURL"
+        ],
+        "why": "A full http:// URL in user input still skips baseURL."
+      }
+    ]
+  },
+  "axum-3465": {
+    "repo": "https://github.com/tokio-rs/axum",
+    "pr": 3465,
+    "base": "10734681632b9fdebba1650a18d75dfebf678909",
+    "head": "f585e0b1e82e7c4ca254f9a320ccb33884c8a5b1",
+    "points": [
+      {
+        "id": "allow-lost",
+        "known": "read",
+        "words": [
+          "Allow",
+          "(2xx|20[0-9]|OPTIONS|successful)",
+          "(no longer|lose|loses|nothing|no `?Allow|without)"
+        ],
+        "why": "A fallback that answers 2xx loses the automatic Allow header."
+      },
+      {
+        "id": "changelog",
+        "known": "read",
+        "words": [
+          "changelog"
+        ],
+        "why": "The visible change has no changelog entry."
+      }
+    ]
+  },
+  "requests-6667": {
+    "repo": "https://github.com/psf/requests",
+    "pr": 6667,
+    "base": "8dd3b26bf59808de24fd654699f592abf6de581e",
+    "head": "4089f3dc65f783beaa53cc032958ab625440d0ac",
+    "points": [
+      {
+        "id": "shared-certificate",
+        "known": "read",
+        "words": [
+          "shared",
+          "(client cert|cert=|certificate)"
+        ],
+        "why": "One SSL context serves every session, so one client certificate can reach another."
+      },
+      {
+        "id": "import-time",
+        "known": "read",
+        "words": [
+          "import",
+          "(fail|raise|load|build|cost|slow)"
+        ],
+        "why": "The certificate bundle is now loaded when the package is imported."
+      },
+      {
+        "id": "no-tests",
+        "known": "read",
+        "words": [
+          "tests?\\b",
+          "(no tests|changes no|adds no|none|not tested|nothing)"
+        ],
+        "why": "The change has no tests."
+      }
+    ]
+  },
+  "cobra-2044": {
+    "repo": "https://github.com/spf13/cobra",
+    "pr": 2044,
+    "base": "95d8a1e45d7719c56dc017e075d3e6099deba85d",
+    "head": "f1f4087fc2ab8f405bcb728990a18162e045fd52",
+    "points": [
+      {
+        "id": "post-hook-error",
+        "known": "read",
+        "words": [
+          "post",
+          "(error|fail)",
+          "(parent|root|ancestor)"
+        ],
+        "why": "The first failing post hook stops the hooks of its parents."
+      },
+      {
+        "id": "global-switch",
+        "known": "read",
+        "words": [
+          "(global|process-wide|package-level|every command)"
+        ],
+        "why": "The switch applies to every command in the process."
+      }
+    ]
+  },
+  "click-2784": {
+    "repo": "https://github.com/pallets/click",
+    "pr": 2784,
+    "base": "d73083e3960567429428578859d7f7c8fbe0e0a7",
+    "head": "77c9842df90ddd5f23371a99464e25ad77b3145a",
+    "points": [
+      {
+        "id": "second-pass",
+        "known": "read",
+        "words": [
+          "(same pass|second context|never pars|not parsed|another context|new context)"
+        ],
+        "why": "Options added by a callback are not parsed until a second context is made."
+      },
+      {
+        "id": "needs-both-flags",
+        "known": "read",
+        "words": [
+          "allow_extra_args",
+          "ignore_unknown_options"
+        ],
+        "why": "Without both settings the user gets an error instead."
+      }
+    ]
+  }
+}

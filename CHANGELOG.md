@@ -4,6 +4,8 @@
 
 ### Added
 
+- `understand-pr` runs a small script that lists gaps in a change the same way every time: packages the code or its tests need but no list names, routes missing from a document that lists the others, new functions no test names, and promises added to documents. It reads Git only. From VS Code extension 0.3.8.
+- A [test set](evals/README.md) of nine known pull requests, to score explanations instead of judging them by eye.
 - Walking through a copied explanation: the list stays open while you click in the code, arrows above the code go to the next and previous step, and copying something else does not lose your place. From VS Code extension 0.3.7.
 - Jump from a step to its code in VS Code: click a `file:line` in PRism's terminal, or run **PRism: Walk Through a Copied Explanation** for an answer from any chat. Lines open as they are in the pull request, without checking it out. From extension 0.3.6.
 - `understand-pr` explains every changed function and each of its arguments again. The limit of four functions and 900 words is gone; `--brief` is there for a quick review. In VS Code from 0.3.5.

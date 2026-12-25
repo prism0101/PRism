@@ -21,7 +21,7 @@ test('installs for the tools that are there, updates, and removes only its own f
   for (const tool of ['.agents', '.claude']) {
     const at = join(home, tool, 'skills/understand-pr')
     assert.equal(readFileSync(join(at, 'SKILL.md'), 'utf8'), readFileSync(join(root, 'plugins/prism/skills/understand-pr/SKILL.md'), 'utf8'))
-    assert.ok(existsSync(join(at, 'scripts/check-citations.sh')))
+    for (const script of ['check-citations.sh', 'check-change.sh']) assert.ok(existsSync(join(at, 'scripts', script)))
   }
   assert.ok(!existsSync(join(home, '.cursor')))
   assert.match(run(installer).stdout, /export PATH=/)
