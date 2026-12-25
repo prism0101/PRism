@@ -394,7 +394,7 @@ async function steps(v) {
   const base = repo && await headOf(repo, {text:/\bbase(?: commit)?\W{1,6}([0-9a-f]{7,40})\b/i.exec(text)?.[1].replace(/^/, 'Commit: ') || ''})
   const at = c => c.old ? base : commit
   const items = parts.filter(([, list]) => list.length).flatMap(([name, list]) => [{label:name, kind:v.QuickPickItemKind.Separator},
-    ...list.map(c => ({label:c.path.split('/').pop() + ':' + c.line, description:c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140), cited:c}))])
+    ...list.map(c => ({label:c.path.split('/').pop() + ':' + c.line, description:c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/\(\s*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140), cited:c}))])
   const box = ui.createQuickPick()
   Object.assign(box, {title:'PRism · Walk through the steps' + (commit ? ' at ' + commit.slice(0, 7) : ''), placeholder:'Up and down show each line. Enter stays there, Esc closes', items, matchOnDescription:true})
   box.onDidChangeActive(([item]) => { if (item?.cited) openCited(v, folder, item.cited, at(item.cited), {preview:true}).catch(() => {}) })
