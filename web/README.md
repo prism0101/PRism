@@ -2,6 +2,12 @@
 
 Deploy this directory as a Vercel Node project with the included vercel.json. Only public/ is a static output directory. Keep workspace.html and signin.html outside public/. The server checks a signed-in session before serving the workspace. The open-source example code remains public.
 
+## Search visibility
+
+Only the signed-out homepage belongs in [the sitemap](public/sitemap.xml). The [crawler rules](public/robots.txt) allow the exact homepage and sitemap URLs. Signed-in workspaces, previews, errors and callbacks receive an `X-Robots-Tag: noindex` header. Authentication protects the workspace independently of these crawler instructions.
+
+After deploying, check the public homepage and sitemap on `prism.deepak.live`. A verified site owner can submit `https://prism.deepak.live/sitemap.xml` in [Google Search Console](https://search.google.com/search-console). The GitHub repository has its own URL and indexing schedule.
+
 ## Explore a review
 
 Choose a price scenario on the landing page. The price comparison and **Watch the change run** share the same scenario. The example illustrates a cache hit or database read using sample data. Use **Example review** to inspect the recorded PR instead.

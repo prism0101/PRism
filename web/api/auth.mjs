@@ -56,7 +56,8 @@ export default async function handle(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   // Browsers apply form-action to every redirect after a form, so it lists each service's own sign-in hosts too.
   res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://github.com https://gitlab.com https://bitbucket.org https://login.microsoftonline.com https://login.live.com https://auth.atlassian.com https://id.atlassian.com https://slack.com https://*.slack.com")
-  function send(status, body, type = 'text/html') {
+  function send(status, body, type = 'text/html', publicLanding = false) {
+    if (!publicLanding) res.setHeader('X-Robots-Tag', 'noindex')
     res.statusCode = status
     res.setHeader('Content-Type', type + '; charset=utf-8')
     res.end(body)
@@ -161,7 +162,7 @@ export default async function handle(req, res) {
       res.setHeader('Set-Cookie', [clear(pending), cookie(session, data, 28800)])
       return redirect('/')
     }
-    if (!owner) return send(200, signIn(''))
+    if (!owner) return send(200, signIn(''), 'text/html', req.method === 'GET' && !query.size)
     const state = {}
     for (const key of Object.keys(tools)) state[key] = { ready: !!credentials(key), label: (await connection(key))?.label || '' }
     const account = '<strong>' + (user.via === 'azure' ? '' : '@') + safe(user.login) + '</strong><br>' + accounts[user.via || 'github'].name

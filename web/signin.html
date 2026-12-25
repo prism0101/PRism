@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PRism · Understanding PRs for humans, not for agents.</title>
-<meta name="description" content="Trace a pull request from entry point to implementation, follow the response and check what changes for users.">
+<title>PRism · Open-source pull request review for GitHub and GitLab</title>
+<meta name="description" content="Trace a request through a code change, spot risks and plan tests before merging. Try PRism in VS Code, AI chat, Docker or the Go CLI.">
+<link rel="canonical" href="https://prism.deepak.live/">
+<meta property="og:title" content="PRism · Open-source pull request review">
+<meta property="og:description" content="Follow a request through a GitHub pull request or GitLab merge request and see what to test before merging.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prism.deepak.live/">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101429);--ink:light-dark(#151934,#edf9f8);--muted:light-dark(#515b74,#b0c8ce);--line:light-dark(#dce1ee,#353e5b);--soft:light-dark(#f4f6fc,#1a2039);--brand:light-dark(#5441cb,#b5acff);
 --c0:light-dark(#1f7ad1,#7cc8ff);--c1:light-dark(#d5473a,#ff9b91);--c2:light-dark(#b07800,#ffd66b);--c3:light-dark(#178a49,#83ecaa);--beam:light-dark(#8a76e0,#fff)}
@@ -491,7 +496,7 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 
 <div class="spec" aria-hidden="true"><i style="--c:var(--c0)"></i><i style="--c:var(--c1)"></i><i style="--c:var(--c2)"></i><i style="--c:var(--c3)"></i></div>
 <section class="band end"><svg class="fan" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--c0)" opacity=".13" d="M600 90-200 300v360Z"/><path fill="var(--c1)" opacity=".13" d="M600 90-200 660h800Z"/><path fill="var(--c2)" opacity=".13" d="M600 90v570h800Z"/><path fill="var(--c3)" opacity=".13" d="M600 90l800 210v360Z"/></svg><div class="wrap"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#logo"/></svg><h2>Understand it before you merge it</h2><div class="go"><!--form--></div><small>PRism reads your profile, not your repositories. Sessions last up to eight hours.</small><ol class="steps"><li><b>1. Paste a link</b>A public GitHub pull request or GitLab merge request.</li><li><b>2. Trace the change</b>Read the walkthrough and inspect the diff.</li><li><b>3. Read the report</b>What changed, what could go wrong and what to check.</li></ol></div></section>
-</main><footer class="wrap"><span>PRism is open source under Apache 2.0</span><nav aria-label="Footer"><a href="https://github.com/prism0101/PRism/blob/main/docs/reviewer-guide.md">Reviewer guide</a><a href="https://github.com/prism0101/PRism#before-you-run-prism">Privacy and trust</a><a href="https://github.com/prism0101/PRism#quick-start">Install the CLI</a><a href="https://github.com/prism0101/PRism">Source code</a></nav></footer>
+</main><footer class="wrap"><span>PRism is open source under Apache 2.0</span><nav aria-label="Footer"><a href="https://github.com/prism0101/PRism/blob/main/docs/reviewer-guide.md">Reviewer guide</a><a href="https://github.com/prism0101/PRism#before-you-run-prism">Privacy and trust</a><a href="https://github.com/prism0101/PRism#quick-start">Install the CLI</a><a href="https://github.com/prism0101/PRism">PRism on GitHub</a></nav></footer>
 <script>
 {
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
