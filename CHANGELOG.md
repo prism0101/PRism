@@ -4,6 +4,7 @@
 
 ### Added
 
+- `understand-pr` says when a change is already merged, checks its points against the main branch as it is now, and takes the title from the merge when no GitHub or GitLab tool is there. From VS Code extension 0.3.9.
 - `understand-pr` runs a small script that lists gaps in a change the same way every time: packages the code or its tests need but no list names, routes missing from a document that lists the others, new functions no test names, and promises added to documents. It reads Git only. From VS Code extension 0.3.8.
 - A [test set](evals/README.md) of nine known pull requests, to score explanations instead of judging them by eye.
 - Walking through a copied explanation: the list stays open while you click in the code, arrows above the code go to the next and previous step, and copying something else does not lose your place. From VS Code extension 0.3.7.
@@ -55,5 +56,6 @@
 
 ### Changed
 
+- When more than twelve functions changed, `understand-pr` explains the six that matter most in full and gives each of the others one line. Ask for a function by name, or for all, to get the rest.
 - JSON schema 0.6. Saved model responses that contain `level` or `terms` still work; both are ignored.
 - JSON schema 0.4: walkthrough steps replace per-file explanations, learning notes from a model are objects, checks can be `skipped` or `neutral`, and trade-offs, risks and the checklist are included. Saved model responses need the new format.
