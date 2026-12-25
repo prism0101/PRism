@@ -16,8 +16,8 @@ commit() { git rev-parse --verify --quiet --end-of-options "$1^{commit}"; }
 base=$(commit "$1") && head=$(commit "$2") || { echo 'Give two commits of this repository: base, then head'; exit 2; }
 base=$(git merge-base "$base" "$head") || { echo 'These commits share no history'; exit 2; }
 
-is_test='(^|/)(tests?|__tests__|specs?|testing)/|(^|/)(test_|conftest)[^/]*$|(^|/)(tests?|specs?)\.[A-Za-z]+$|[._-](test|tests|spec)\.[A-Za-z]+$|(Test|Tests|Spec)\.(java|kt|cs|scala)$'
-is_doc='\.(md|mdx|rst|txt|adoc)$'
+is_test='(^|/)(tests?|__tests__|specs?|testing)/|(^|/)(test_|conftest)[^/]*$|(^|/)(tests?|specs?)[.][A-Za-z]+$|[._-](test|tests|spec)[.][A-Za-z]+$|(Test|Tests|Spec)[.](java|kt|cs|scala)$'
+is_doc='[.](md|mdx|rst|txt|adoc)$'
 files=$(git ls-tree -r --name-only "$head")
 total=0
 say() { total=$((total + 1)); printf '%-8s %s  %s\n' "$1" "$2" "$3"; }
@@ -151,7 +151,7 @@ $(printf '%s\n' "$added" | awk -F '\t' -v d="$is_doc" '$1 ~ d && $1 !~ /(^|\/)(r
   if (s ~ /(^|[^a-z])(never|always|guarantee[sd]?|at most|at least|exactly once|only once|no longer|expires?|cannot|must not|up to [0-9]+|within [0-9]+|after [0-9a-z]+ (seconds?|minutes?|hours?|days?)|(seconds?|minutes?|hours?|days?) pass)([^a-z]|$)/ ||
       s ~ /(^|[^a-z0-9])([0-9]+|one|two|three|five|seven|ten|thirty) (seconds?|minutes?|hours?|days?|weeks?|attempts?|retries|times)([^a-z]|$)/) {
     t = $3; gsub(/[^ -~]/, "", t); sub(/^[ \t]+/, "", t)
-    if (length(t) > 220) { match(tolower(t), /never|always|guarantee|at most|at least|once|no longer|expire|cannot|must not|up to [0-9]|within [0-9]|(second|minute|hour|day|week|attempt|time)s?([^a-z]|$)/); from = RSTART > 110 ? RSTART - 110 : 1; t = (from > 1 ? "..." : "") substr(t, from, 220) "..." }
+    if (length(t) > 220) { low = tolower(t); at = match(low, /never|always|guarantee|at most|at least|once|no longer|expire|cannot|must not|up to [0-9]|within [0-9]/); if (!at) at = match(low, /(second|minute|hour|day|week|attempt|time)s?[^a-z]/); from = at > 110 ? at - 110 : 1; t = (from > 1 ? "..." : "") substr(t, from, 220) "..." }
     if (n++ < 10) print $1 "\t" $2 "\t" t } }')
 EOF
 
