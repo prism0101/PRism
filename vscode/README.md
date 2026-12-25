@@ -51,7 +51,7 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 
 ![PRism's review page on localhost, with changed code, checks and a list of sections](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-review-page.png)
 
-- It needs [Docker](https://docs.docker.com/get-started/get-docker/) or the [`prism-review` command](https://github.com/prism0101/PRism#install-the-command-without-a-clone). The first time, Docker downloads about 4 MB.
+- It needs [Docker](https://docs.docker.com/get-started/get-docker/) or the [`prism-review` command](https://github.com/prism0101/PRism#install-the-command-without-a-clone). The first time, Docker downloads about 4 MB. On Windows it can also use Docker installed inside WSL.
 - It runs in a terminal named **PRism · page**. Close that terminal to stop it and delete its reports.
 - The extension talks only to that page. The page reads the change from github.com or gitlab.com. For private repositories or AI explanations, [start it yourself with your keys](https://github.com/prism0101/PRism#3-add-private-repositories-or-ai-explanations); the command then uses the page that is already running.
 - For a branch or route there is no link to open, so it shows the start page.

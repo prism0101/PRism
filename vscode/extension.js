@@ -251,7 +251,7 @@ function onPath(program) {
 
 // Opens PRism's own review page, running on this computer, to read beside the explanation. Only that page is contacted.
 const HOME = 'http://localhost:8080/'
-async function page(v, node, {get = fetch, has = onPath, wait = 1000} = {}) {
+async function page(v, node, {get = fetch, has = onPath, wait = 1000, windows = process.platform === 'win32'} = {}) {
   const {window: ui} = v
   if (!ready(v)) return ui.showInformationMessage(names.trust)
   // 'yes' is PRism, 'other' another program, '' nothing.
@@ -262,10 +262,15 @@ async function page(v, node, {get = fetch, has = onPath, wait = 1000} = {}) {
   let state = await running()
   if (state === 'other') return ui.showWarningMessage('Another program is using port 8080. Stop it, then try again.')
   if (!state) {
-    const run = has('prism-review') ? 'prism-review serve' : has('docker') ? 'docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism' : ''
+    const docker = 'docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism'
+    let run = has('prism-review') ? 'prism-review serve' : has('docker') ? docker : ''
     if (!run) {
-      if (await ui.showInformationMessage('The review page needs Docker, or the prism-review command.', 'How to install')) await v.env.openExternal(v.Uri.parse('https://github.com/prism0101/PRism#run-prism-with-docker'))
-      return
+      // Windows has wsl.exe even where WSL is not set up, so ask instead of assuming.
+      const wsl = windows && has('wsl') ? ['Use Docker in WSL'] : []
+      const choice = await ui.showInformationMessage('The review page needs Docker, or the prism-review command.', ...wsl, 'How to install')
+      if (choice === 'Use Docker in WSL') run = 'wsl ' + docker
+      else if (choice) await v.env.openExternal(v.Uri.parse('https://github.com/prism0101/PRism#run-prism-with-docker'))
+      if (!run) return
     }
     const terminal = ui.createTerminal({name:'PRism · page'})
     terminal.show(true)
