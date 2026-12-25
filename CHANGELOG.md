@@ -4,6 +4,7 @@
 
 ### Added
 
+- VS Code extension 0.3.3 has a new Marketplace page with a recorded run. `understand-pr` always reads changed documents, keeps lines short enough for a terminal, and uses plain Git commands, so Claude Code asks for permission less often.
 - VS Code extension 0.3.2: "Copilot chat" replaces the unclear name "Chat in VS Code", and the Claude Code panel comes first for people who have it. Maintainers can publish new versions from GitHub Actions, with no stored token.
 - `understand-pr` answers now have a **Promises** part: each limit or guarantee the change states, whether the code keeps it, and what happens the second time. It also asks what one user or request can leave behind in anything shared.
 - VS Code extension 0.3.1: the AI tool is asked for once, the current branch is filled in, and explanations can start in the Claude Code panel. **PRism: Open Review Page on This Computer** opens the same change on a local page to compare. Copying the prompt now gives any chat the full instructions.

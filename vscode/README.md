@@ -1,36 +1,57 @@
-# PRism · Understand a pull request
+# Understand a pull request before you approve it
 
-AI writes code faster than people can read it. PRism helps you understand a change before you approve it: it follows one request from its entry point, through the changed functions, and back out to the caller.
+Type a PR number. Get the path a request takes through the change, what each changed function does, and what could go wrong, with a file and line for every step. It runs in the AI tool you already use.
 
-![Choosing which AI tool explains a pull request in VS Code](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-explain.png)
+![Typing a pull request number in VS Code, choosing a tool, and reading the explanation in Claude Code](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-demo.gif)
 
-- **PRism: Explain a Pull Request** uses the AI tool you already have. You get the flow step by step, what each changed function and argument does, one input before and after the change, and what to check before approving.
-- **PRism: Trace Request from Cursor** steps through callers and calls with your language extension, without AI.
+*A real run on [PRism #21](https://github.com/prism0101/PRism/pull/21) with Claude Code. The wait of about two minutes is cut.*
 
-No binary, PRism account or extra API key. The extension is one readable file, [extension.js](extension.js), plus the [understand-pr skill](../plugins/prism/README.md). It is an early preview: [tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong.
+## Try it in a minute
 
-## Explain a pull request
+1. Open a clone of any repository.
+2. Press `Ctrl+Shift+P` (`Cmd+Shift+P` on a Mac) and run **PRism: Explain a Pull Request**.
+3. Type a PR number and press Enter. Pick your AI tool; PRism asks only once.
 
-[Install PRism from the Marketplace](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr). Open a clone of the repository, then do one of these:
+No PRism account, no extra API key, nothing else to install.
 
-- Run **PRism: Explain a Pull Request** from the Command Palette, or from the **…** menu in Source Control. Type a number, link, branch or route and press Enter. On a feature branch, its name is already filled in.
-- With [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github) installed, right-click a pull request in its list and choose the same command.
+## What you get
 
-The first time, pick where the answer should appear. PRism remembers it, so next time the explanation starts right away. To change it, use the gear in the box where you type the number.
-
-| Choice | What happens |
+| Part of the answer | What it tells you |
 | --- | --- |
-| Copilot chat | Opens VS Code's own chat with `/understand-pr` and the skill in this extension. Needs Copilot or a model you added. It may ask before each command: PRism only needs to read, so `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, once or for the session |
-| Claude Code panel | Shown if you have Claude's extension. Fills in the request; you press Enter. VS Code asks once to open the link, and Claude may ask to read PRism's skill file. Allowing that one read is enough |
-| Claude Code in the terminal | Starts it with this extension's skill loaded, so it does not ask to read files elsewhere |
-| Codex, Gemini CLI, Copilot CLI, OpenCode | Opens a terminal and starts that tool with one sentence. It must be installed |
-| Copy the prompt | Copies the full instructions, for any other chat that can read the repository |
+| **The flow** | Numbered steps from the route, command or job to the changed code and back |
+| **Watch it run** | One example input, before and after the change |
+| **Each changed function** | What it is for, where its arguments come from, how it can fail |
+| **Promises** | What the docs and comments claim, and whether the code really does it |
+| **Check before you approve** | A few questions about this change, with the lines to open |
+| **Ask next** | Reply `A`, `B` or `C`, a step number, or your own question |
 
-PRism sends nothing to the internet itself. The tool you pick reads the code under its own data policy. The answer ends with questions you can ask next: reply with a letter, a step number or your own question. Without the extension, [install the skill](../plugins/prism/README.md) and ask in your chat.
+From that run:
 
-## Compare with the review page
+> **Promises**
+>
+> "stays missed … until … seven days pass": **broken**. Old reviews are deleted by their own `created` date (`index.js:94`). But review B, made on day 6 from A's risks, becomes the source for review C on day 12.
+
+The PR's description made that promise and the code did not keep it. The answer is written by an AI model and can be wrong, so open the lines it cites.
+
+## Use the AI tool you have
+
+| Tool | What happens |
+| --- | --- |
+| Claude Code panel | Fills in the request. You press Enter |
+| Claude Code in the terminal | Starts right away with PRism's instructions loaded |
+| Copilot chat | Opens VS Code's own chat with `/understand-pr` |
+| Codex, Gemini CLI, Copilot CLI, OpenCode | Opens a terminal and starts the tool |
+| Any other chat | Copies the full instructions for you to paste |
+
+- **Change the tool:** use the gear in the box where you type the number.
+- **More ways in:** the **…** menu in Source Control, or right-click a PR in [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github). You can also type a link, a branch or a route such as `POST /pay`.
+- **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and `check-citations.sh`, which checks the cited lines.
+
+## See the change in your browser
 
 **PRism: Open Review Page on This Computer** opens PRism's own page at http://localhost:8080 in your browser, on the change you last explained. Read its before-and-after code, automatic checks and pre-merge list beside the explanation in your chat.
+
+![PRism's review page on localhost, with changed code, checks and a list of sections](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-review-page.png)
 
 - It needs [Docker](https://docs.docker.com/get-started/get-docker/) or the [`prism-review` command](https://github.com/prism0101/PRism#install-the-command-without-a-clone). The first time, Docker downloads about 4 MB.
 - It runs in a terminal named **PRism · page**. Close that terminal to stop it and delete its reports.
@@ -47,34 +68,8 @@ PRism sends nothing to the internet itself. The tool you pick reads the code und
 
 The editor shows candidate locations in one workspace folder. It cannot prove runtime order, bridge every macro or match callbacks across queues. The chat verifies the path against source and tests. Restart the trace after edits or a branch change.
 
-## Reproduce the Rust checks
+## Your code stays with the tool you chose
 
-Read-only exercises on public source. These are expectations from reading diffs and tests, not results from executing the Rust application.
+PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is one readable file, [extension.js](extension.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
 
-| PR | Start with | What the trace must distinguish |
-| --- | --- | --- |
-| [Axum #2903](https://github.com/tokio-rs/axum/pull/2903) | POST to an existing GET route | Registration fills default method fallbacks. An explicit per-route fallback survives. An unknown path follows a different branch. |
-| [Axum #3465](https://github.com/tokio-rs/axum/pull/3465) | `mna_fallback_not_405` | The handler chooses 404. Follow the future to `RouteFuture::poll` to explain why the framework no longer inserts Allow. Compare 405 and a supplied header. |
-| [Axum #3981](https://github.com/tokio-rs/axum/pull/3981) | `explicit_root_route_nested_router` | Compare the mount point with its trailing-slash variant. Check `RootNestBehavior` during registration and request extensions during dispatch. A handler name alone cannot distinguish the URLs. |
-
-## Build it yourself
-
-Without Node.js, [download a build](https://github.com/prism0101/PRism#install-the-command-without-a-clone) and install its `prism-pr.vsix`.
-
-You need Node.js and a clone of PRism. This builds `vscode/prism-pr.vsix`:
-
-```bash
-node vscode/package.mjs
-```
-
-```bash
-code --install-extension vscode/prism-pr.vsix
-```
-
-If the `code` command is missing, use **Extensions: Install from VSIX...** in the Command Palette.
-
-## Test it
-
-Run `node --test vscode/extension.test.js` from PRism's root. The explain and review page commands were also clicked through in VS Code 1.151 on Linux, with stand-ins for GitHub's list and Claude's panel. A full explanation has been run on Windows with version 0.3.0. Tracing from the cursor has only been tested against a simulated editor.
-
- For manual QA, try an unfamiliar PR before reading the author's explanation. Record the first incorrect or missing hop, the source line that corrects it and whether you could predict a test outcome. Remove private details before sharing feedback.
+This is an early preview. [Tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong. [Use PRism without VS Code](../plugins/prism/README.md) · [Build or test this extension](DEVELOPING.md)
