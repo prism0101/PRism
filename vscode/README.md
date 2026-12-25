@@ -48,7 +48,7 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 ## Jump from a step to its code
 
 - **In a terminal that PRism opened,** hold Ctrl (Cmd on macOS) and click a `file:line` in the answer.
-- **In any chat,** copy the answer and run **PRism: Walk Through a Copied Explanation**. Move up and down the steps to see each line, and press Enter to stay there.
+- **In any chat,** copy the answer and run **PRism: Walk Through a Copied Explanation**. Move up and down the steps to see each line. The list stays open while you click in the code. Press Enter to hide it and go on with the arrows above the code, or Esc to stop.
 
 The line opens as it is in the pull request, even if you have not checked it out. If PRism cannot tell which commit that is, it opens your own copy and says so.
 

@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {links,steps,stepsIn,trace, explain, page, linkTo} = require('./extension')
+const {links,steps,stepsIn,move,endWalk,trace, explain, page, linkTo} = require('./extension')
 function mock(picks) {
   const uri = {scheme:'file',path:'src/lib.rs'}
   const node = line => ({name:'handler',uri,selectionRange:{start:{line}}})
@@ -243,14 +243,15 @@ test('on Windows without Docker, it can use Docker inside WSL when asked to',asy
 function clone(files,{checkedOut='b'.repeat(40),fetched=''}={}) {
   const fs=require('node:fs'),path=require('node:path'),root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'prism-'))
   fs.mkdirSync(root+'/.git');fs.writeFileSync(root+'/.git/FETCH_HEAD',fetched)
-  const uri=p=>({path:p,fsPath:p}),v={shown:[],status:'',commits:{},Uri:{joinPath:(u,p)=>uri(u.path+'/'+p)},RelativePattern:class{constructor(r,p){this.p=p}},QuickPickItemKind:{Separator:-1}}
+  const uri=p=>({path:p,fsPath:p}),v={shown:[],status:'',commits:{},Uri:{joinPath:(u,p)=>uri(u.path+'/'+p)},RelativePattern:class{constructor(r,p){this.p=p}},QuickPickItemKind:{Separator:-1},ThemeIcon:class{},StatusBarAlignment:{Left:1},context:{}}
+  v.commands={executeCommand:async(_,key,value)=>{v.context[key]=value}}
   const repo={rootUri:uri(root),state:{HEAD:{commit:checkedOut}},getCommit:async id=>{const hash=v.commits[id];if(!hash)throw Error();return {hash}},
     getObjectDetails:async(ref,p)=>{if(!files.includes(p))throw Error();return {}}}
   v.extensions={getExtension:()=>({exports:{getAPI:()=>({getRepository:()=>repo,toGitUri:(u,ref)=>({...u,ref})})}})}
   v.workspace={isTrusted:true,workspaceFolders:[{uri:uri(root)}],
     findFiles:async({p})=>files.concat('other/a.js').filter(f=>('/'+f).endsWith(p.slice(2))).map(f=>uri(root+'/'+f)),
     openTextDocument:async u=>({u,lineCount:50,lineAt:n=>({range:n+1})})}
-  v.window={setStatusBarMessage:m=>{v.status=m},showQuickPick:async options=>{v.offered=options;return options[0]},showInformationMessage:async m=>{v.said=m},
+  v.window={setStatusBarMessage:m=>{v.status=m},createStatusBarItem:()=>v.bar={show(){},dispose(){this.gone=true}},showQuickPick:async options=>{v.offered=options;return options[0]},showInformationMessage:async m=>{v.said=m},
     showTextDocument:async(d,o)=>v.shown.push([d.u.path.slice(root.length+1),o.selection,d.u.ref,o.preserveFocus])}
   return v
 }
@@ -296,23 +297,45 @@ test('a copied explanation is walked through at the commit it names',async()=>{
   const v=clone(['src/a.js','src/b.js']),on={};let box
   v.commits.aaaaaaa=HEAD
   v.env={clipboard:{readText:async()=>ANSWER}}
-  v.window.createQuickPick=()=>box={show(){},hide(){on.hide()},dispose(){box.gone=true},onDidChangeActive:f=>on.move=f,onDidAccept:f=>on.accept=f,onDidHide:f=>on.hide=f}
+  v.window.createQuickPick=()=>box={show(){},hide(){on.hide()},dispose(){box.gone=true},onDidChangeActive:f=>on.move=f,onDidAccept:f=>on.accept=f,onDidHide:f=>on.hide=f,onDidTriggerButton:f=>on.button=f}
   await steps(v)
-  assert.match(box.title,/aaaaaaa/)
-  on.move([box.items[1]]);await new Promise(setImmediate);await new Promise(setImmediate)
+  assert.match(box.title,/aaaaaaa/);assert.equal(box.ignoreFocusOut,true)
   assert.deepEqual(v.shown,[['src/a.js',1,HEAD,true]])
+  on.move([box.items[3]]);await new Promise(setImmediate);await new Promise(setImmediate)
+  assert.deepEqual(v.shown.at(-1),['src/b.js',14,HEAD,true])
   box.selectedItems=[box.items[2]];await on.accept()
   assert.deepEqual(v.shown.at(-1),['src/b.js',12,HEAD,false]);assert.ok(box.gone)
-  v.env.clipboard.readText=async()=>'hello';await steps(v);assert.match(v.said,/Copy the explanation/)
+  assert.equal(v.context['prism.walking'],true);assert.match(v.bar.text,/2\/4 2 save/)
+  await move(v,1);assert.deepEqual(v.shown.at(-1),['src/b.js',14,HEAD,false])
+  await move(v,1);await move(v,1);assert.equal(v.shown.length,5);assert.match(v.status,/last step/)
+  await move(v,-1);assert.deepEqual(v.shown.at(-1).slice(0,2),['src/b.js',14])
+  v.env.clipboard.readText=async()=>'hello';await steps(v) // something else was copied: the same walk opens where it was
+  assert.equal(box.activeItems[0].label,'b.js:14');assert.equal(v.said,undefined)
+  on.button();assert.equal(v.context['prism.walking'],false);assert.ok(v.bar.gone)
+  await steps(v);assert.match(v.said,/no steps in what you copied/)
+  v.said='';await move(v,1);assert.match(v.said,/no steps/)
+})
+test('a slow file does not come back after moving on',async()=>{
+  const v=clone(['src/a.js','src/b.js']),on={},waiting=[];let box
+  v.commits.aaaaaaa=HEAD;v.env={clipboard:{readText:async()=>ANSWER}}
+  v.window.createQuickPick=()=>box={show(){},hide(){on.hide()},dispose(){},onDidChangeActive:f=>on.move=f,onDidAccept(){},onDidHide:f=>on.hide=f,onDidTriggerButton(){}}
+  const open=v.workspace.openTextDocument;v.workspace.openTextDocument=u=>new Promise(ok=>waiting.push(()=>ok(open(u))))
+  const tick=async()=>{for(let i=0;i<4;i++)await new Promise(setImmediate)}
+  steps(v);await tick();on.move([box.items[2]]);await tick()
+  waiting[1]();await tick();waiting[0]();await tick()
+  assert.deepEqual(v.shown.map(s=>s.slice(0,2)),[['src/b.js',12]])
+  box.hide()
 })
 
 test('an answer from the Claude panel keeps its full paths and opens the head, not the merge commit',async()=>{
   const v=clone(['cmd/main.go','service/src/index.js','gemini.go']),on={},BASE='c'.repeat(40);let box
   Object.assign(v.commits,{f7d3c95:'d'.repeat(40),'61101c9':BASE,dad2720:HEAD})
   v.env={clipboard:{readText:async()=>'## The flow\n1  run   main.go:39  parse\nThen ([index.js:112](service/src/index.js#L112)). Before, it failed ([gemini.go:149 at base](gemini.go#L149)).\n## Each changed function\n**`run`** ([main.go:39](cmd/main.go#L39))\nMerged as merge commit `f7d3c95`. I compared base `61101c9` with head `dad2720`.'}}
-  v.window.createQuickPick=()=>box={show(){},hide(){},onDidChangeActive(){},onDidAccept:f=>on.accept=f,onDidHide(){}}
+  v.window.createQuickPick=()=>box={show(){},hide(){},onDidChangeActive(){},onDidAccept:f=>on.accept=f,onDidHide(){},onDidTriggerButton(){}}
   await steps(v)
-  const flow=box.items.filter(i=>i.cited).slice(0,3)
+  v.shown.length=0
+  const flow=box.items.filter(i=>i.i!==undefined).slice(0,3)
   for(const item of flow){box.selectedItems=[item];await on.accept()}
   assert.deepEqual(v.shown,[['cmd/main.go',39,HEAD,false],['service/src/index.js',50,HEAD,false],['gemini.go',50,BASE,false]])
+  await endWalk(v)
 })
