@@ -222,7 +222,7 @@ func TestSlowChecksAreAGap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := prism.Build(context.Background(), pr, nil, "")
+	r := prism.Build(context.Background(), pr, nil)
 	if len(r.VerificationGaps) == 0 || r.Recommendation.Status == prism.NoBlocking || !strings.Contains(log.String(), "deadline exceeded") {
 		t.Errorf("gaps %q, %s, log %q", r.VerificationGaps, r.Recommendation.Status, log)
 	}
@@ -253,7 +253,7 @@ func TestUnreadableChecksAreAGap(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		r := prism.Build(context.Background(), pr, nil, "")
+		r := prism.Build(context.Background(), pr, nil)
 		if !strings.Contains(strings.Join(r.VerificationGaps, "\n"), "has no result (unavailable)") || r.Recommendation.Status == prism.NoBlocking {
 			t.Errorf("%s: gaps %q, %s", path, r.VerificationGaps, r.Recommendation.Status)
 		}

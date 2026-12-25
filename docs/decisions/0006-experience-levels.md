@@ -1,5 +1,13 @@
 # 0006 — Explanations for different experience levels
 
+**Withdrawn.** A developer who reviews about ten pull requests a day told us that being sorted into beginner, intermediate or expert does not suit developers. They want full detail by default. The chat skill and the website dropped levels first ([decision 0010](0010-request-flow-in-chat.md)), and `--level` is now gone from the command line tool too:
+
+- There is one explanation, written for a capable engineer who is new to the code. `--detail`, on by default, includes the learning notes.
+- JSON schema 0.6 drops `level` and `terms`. Saved model responses that contain them still work; both are ignored.
+- `--same-risks-as` stays. It keeps a second review of the same commit on the same risks and findings.
+
+The rest of this page is the original decision, kept for its reasons.
+
 The same explanation cannot serve someone meeting a pattern for the first time and someone who has run it in production. `--level` lets the reader choose.
 
 ## Decision
@@ -9,8 +17,6 @@ The same explanation cannot serve someone meeting a pattern for the first time a
 | `beginner` | Can program, but is new to this kind of system | Short steps, a list of terms, foundational concepts. Learning notes are on unless `--learn=false`. |
 | `intermediate` (default) | Capable, but new to this code | The explanations PRism already asked for |
 | `expert` | Knows the language and this kind of system | Names patterns without explaining them, and spends words on contracts, ordering, failure modes and operations |
-
-See one change at each level: [beginner](../../examples/product-cache/review.beginner.md), [intermediate](../../examples/product-cache/review.md), [expert](../../examples/product-cache/review.expert.md).
 
 - **The level changes how things are explained, not what is reported.** The model is told to give every reader the same risks, findings, severity and confidence. The recommendation policy never sees the level. The next section makes this hold across runs.
 - **The reader chooses.** PRism does not guess experience from an account, commit history or job title.

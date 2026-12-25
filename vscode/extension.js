@@ -29,9 +29,21 @@ async function trace(v) {
     if (!word) return ui.showInformationMessage('Place the cursor on a name first.')
     return commands.executeCommand('workbench.action.findInFiles', {query:doc.getText(word), isRegex:false, isCaseSensitive:true, matchWholeWord:true, triggerSearch:true})
   }
+  // Inside a function body there is often nothing to trace, so use the function around the cursor.
+  async function functionAround(s) {
+    const inside = r => (r.start.line < s.pos.line || r.start.line === s.pos.line && r.start.character <= s.pos.character) &&
+      (r.end.line > s.pos.line || r.end.line === s.pos.line && r.end.character >= s.pos.character)
+    let found
+    const look = list => { for (const x of list || []) if (x.selectionRange && inside(x.range)) { if ([5, 8, 11].includes(x.kind)) found = x; look(x.children) } } // method, constructor, function
+    look(await commands.executeCommand('vscode.executeDocumentSymbolProvider', s.uri))
+    return found && location(s.uri, found.selectionRange.start)
+  }
+  async function callItems(s) {
+    try { return await commands.executeCommand('vscode.prepareCallHierarchy', s.uri, s.pos) || [] } catch { return [] } // gopls reports an error, others nothing
+  }
   let index = 0
   while (true) {
-    const here = steps[index]
+    let here = steps[index]
     const choices = [
       {label:'Follow a caller', dir:'in'}, {label:'Follow a call', dir:'out'},
       {label:'Go to definition', dir:'def'}, {label:'Inspect type and documentation', dir:'hover'},
@@ -73,8 +85,12 @@ async function trace(v) {
         const defs = await commands.executeCommand('vscode.executeDefinitionProvider', here.uri, here.pos)
         for (const d of defs || []) add(location(d.targetUri || d.uri, (d.targetSelectionRange || d.targetRange || d.range)?.start))
       } else {
-        const items = await commands.executeCommand('vscode.prepareCallHierarchy', here.uri, here.pos)
-        for (const item of items || []) {
+        let items = await callItems(here)
+        if (!items.length) {
+          const around = await functionAround(here)
+          if (around) { items = await callItems(around); here = steps[index] = around }
+        }
+        for (const item of items) {
           if (!location(item.uri, item.selectionRange.start)) continue
           const calls = await commands.executeCommand(incoming?'vscode.provideIncomingCalls':'vscode.provideOutgoingCalls', item)
           for (const call of calls || []) {

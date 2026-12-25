@@ -8,15 +8,14 @@ import (
 	"strings"
 )
 
-// Build parses, redacts, analyzes and validates a pull request. model may be nil. level is one of
-// Levels, or empty for the default.
-func Build(ctx context.Context, pr PullRequest, model Model, level string) Review {
-	return BuildLike(ctx, pr, model, level, nil)
+// Build parses, redacts, analyzes and validates a pull request. model may be nil.
+func Build(ctx context.Context, pr PullRequest, model Model) Review {
+	return BuildLike(ctx, pr, model, nil)
 }
 
 // BuildLike is Build for another reader of an earlier review. The model's risks and findings are the
 // earlier ones, reworded for this level; every run would otherwise pick its own. earlier may be nil.
-func BuildLike(ctx context.Context, pr PullRequest, model Model, level string, earlier *Review) Review {
+func BuildLike(ctx context.Context, pr PullRequest, model Model, earlier *Review) Review {
 	files, incomplete := parseDiff(pr.Diff)
 	if pr.ChangedFiles != nil {
 		var missing []string
@@ -59,7 +58,7 @@ func BuildLike(ctx context.Context, pr PullRequest, model Model, level string, e
 
 	res := newModelResult()
 	if model != nil {
-		req := ModelRequest{BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title, Body: body, Files: files, Level: cmp.Or(level, Intermediate)}
+		req := ModelRequest{BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title, Body: body, Files: files}
 		var problems []string
 		if earlier != nil {
 			problems = req.reuse(earlier)
@@ -104,9 +103,6 @@ func BuildLike(ctx context.Context, pr PullRequest, model Model, level string, e
 	}
 	if model == nil {
 		limitations = append(limitations, "No model was used: the walkthrough shows the changed code but does not explain it.")
-		if level != "" {
-			limitations = append(limitations, fmt.Sprintf("The %s level had no effect on explanations, because only a model writes them.", level))
-		}
 	}
 	limitations = append(limitations, "Only diff text was analyzed; callers, runtime behavior and repository history were not.")
 
@@ -123,7 +119,7 @@ func BuildLike(ctx context.Context, pr PullRequest, model Model, level string, e
 	return Review{
 		SchemaVersion: SchemaVersion, BaseSHA: pr.BaseSHA, HeadSHA: pr.HeadSHA, Title: title,
 		StatedIntent: optional(body), InferredSummary: optional(res.summary), DiffComplete: complete,
-		ExplainedBy: optional(res.answeredBy), Level: optional(res.level), Terms: res.terms, Files: changes, Walkthrough: steps, TradeOffs: res.tradeOffs, Risks: res.risks,
+		ExplainedBy: optional(res.answeredBy), Files: changes, Walkthrough: steps, TradeOffs: res.tradeOffs, Risks: res.risks,
 		Checklist: checklist(pr, findings, res.risks, gaps, dedupe(reliability), complete),
 		Findings:  findings, Learning: dedupe(learning), InferredLearning: res.learning, Reliability: dedupe(reliability),
 		Checks: pr.Checks, VerificationGaps: gaps, Limitations: limitations,

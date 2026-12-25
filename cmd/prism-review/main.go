@@ -14,7 +14,6 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
-	"slices"
 	"strings"
 	"syscall"
 
@@ -67,7 +66,6 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	format := fs.String("format", "markdown", "output format: markdown or json")
 	detail := fs.Bool("detail", true, "include available learning notes in the Markdown walkthrough by default")
 	learn := fs.Bool("learn", false, "legacy override for --detail (JSON always includes available notes)")
-	level := fs.String("level", "", "who the model explains to: "+strings.Join(prism.Levels, ", ")+" (default "+prism.Intermediate+"); it does not change the risks it is asked for")
 	response := fs.String("model-response", "", "replay a saved model response from this `file`")
 	modelName := fs.String("model", "", "send the redacted change to this Claude or Gemini `model`")
 	same := fs.String("same-risks-as", "", "keep the risks and findings of this earlier JSON review `file` of the same commit, and only reword them; - reads standard input")
@@ -110,23 +108,15 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return fail(fmt.Errorf("unknown model %q: only Claude and Gemini models are supported so far", *modelName))
 	case *same != "" && *modelName == "" && *response == "":
 		return fail(errors.New("--same-risks-as needs --model or --model-response"))
-	case *level != "" && !slices.Contains(prism.Levels, *level):
-		return fail(fmt.Errorf("unknown level %q: use %s", *level, strings.Join(prism.Levels, ", ")))
 	case !claude.ValidEffort(*effort):
 		return fail(fmt.Errorf("unknown effort %q", *effort))
 	}
 
-	// Preserve explicit legacy level and learn flags for existing scripts.
-	var hasLearn, hasDetail bool
-	fs.Visit(func(f *flag.Flag) {
-		hasLearn = hasLearn || f.Name == "learn"
-		hasDetail = hasDetail || f.Name == "detail"
-	})
+	// An explicit --learn still wins, for existing scripts.
+	hasLearn := false
+	fs.Visit(func(f *flag.Flag) { hasLearn = hasLearn || f.Name == "learn" })
 	if !hasLearn {
 		*learn = *detail
-		if !hasDetail && *level != "" {
-			*learn = *level == prism.Beginner
-		}
 	}
 
 	var earlier *prism.Review
@@ -165,7 +155,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	} else {
 		model = explainer(*modelName, *effort, stderr)
 	}
-	review := prism.BuildLike(ctx, pr, model, *level, earlier)
+	review := prism.BuildLike(ctx, pr, model, earlier)
 	if *format == "json" {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")

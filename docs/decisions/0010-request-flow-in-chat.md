@@ -11,7 +11,7 @@ Feedback from a developer who reviews about ten pull requests a day:
 
 Ship a skill, [`understand-pr`](../../plugins/prism/skills/understand-pr/SKILL.md), as a Claude Code plugin. It is a text file, works in the terminal and in the VS Code extension, and reuses the model and access the reader already has. Full detail is the default; `--brief` shortens it. It has no reader levels.
 
-The website dropped reader levels at the same time. The command line tool keeps `--level` for existing scripts, with details on by default.
+The website dropped reader levels at the same time, and the command line tool followed later. Its details are on by default too.
 
 There is one skill. A second one, `prism-trace`, was written in parallel from the same feedback. Its best parts moved here: starting from a route or symbol, separating startup from the request, following the response back out, and comparing with an unaffected input.
 
@@ -45,6 +45,15 @@ The script is plain shell rather than part of the Go tool, so that the skill sti
 Later runs still missed the promise twice in eight, once after skipping the changed documents. The skill now says to read them in full. It also asks for plain Git commands and simple names in citations, because Claude Code asks a person before running commands it cannot recognize as read-only. Six runs with the final text all reported the promise and none needed permission in Claude Code's default mode. The text before these changes needed it two to five times a run. In those runs the commits were already local. A first `git fetch` can still ask.
 
 **The decision comes first.** A reviewer had to read nearly a whole answer to learn that a promise was broken, and then read it twice. "Promises" and "Check before you approve" are now one part, right after the summary. We ran it six times with Claude Opus 5.5 at medium effort. Both runs on PRism #21 put the broken promise first, and requests #6667 still put the shared certificate first. Two pull requests were new to us: [Flask #5637](https://github.com/pallets/flask/pull/5637) and [Click #2784](https://github.com/pallets/click/pull/2784). On Flask it said that a `before_request` response skips the new host check, and that an error handler reading the URL turns the 400 into a 500. Flask 3.1.0 did both when we ran it. We read the Click answer against its diff but did not run Click. Answers took 790 to 1,100 words, of which the reader needs the first 330 to 470 to decide. That part is over its own limit of 230.
+
+**Full detail means every function.** To shorten answers we had limited them to four functions and 900 words, which took away what the first feedback asked for. With the decision at the top, length matters less, so the limits are gone and `--brief` remains. We ran the new text once on each of six pull requests with Claude Opus 5.5 at medium effort: PRism #21, [axum #3465](https://github.com/tokio-rs/axum/pull/3465), [Cobra #2044](https://github.com/spf13/cobra/pull/2044), [Chi #919](https://github.com/go-chi/chi/pull/919), [Axios #6539](https://github.com/axios/axios/pull/6539) and [Hono #3372](https://github.com/honojs/hono/pull/3372). The last four were new to us.
+
+- Every changed function had an entry in all six. Answers took 820 to 975 words, and 1,416 for PRism #21, which changes about 20 functions. On that one, several arguments were still grouped or left out.
+- On Chi it said that closing an unused gzip encoder adds bytes to responses that are not compressed. We ran both commits: a 7-byte image response became 27 bytes after the change.
+- On Hono it caught a misspelled public option name, `invalidAuthenticationHeaderMeasage`.
+- Five of the six asked for permission once or twice, mostly for `gh pr view`.
+
+**Tracing needs the enclosing function.** The editor trace had only been tested with a simulated editor. In VS Code with the real Go extension it failed whenever the cursor was inside a function's body, because gopls only answers on a name. It now starts from the function around the cursor.
 
 ## Any AI tool
 

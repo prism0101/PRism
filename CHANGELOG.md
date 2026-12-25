@@ -4,6 +4,7 @@
 
 ### Added
 
+- `understand-pr` explains every changed function and each of its arguments again. The limit of four functions and 900 words is gone; `--brief` is there for a quick review. In VS Code from 0.3.5.
 - `understand-pr` answers start with **Before you approve**: the points most likely to change a reviewer's decision, broken promises included. The flow and function details follow for those who read on. In VS Code from 0.3.4.
 - VS Code extension 0.3.3 has a new Marketplace page with a recorded run. `understand-pr` always reads changed documents, keeps lines short enough for a terminal, and uses plain Git commands, so Claude Code asks for permission less often.
 - VS Code extension 0.3.2: "Copilot chat" replaces the unclear name "Chat in VS Code", and the Claude Code panel comes first for people who have it. Maintainers can publish new versions from GitHub Actions, with no stored token.
@@ -22,13 +23,11 @@
 - Optional recorded responses and opt-in Claude explanations with citation checks.
 - Reviews of a GitHub pull request by URL, including its checks.
 - A human-readable report with a before-and-after code walkthrough and a pre-merge checklist. With a model, it also explains each step, trade-offs, concepts and production risks. `--learn` adds learning notes.
-- `--level beginner|intermediate|expert` adapts model explanations to the reader. Beginner reports add a list of terms.
-- `--same-risks-as` rewords an earlier review's risks and findings for another reader without changing which are reported.
+- `--same-risks-as` rewords an earlier review's risks and findings without changing which are reported.
 - Gemini models as a second provider for explanations, with `--model gemini-...` and `GEMINI_API_KEY`.
 - Reviews of a gitlab.com merge request by URL, including its pipeline, on the command line and the website.
 - Both pages fit phones, tablets and short laptop screens. Reports on small screens have section links that stay in view.
 - The landing page has a 3D glass prism that follows the pointer, code that flows through it as light, and sections that move with scrolling. It stays still for people who reduce motion.
-- The landing page leads with reader levels: its sample explains one change to a beginner, an intermediate and an expert reader.
 - The landing page has a theme button, a light version of every section, and a header that stays in view.
 - Four accent colors, a theme button in the header, and a sidebar with recent reviews, reviews left today and an icons-only mode.
 - Themes for the website: System, Light, Dark, Dark dimmed and two high contrast ones, in the profile menu and Settings.
@@ -39,7 +38,15 @@
 - Website sign-in with GitLab, Bitbucket and Azure DevOps, Jira tickets and Slack messages.
 - Contributor and security guidance, community templates and dependency update configuration.
 
+### Removed
+
+- `--level` and the beginner, intermediate and expert explanations. PRism explains every change once, in full. Remove the flag from scripts that use it, because the command now rejects it. See [decision 0006](docs/decisions/0006-experience-levels.md).
+
+### Fixed
+
+- **PRism: Trace Request from Cursor** works with the cursor anywhere inside a function. Before, it failed unless the cursor was on a function's name. In VS Code from 0.3.5.
+
 ### Changed
 
-- JSON schema 0.5 adds `level` and `terms`. Existing saved model responses still work.
+- JSON schema 0.6. Saved model responses that contain `level` or `terms` still work; both are ignored.
 - JSON schema 0.4: walkthrough steps replace per-file explanations, learning notes from a model are objects, checks can be `skipped` or `neutral`, and trade-offs, risks and the checklist are included. Saved model responses need the new format.

@@ -133,18 +133,7 @@ func Markdown(r Review, learn bool) string {
 		line("**The author says:** nothing; the description is empty.\n")
 	}
 	if r.ExplainedBy != nil {
-		reader := ""
-		if r.Level != nil {
-			reader = " at the " + *r.Level + " level"
-		}
-		line("*Explanations are by %s%s, from this diff alone. They are not verified. Code excerpts are copied from the diff.*", mdCode(*r.ExplainedBy), reader)
-	}
-
-	if len(r.Terms) > 0 {
-		line("\n## Terms used in this review\n")
-		for _, t := range r.Terms {
-			line("- **%s:** %s", mdText(t.Term), mdText(t.Meaning))
-		}
+		line("*Explanations are by %s, from this diff alone. They are not verified. Code excerpts are copied from the diff.*", mdCode(*r.ExplainedBy))
 	}
 
 	line("\n## Code walkthrough\n")

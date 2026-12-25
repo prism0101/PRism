@@ -231,7 +231,7 @@ func TestServeReviewsFiles(t *testing.T) {
 		t.Error("incomplete review:", done)
 	}
 	// The same review as the command line gives.
-	_, out, _ := cli("--format", "json", "--level", "intermediate", example)
+	_, out, _ := cli("--format", "json", example)
 	var want map[string]any
 	if err := json.Unmarshal([]byte(out), &want); err != nil || !reflect.DeepEqual(done["report"], want) {
 		t.Error("differs from the command line", err)

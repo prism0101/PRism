@@ -15,7 +15,7 @@ func TestSchemaIsValidJSON(t *testing.T) {
 }
 
 func TestReuseAsksOnlyForNewWording(t *testing.T) {
-	first, second := prism.ModelRequest{Level: prism.Expert}, prism.ModelRequest{Level: prism.Expert, Reuse: true,
+	first, second := prism.ModelRequest{}, prism.ModelRequest{Reuse: true,
 		Risks:    []prism.Risk{{Title: "Stale price", Trigger: "T", Impact: "I", Check: "C"}},
 		Findings: []prism.Finding{{Title: "Lost write", Severity: "high"}}}
 	if s := Instructions(first); !strings.Contains(s, "quote is that line's exact text") || strings.Contains(s, "It is settled") || strings.Contains(s, "%!") {

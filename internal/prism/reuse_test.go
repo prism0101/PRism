@@ -7,14 +7,14 @@ import (
 	"testing"
 )
 
-var firstReply = `{"head_sha":"` + headSHA + `","level":"intermediate","summary":"s",
+var firstReply = `{"head_sha":"` + headSHA + `","summary":"s",
 "risks":[{"path":"a.py","line":1,"quote":"x = 1","title":"R1","trigger":"t1","impact":"i1","check":"c1"},
 {"path":"a.py","line":1,"quote":"x = 1","title":"R2","trigger":"t2","impact":"i2","check":"c2"}],
 "findings":[{"path":"a.py","line":1,"quote":"x = 1","category":"correctness","severity":"critical","confidence":"high","title":"F1","failure_scenario":"f","impact":"i","suggestion":"s"}]}`
 
 func earlierReview(t *testing.T) *Review {
 	t.Helper()
-	r := Build(context.Background(), testPR(tested), &fakeModel{reply: firstReply}, Intermediate)
+	r := Build(context.Background(), testPR(tested), &fakeModel{reply: firstReply})
 	out, err := ReadReview(strings.NewReader(toJSON(t, r)))
 	if err != nil || len(out.Risks) != 2 || len(out.Findings) != 1 {
 		t.Fatal(err, toJSON(t, r))
@@ -24,7 +24,7 @@ func earlierReview(t *testing.T) *Review {
 
 // Whatever the second reply says, the reader gets the same risks and findings as the first.
 func TestAnotherLevelKeepsTheRisks(t *testing.T) {
-	start := `{"head_sha":"` + headSHA + `","level":"beginner","summary":"other"`
+	start := `{"head_sha":"` + headSHA + `","summary":"other"`
 	for name, tc := range map[string]struct {
 		reply, title string
 		note         string
@@ -41,7 +41,7 @@ func TestAnotherLevelKeepsTheRisks(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			earlier := earlierReview(t)
 			m := &fakeModel{reply: tc.reply}
-			r := BuildLike(context.Background(), testPR(tested), m, Beginner, earlier)
+			r := BuildLike(context.Background(), testPR(tested), m, earlier)
 			if !m.seen.Reuse || len(m.seen.Risks) != 2 || len(m.seen.Findings) != 1 {
 				t.Fatalf("the model was not given the earlier items: %+v", m.seen)
 			}
@@ -78,7 +78,7 @@ func TestAnEarlierReviewIsCheckedAgain(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			earlier := earlierReview(t)
 			tc.change(earlier)
-			r := BuildLike(context.Background(), testPR(tested), &fakeModel{reply: `{"head_sha":"` + headSHA + `"}`}, "", earlier)
+			r := BuildLike(context.Background(), testPR(tested), &fakeModel{reply: `{"head_sha":"` + headSHA + `"}`}, earlier)
 			if len(r.Risks) != tc.risks || !strings.Contains(strings.Join(r.Limitations, "\n"), tc.note) {
 				t.Errorf("%+v %q", r.Risks, r.Limitations)
 			}

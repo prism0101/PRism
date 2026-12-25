@@ -64,12 +64,24 @@ test('definition stays in folder and cancelling preview leaves clipboard alone',
   assert.equal(v.text,undefined)
 })
 test('no provider and failed provider leave navigation intact',async()=>{
-  const v=mock(['in','out'])
-  let runs=0
-  v.commands.executeCommand=async()=>{if(++runs===1)return [];throw Error('failure')}
+  const v=mock(['in','def'])
+  v.commands.executeCommand=async name=>{if(name==='vscode.executeDefinitionProvider')throw Error('failure');return []}
   await trace(v)
   assert.match(v.warning,/provider failed/)
   assert.deepEqual(v.visits,[])
+})
+test('inside a body, the innermost function around the cursor is traced',async()=>{
+  const v=mock(['in',0,'copy']),run=v.commands.executeCommand
+  const span=(a,b)=>({start:{line:a,character:0},end:{line:b,character:1}})
+  const symbol=(kind,a,b,children=[])=>({kind,range:span(a,b),selectionRange:{start:{line:a,character:5}},children})
+  v.commands.executeCommand=async(name,uri,pos)=>{
+    if(name==='vscode.executeDocumentSymbolProvider')return [symbol(4,0,99,[symbol(5,40,60,[symbol(12,50,50)]),symbol(5,61,70)])]
+    if(name==='vscode.prepareCallHierarchy'&&pos.line===50)throw Error('identifier not found')
+    if(name==='vscode.prepareCallHierarchy')assert.equal(pos.line,40)
+    return run(name,uri,pos)
+  }
+  await trace(v)
+  assert.deepEqual(v.text.match(/lib.rs:\d+/g),[11,15,41].map(n=>'lib.rs:'+n))
 })
 test('untrusted workspaces and unsafe filenames cannot populate the clipboard',async()=>{
   for(const trusted of [true,false]){

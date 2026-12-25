@@ -2,7 +2,6 @@ import { DurableObject } from 'cloudflare:workers'
 import { run } from './run.js'
 
 const HOUR = 3600_000, DAY = 24 * HOUR
-const LEVELS = ['beginner', 'intermediate', 'expert']
 // The model name picks the provider, and each provider has its own key.
 const PROVIDERS = { claude: ['Claude', 'ANTHROPIC_API_KEY'], gemini: ['Gemini', 'GEMINI_API_KEY'] }
 const provider = model => PROVIDERS[model.split('-')[0]] || []
@@ -46,7 +45,7 @@ export class Desk extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env)
     this.sql = (query, ...values) => ctx.storage.sql.exec(query, ...values).toArray()
-    this.sql(`CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, url TEXT, level TEXT, model TEXT, state TEXT, explained INTEGER DEFAULT 0,
+    this.sql(`CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, url TEXT, model TEXT, state TEXT, explained INTEGER DEFAULT 0,
       title TEXT, recommendation TEXT, error TEXT, report TEXT, created INTEGER, finished INTEGER)`)
     this.sql('CREATE TABLE IF NOT EXISTS requests (owner TEXT, review TEXT, counted INTEGER, created INTEGER, PRIMARY KEY (owner, review))')
   }
@@ -56,13 +55,13 @@ export class Desk extends DurableObject {
     return this.env[provider(model)[1]] ? model : ''
   }
 
-  async submit(owner, { url, level }) {
+  // Pages from before levels were removed still send one. It is ignored.
+  async submit(owner, { url }) {
     const pull = address(url)
     if (!pull) return { status: 400, error: 'Enter a GitHub pull request or GitLab merge request link, such as https://github.com/prism0101/PRism/pull/11' }
-    if (!LEVELS.includes(level)) return { status: 400, error: 'Choose a reader level.' }
     const now = Date.now(), model = this.model()
-    const [same] = this.sql(`SELECT id FROM reviews WHERE url = ? COLLATE NOCASE AND level = ? AND model = ?
-      AND (state IN ('queued', 'running') OR state = 'done' AND explained = (model != '') AND finished > ?) ORDER BY created DESC LIMIT 1`, pull, level, model, now - HOUR)
+    const [same] = this.sql(`SELECT id FROM reviews WHERE url = ? COLLATE NOCASE AND model = ?
+      AND (state IN ('queued', 'running') OR state = 'done' AND explained = (model != '') AND finished > ?) ORDER BY created DESC LIMIT 1`, pull, model, now - HOUR)
     if (same) {
       this.sql('INSERT INTO requests VALUES (?, ?, 0, ?) ON CONFLICT DO UPDATE SET created = excluded.created', owner, same.id, now)
       return { status: 200, id: same.id }
@@ -74,7 +73,7 @@ export class Desk extends DurableObject {
     if (mine >= Number(this.env.USER_DAILY)) return { status: 429, error: `You have used today's ${this.env.USER_DAILY} reviews. The limit resets at midnight UTC.` }
     if (all >= Number(this.env.SITE_DAILY)) return { status: 429, error: 'PRism has reached its review limit for today. It resets at midnight UTC.' }
     const id = crypto.randomUUID()
-    this.sql("INSERT INTO reviews (id, url, level, model, state, created) VALUES (?, ?, ?, ?, 'queued', ?)", id, pull, level, model, now)
+    this.sql("INSERT INTO reviews (id, url, model, state, created) VALUES (?, ?, ?, 'queued', ?)", id, pull, model, now)
     this.sql('INSERT INTO requests VALUES (?, ?, 1, ?)', owner, id, now)
     await this.ctx.storage.setAlarm(now)
     return { status: 202, id }
@@ -83,15 +82,15 @@ export class Desk extends DurableObject {
   read(owner, { id }) {
     const [row] = this.sql('SELECT reviews.* FROM reviews JOIN requests ON review = id WHERE owner = ? AND id = ?', owner, String(id))
     if (!row) return { status: 404, error: 'This review was not found. Reviews are kept for seven days.' }
-    const { url, level, state, error, report, created } = row
-    return { status: 200, id: row.id, url, level, state, error, created, stage: state === 'running' && this.asked === id ? 'explaining' : '', explains: provider(row.model)[0] || '', report: report && JSON.parse(report) }
+    const { url, state, error, report, created } = row
+    return { status: 200, id: row.id, url, state, error, created, stage: state === 'running' && this.asked === id ? 'explaining' : '', explains: provider(row.model)[0] || '', report: report && JSON.parse(report) }
   }
 
   list(owner) {
     const [{ used }] = this.sql('SELECT COUNT(*) AS used FROM requests WHERE counted AND owner = ? AND created >= ?', owner, Date.now() - Date.now() % DAY)
     return {
       status: 200, explains: provider(this.model())[0] || '', left: Math.max(0, Number(this.env.USER_DAILY) - used), daily: Number(this.env.USER_DAILY),
-      reviews: this.sql('SELECT id, url, level, state, title, recommendation, reviews.created FROM reviews JOIN requests ON review = id WHERE owner = ? ORDER BY requests.created DESC LIMIT 20', owner)
+      reviews: this.sql('SELECT id, url, state, title, recommendation, reviews.created FROM reviews JOIN requests ON review = id WHERE owner = ? ORDER BY requests.created DESC LIMIT 20', owner)
     }
   }
 
@@ -112,8 +111,8 @@ export class Desk extends DurableObject {
     else if (kept) await this.ctx.storage.setAlarm(Date.now() + DAY)
   }
 
-  async review({ id, url, level, model }) {
-    const args = ['--format', 'json', '--level', level], env = {}
+  async review({ id, url, model }) {
+    const args = ['--format', 'json'], env = {}
     if (this.env.GITHUB_TOKEN) env.GH_TOKEN = this.env.GITHUB_TOKEN
     if (model) { args.push('--model', model); env[provider(model)[1]] = this.env[provider(model)[1]] }
     const started = Date.now()

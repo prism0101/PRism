@@ -10,7 +10,7 @@ It accepts public GitHub pull requests and gitlab.com merge requests only. It re
 2. One Durable Object queues reviews, runs them one at a time, applies the daily limits and stores reports. A report can be read only by accounts that asked for that review.
 3. The command may reach `api.github.com`, `gitlab.com` (only to read projects through its API, without a token), `api.anthropic.com` and `generativelanguage.googleapis.com`, nothing else. A private repository is refused even if the GitHub token could read it.
 
-A finished review is reused for an hour for the same pull request, level and model. A review that is cut off is marked as failed, not repeated, because the model may already have been paid for.
+A finished review is reused for an hour for the same pull request and model. A review that is cut off is marked as failed, not repeated, because the model may already have been paid for.
 
 ## Setup
 

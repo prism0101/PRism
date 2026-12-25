@@ -41,7 +41,6 @@ func TestInvalidInputExitsWith2(t *testing.T) {
 		"only Claude and Gemini": {example, "--model", "other"},
 		"needs --model":          {example, "--same-risks-as", "f"},
 		"not a PRism JSON":       {example, "--model-response", "f", "--same-risks-as", example + "/pr.json"},
-		"unknown level":          {example, "--level", "wizard"},
 		"unknown effort":         {example, "--effort", "huge"},
 		"not defined":            {example, "--nope"},
 	} {
@@ -61,11 +60,7 @@ func TestDetailDefaultsAndLegacyOverrides(t *testing.T) {
 		{[]string{"--detail"}, true},
 		{[]string{"--detail=false"}, false},
 		{[]string{"--detail", "--learn=false"}, false},
-		{[]string{"--detail", "--level", "expert"}, true},
-		{[]string{"--level", "beginner"}, true},
-		{[]string{"--level", "beginner", "--learn=false"}, false},
-		{[]string{"--level", "expert"}, false},
-		{[]string{"--level", "expert", "--learn"}, true},
+		{[]string{"--detail=false", "--learn"}, true},
 	} {
 		if code, out, errOut := cli(append(tc.args, example)...); code != 0 || strings.Contains(out, heading) != tc.want {
 			t.Errorf("%v: exit %d, %s", tc.args, code, errOut)
