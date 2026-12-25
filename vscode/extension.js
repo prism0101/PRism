@@ -185,6 +185,7 @@ function toolsFor(v) {
 }
 
 const terminals = new Map() // PRism's own terminals and what each explains, for the links in them
+const PANEL = 'The answer is shown in a chat panel.' // so that arguments become tables, which a terminal may break
 let recent = '' // the change last explained in this window, for the review page
 
 async function explain(v, node, memory, skill) {
@@ -229,11 +230,11 @@ async function explain(v, node, memory, skill) {
   }
   if (place.panel) {
     // https://code.claude.com/docs/en/vs-code-settings: the prompt is filled in, not sent.
-    try { if (await v.env.openExternal(v.Uri.parse(v.env.uriScheme + '://' + CLAUDE + '/open?prompt=' + encodeURIComponent(ask + orFile)))) return } catch {}
+    try { if (await v.env.openExternal(v.Uri.parse(v.env.uriScheme + '://' + CLAUDE + '/open?prompt=' + encodeURIComponent(ask + ' ' + PANEL + orFile)))) return } catch {}
   }
   if (!place.copy && !place.panel) {
     // Not a documented command. If a version drops it, the prompt is copied instead.
-    try { return await commands.executeCommand('workbench.action.chat.open', {query:'/understand-pr ' + target}) } catch {}
+    try { return await commands.executeCommand('workbench.action.chat.open', {query:'/understand-pr ' + target + '. ' + PANEL}) } catch {}
   }
   await v.env.clipboard.writeText(fullPrompt(ask, what, skill))
   await ui.showInformationMessage('Prompt copied. Paste it into a chat that can read this repository.')

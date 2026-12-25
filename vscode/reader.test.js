@@ -21,6 +21,9 @@ ${F}
 1   route  src/a.js:1
 2 ● save   b.js:12
 3. + check  b.js:14
++4  log    b.js:15
+●5  done   b.js:16
+6   a + b
 ${F}
 
 ## Each changed function
@@ -61,7 +64,7 @@ test('an answer becomes parts, cards and foldable functions', () => {
   assert.deepEqual([...html.matchAll(/<summary>(.*?)<\/summary>/g)].map(m => m[1].replace(/<[^>]+>/g, '')), ['save(token) (src/b.js:12): saves.', 'check (src/b.js:14)'])
   assert.match(html, /<td><code>token<\/code><\/td><td>a \| b<\/td><td>No<\/td>/)
   assert.match(html, /nothing\.<ul><li>nested<\/li><\/ul><\/li><\/ul>/)
-  assert.match(html, /<span class="changed">2 ● save   <button/); assert.match(html, /<span class="new">3\. \+ check/)
+  assert.match(html, /<span class="changed">2 ● save   <button/); assert.match(html, /<span class="new">3\. \+ check/); assert.match(html, /<span class="new">\+4  log/); assert.match(html, /<span class="changed">●5  done/); assert.match(html, /\n6   a \+ b</)
   assert.deepEqual(cites.slice(0, 3), [{path:'src/b.js', line:4, old:false}, {path:'src/a.js', line:3, old:true}, {path:'src/b.js', line:9, old:false}])
   assert.equal(copies[0], 'A video can be replaced. The address still works (src/b.js:4).')
   assert.deepEqual(copies.slice(-3), ['Is it safe?', 'Why?', 'When?'])
