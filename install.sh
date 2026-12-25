@@ -46,7 +46,7 @@ install_all() {
     fi
     mkdir -p "$to/scripts"
     cp "$from/$skill/SKILL.md" "$to/SKILL.md"
-    cp "$from/$skill/scripts/check-citations.sh" "$to/scripts/check-citations.sh"
+    for script in check-citations check-change; do cp "$from/$skill/scripts/$script.sh" "$to/scripts/$script.sh"; done
     echo "Installed $to"
   done
   if [ -e "$bin/prism-pr" ] && ! ours "$bin/prism-pr" '^# prism-pr:'; then stop "$bin/prism-pr exists and is not PRism's"; fi
@@ -67,7 +67,7 @@ uninstall_all() {
   folders | while IFS= read -r dir; do
     to=$dir/understand-pr
     if [ -L "$to" ] || ! ours "$to/SKILL.md" '^name: understand-pr$'; then continue; fi
-    rm -f -- "$to/SKILL.md" "$to/scripts/check-citations.sh"
+    rm -f -- "$to/SKILL.md" "$to/scripts/check-citations.sh" "$to/scripts/check-change.sh"
     rmdir -- "$to/scripts" "$to" 2>/dev/null || true
     echo "Removed $to"
   done

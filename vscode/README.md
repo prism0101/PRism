@@ -43,7 +43,7 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 
 - **Change the tool:** use the gear in the box where you type the number.
 - **More ways in:** the **…** menu in Source Control, or right-click a PR in [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github). You can also type a link, a branch or a route such as `POST /pay`.
-- **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and `check-citations.sh`, which checks the cited lines.
+- **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and its two scripts: `check-citations.sh` checks the cited lines, and `check-change.sh` lists gaps such as a package or route that nothing mentions.
 
 ## Jump from a step to its code
 

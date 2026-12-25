@@ -59,7 +59,7 @@ jobs:
         working-directory: web
       - run: npm ci --ignore-scripts && npm test
         working-directory: service
-      - run: node --test vscode/extension.test.js plugins/prism/check-citations.test.mjs cli/install.test.mjs
+      - run: node --test vscode/extension.test.js evals/score.test.mjs plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs cli/install.test.mjs
       - run: node vscode/package.mjs
   image:
     name: Container image on ${{ matrix.runner }}
@@ -103,4 +103,4 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: node --test plugins/prism/check-citations.test.mjs cli/install.test.mjs
+      - run: node --test plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs cli/install.test.mjs
