@@ -35,8 +35,8 @@
         "known": "ran",
         "words": [
           "before_request",
-          "(serves|answers|bypass)",
-          "(untrusted|evil|bad host|any host)"
+          "(serves|answers|bypass|goes back|sends it)",
+          "(untrusted|evil|rejected|refused|bad host|never raised)"
         ],
         "why": "A before_request callback that returns a response answers an untrusted host. Seen with Flask 3.1.0."
       },
@@ -48,7 +48,7 @@
           "500",
           "handler"
         ],
-        "why": "An error handler that reads the URL turns the 400 into a 500. Seen with Flask 3.1.0."
+        "why": "An error handler for 400 that reads the URL or calls url_for fails with a 500. Seen with Flask 3.1.0."
       },
       {
         "id": "url-for-500",
