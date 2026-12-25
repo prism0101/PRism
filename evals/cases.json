@@ -35,8 +35,8 @@
         "known": "ran",
         "words": [
           "before_request",
-          "(return|skip|bypass)",
-          "(untrusted|evil|host)"
+          "(serves|answers|bypass)",
+          "(untrusted|evil|bad host|any host)"
         ],
         "why": "A before_request callback that returns a response answers an untrusted host. Seen with Flask 3.1.0."
       },
@@ -49,6 +49,15 @@
           "handler"
         ],
         "why": "An error handler that reads the URL turns the 400 into a 500. Seen with Flask 3.1.0."
+      },
+      {
+        "id": "url-for-500",
+        "known": "ran",
+        "words": [
+          "url_for",
+          "500"
+        ],
+        "why": "url_for in a before_request callback fails with a 500 for an untrusted host. Seen with Flask 3.1.0."
       }
     ]
   },
@@ -73,7 +82,7 @@
         "known": "read",
         "words": [
           "tests?\\b",
-          "(cannot|can.t|won.t|doesn.t|not) (catch|cover|test|show)|no test|not tested|fake"
+          "(cannot|can.t|won.t|doesn.t|not) (catch|cover|test|show)|no test|not tested|fake|writes nothing"
         ],
         "why": "The new test uses an encoder that writes nothing on Close."
       }
@@ -229,7 +238,7 @@
         "id": "second-pass",
         "known": "read",
         "words": [
-          "(same pass|second context|never parsed|not parsed|another context|new context)"
+          "(same pass|second context|never pars|not parsed|another context|new context)"
         ],
         "why": "Options added by a callback are not parsed until a second context is made."
       },

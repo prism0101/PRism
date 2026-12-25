@@ -31,6 +31,7 @@ await Promise.all(names.map(async name => {
   try {
     const reply = [JSON.parse((await run).stdout)].flat().at(-1)
     writeFileSync(join(out, name + '.md'), reply.result)
-    console.log(line(name, score(cases[name], reply.result)) + `  asked permission ${(reply.permission_denials || []).length} times`)
+    const asked = (reply.permission_denials || []).map(d => '\n    asked: ' + String(d.tool_input?.command ?? d.tool_name).split('\n')[0].slice(0, 120))
+    console.log(line(name, score(cases[name], reply.result)) + asked.join(''))
   } catch (e) { console.log(`${name}: no answer. ${String(e.message).split('\n')[0].slice(0, 200)}`); process.exitCode = 1 }
 }))

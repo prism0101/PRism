@@ -22,6 +22,6 @@ chi-919          1/2  +stray-bytes  ~test-misses-it  (328/896 words)
 
 - It looks for words in one paragraph. A wrong sentence with the right words counts, so read the answers too.
 - Most points were first found by PRism itself. The set shows whether a version loses something it used to catch. It cannot show what every version has missed.
-- Answers differ from run to run. One run of each case shows little; compare several.
+- Answers differ from run to run, and can hold other true points instead. One run of each case shows little; compare several.
 
 To add a case, use a public pull request and check each point in the code before writing it down.

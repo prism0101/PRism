@@ -4,7 +4,7 @@ description: Trace a pull request, merge request, branch, local change or pasted
 license: Apache-2.0
 compatibility: Works with any AI assistant that can read the change. Best with Git and a shell. No model, vendor or API key is assumed.
 argument-hint: "[PR URL, number, branch, route or symbol] [--brief]"
-allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" *) Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-change.sh" *) Bash(gh pr view *) Bash(glab mr view *)
+allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" *) Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-change.sh" *) Bash(git ls-tree *) Bash(gh pr view *) Bash(glab mr view *)
 ---
 
 # Understand a pull request
@@ -82,6 +82,8 @@ At a commit that is not checked out, read with `git show <sha>:<path>` and searc
 ### Test the promises
 
 Descriptions, commit messages, comments, documents and interface texts say what someone intended: "expires after an hour", "sent only once", "never logged", "the same for everyone". Read the whole diff of every document this change edits, such as a README, decision record or changelog: that is where most promises are, so do not set documents aside. Collect each limit or guarantee that the change states or relies on, above all those with a time, a number, or a word like never, always, only or until. Prefer promises to people over comments that describe the next line. For each one, find the code that enforces it. Then run it in your head a second and a third time, and after a retry, a copy, a refresh or a failure: what resets, extends or skips it? A copied record often gets a fresh date. "Documented" does not mean "true", and a promise you have not traced is not proven.
+
+If the change adds a check, guard or limit, look for the ways around it: every hook, middleware, early return, cache, error path or second entry point that can answer before the check runs or without its result. Follow one refused request through each of them, and say what the caller gets.
 
 Look the same way at anything that this change makes shared, cached, global or reused. What can one user, request or session leave in it for the next: a credential, a setting, an error, old data?
 
