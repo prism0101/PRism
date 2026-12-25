@@ -1,6 +1,7 @@
 **
 !package.json
 !extension.js
+!reader.js
 !README.md
 !LICENSE
 !skills/**

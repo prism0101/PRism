@@ -132,6 +132,8 @@ async function trace(v) {
   }
 }
 
+const { render } = require('./reader')
+
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
 const TERMINAL = [['Claude Code in the terminal', 'claude'], ['Codex', 'codex'], ['Gemini CLI', 'gemini -i'], ['Copilot CLI', 'copilot -i'], ['OpenCode', 'opencode --prompt']]
 // Only characters that mean nothing inside double quotes in bash, zsh, fish, PowerShell and cmd.
@@ -338,7 +340,7 @@ async function openCited(v, folder, {path, line}, commit, how = {}) {
   const doc = await ws.openTextDocument(old ? api.toGitUri(file, commit) : file)
   if (how.current && !how.current()) return
   const at = doc.lineAt(Math.min(Math.max(line, 1), doc.lineCount) - 1).range
-  await ui.showTextDocument(doc, {selection:at, preview:true, preserveFocus:!!how.preview})
+  await ui.showTextDocument(doc, {selection:at, preview:true, preserveFocus:!!how.preview, ...(how.column && {viewColumn:how.column})})
 }
 
 function repoOf(v, folder) {
@@ -405,6 +407,37 @@ const move = (v, by) => {
   return show(v, i)
 }
 
+// Where the lines of a copied explanation are read: its repository, and the commits it names.
+async function copied(v, text) {
+  const {window: ui, workspace: ws} = v
+  const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository the explanation is about'}) : ws.workspaceFolders[0]
+  if (!folder) return
+  const repo = repoOf(v, folder), commit = repo && await headOf(repo, {target:recent, text})
+  // Lines from before the change are read at the base commit.
+  const base = repo && await headOf(repo, {text:/\bbase(?: commit)?\W{1,6}([0-9a-f]{7,40})\b/i.exec(text)?.[1].replace(/^/, 'Commit: ') || ''})
+  const known = async ref => { try { return (await repo.getCommit(ref)).hash } catch {} }
+  return {folder, commit, base, main:await known('origin/HEAD') || await known('origin/main') || await known('origin/master')}
+}
+
+// The copied explanation as a page beside the code. It can only ask to open a line it lists or to copy a text it lists.
+async function read(v) {
+  const {window: ui} = v
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  const text = await v.env.clipboard.readText()
+  if (!stepsIn(text).some(([, list]) => list.length)) return ui.showInformationMessage(names.copy)
+  const about = await copied(v, text)
+  if (!about) return
+  const {html, cites, copies} = render(text, {commit:about.commit, nonce:require('node:crypto').randomBytes(16).toString('hex')})
+  const panel = ui.createWebviewPanel('prism.read', 'PRism · ' + (/\S.{0,24}/.exec(recent)?.[0] || 'Explanation'), v.ViewColumn.Beside, {enableScripts:true, localResourceRoots:[], enableFindWidget:true, retainContextWhenHidden:true})
+  panel.webview.onDidReceiveMessage(async message => {
+    const listed = (list, i) => Number.isInteger(i) ? list[i] : undefined
+    const cited = listed(cites, message?.open), copy = listed(copies, message?.copy)
+    if (cited) await openCited(v, about.folder, cited, cited.now ? about.main : cited.old ? about.base : about.commit, {column:panel.viewColumn === v.ViewColumn.One ? v.ViewColumn.Two : v.ViewColumn.One})
+    else if (copy) await v.env.clipboard.writeText(copy)
+  })
+  panel.webview.html = html
+}
+
 async function steps(v) {
   const {window: ui, workspace: ws} = v
   if (!ready(v)) return ui.showInformationMessage(names.trust)
@@ -412,16 +445,13 @@ async function steps(v) {
   // Copying something else in between does not lose the explanation.
   if (!parts.length && !walk) return ui.showInformationMessage(names.copy)
   if (parts.length && walk?.text !== text) {
-    const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository the explanation is about'}) : ws.workspaceFolders[0]
-    if (!folder) return
-    const repo = repoOf(v, folder), commit = repo && await headOf(repo, {target:recent, text})
-    // Lines from before the change are read at the base commit.
-    const base = repo && await headOf(repo, {text:/\bbase(?: commit)?\W{1,6}([0-9a-f]{7,40})\b/i.exec(text)?.[1].replace(/^/, 'Commit: ') || ''})
+    const about = await copied(v, text)
+    if (!about) return
     const does = c => c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/\(\s*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140)
     walk?.bar.dispose()
     const bar = ui.createStatusBarItem(v.StatusBarAlignment.Left)
     Object.assign(bar, {command:'prism.steps', tooltip:'Show all steps'})
-    walk = {text, folder, commit, base, bar, at:0, steps:parts.flatMap(([part, list]) => list.map(c => ({part, cited:c, does:does(c)})))}
+    walk = {text, ...about, bar, at:0, steps:parts.flatMap(([part, list]) => list.map(c => ({part, cited:c, does:does(c)})))}
     await v.commands.executeCommand('setContext', 'prism.walking', true)
   }
   const now = walk, items = []
@@ -447,6 +477,7 @@ exports.activate = context => {
   const skill = require('node:path').join(context.extensionPath, 'skills', 'understand-pr', 'SKILL.md')
   context.subscriptions.push(vscode.commands.registerCommand('prism.explain', node => explain(vscode, node, context.globalState, skill)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.page', node => page(vscode, node)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.read', () => read(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)), {dispose:() => walk?.bar.dispose()})
   context.subscriptions.push(vscode.commands.registerCommand('prism.next', () => move(vscode, 1)), vscode.commands.registerCommand('prism.previous', () => move(vscode, -1)))
   context.subscriptions.push(vscode.window.registerTerminalLinkProvider(links(vscode)), vscode.window.onDidCloseTerminal(t => terminals.delete(t)))
@@ -458,6 +489,7 @@ exports.page = page
 exports.linkTo = linkTo
 exports.links = links
 exports.steps = steps
+exports.read = read
 exports.move = move
 exports.endWalk = endWalk
 exports.stepsIn = stepsIn

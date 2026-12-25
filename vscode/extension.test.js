@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {links,steps,stepsIn,move,endWalk,trace, explain, page, linkTo} = require('./extension')
+const {links,read,steps,stepsIn,move,endWalk,trace, explain, page, linkTo} = require('./extension')
 function mock(picks) {
   const uri = {scheme:'file',path:'src/lib.rs'}
   const node = line => ({name:'handler',uri,selectionRange:{start:{line}}})
@@ -338,4 +338,20 @@ test('an answer from the Claude panel keeps its full paths and opens the head, n
   for(const item of flow){box.selectedItems=[item];await on.accept()}
   assert.deepEqual(v.shown,[['cmd/main.go',39,HEAD,false],['service/src/index.js',50,HEAD,false],['gemini.go',50,BASE,false]])
   await endWalk(v)
+})
+test('the reading view opens listed lines beside itself, copies listed texts, and ignores anything else',async()=>{
+  const v=clone(['src/a.js','src/b.js']);let page
+  v.commits.aaaaaaa=HEAD;v.commits['origin/main']='e'.repeat(40);v.ViewColumn={One:1,Two:2,Beside:-2}
+  v.env={clipboard:{readText:async()=>ANSWER,writeText:async t=>{v.text=t}}}
+  const open=v.window.showTextDocument;v.window.showTextDocument=(d,o)=>{v.column=o.viewColumn;return open(d,o)}
+  v.window.createWebviewPanel=(id,title,column,options)=>page={options,viewColumn:2,webview:{onDidReceiveMessage:f=>page.send=f}}
+  await read(v)
+  assert.deepEqual(page.options.localResourceRoots,[]);assert.match(page.webview.html,/^<!DOCTYPE html>/)
+  await page.send({open:0});assert.deepEqual([v.shown,v.column],[[['src/b.js',4,HEAD,false]],1])
+  await page.send({copy:0});assert.match(v.text,/^Broken/)
+  const once=v.env.clipboard.readText;v.env.clipboard.readText=async()=>ANSWER.replace('src/b.js:4','src/b.js:4 on main');const first=page;await read(v)
+  await page.send({open:0});assert.equal(v.shown.pop()[2],'e'.repeat(40));v.env.clipboard.readText=once;page=first
+  for(const m of [undefined,{},{open:99},{open:'__proto__'},{open:'constructor'},{copy:'length'},{path:'/etc/passwd'}])await page.send(m)
+  assert.equal(v.shown.length,1);assert.match(v.text,/^Broken/)
+  v.env.clipboard.readText=async()=>'hello';page=undefined;await read(v);assert.equal(page,undefined);assert.match(v.said,/no steps/)
 })

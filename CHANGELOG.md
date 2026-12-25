@@ -4,6 +4,8 @@
 
 ### Added
 
+- **PRism: Read a Copied Explanation** shows an answer as a page beside the code: labelled points with buttons to open the code or copy a comment, clickable steps and folded functions. From VS Code extension 0.4.0.
+- Points in `understand-pr` answers are labelled Fix, Ask or Note. In chat panels, arguments are in a table.
 - `understand-pr` says when a change is already merged, checks its points against the main branch as it is now, and takes the title from the merge when no GitHub or GitLab tool is there. From VS Code extension 0.3.9.
 - `understand-pr` runs a small script that lists gaps in a change the same way every time: packages the code or its tests need but no list names, routes missing from a document that lists the others, new functions no test names, and promises added to documents. It reads Git only. From VS Code extension 0.3.8.
 - A [test set](evals/README.md) of nine known pull requests, to score explanations instead of judging them by eye.
