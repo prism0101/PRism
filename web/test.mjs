@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { randomBytes, createPublicKey, verify } from 'node:crypto'
 import handler from './api/auth.mjs'
@@ -13,7 +14,18 @@ async function call(url = '/', cookie = '', method = 'GET', from = origin, body)
   assert.equal(res['Referrer-Policy'],'same-origin')
   return res
 }
-const landing = (await call()).body
+const homepage = await call()
+const landing = homepage.body
+assert.equal(homepage['X-Robots-Tag'], undefined)
+assert.ok(landing.includes('<link rel="canonical" href="' + origin + '/">'))
+assert.ok(landing.includes('href="https://github.com/prism0101/PRism"'))
+assert.equal((await call('/?code=unused'))['X-Robots-Tag'], 'noindex')
+const asset = file => readFileSync(new URL('./public/' + file, import.meta.url), 'utf8')
+const rules = asset('robots.txt')
+assert.match(rules, /^Allow: \/\$/m)
+assert.match(rules, /^Disallow: \/$/m)
+assert.ok(rules.includes('Sitemap: ' + origin + '/sitemap.xml'))
+assert.deepEqual([...asset('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]), [origin + '/'])
 assert.match(landing,/<dialog id="login"[^]*?Continue with GitHub[^]*?<\/dialog>/)
 assert.match(landing,/href="#handoff"/)
 assert.match(landing,/id="trace"/)
@@ -33,6 +45,7 @@ assert.doesNotMatch(landing,/id="(who|level)"/)
 process.env.VERCEL_ENV = 'preview'
 const preview = await call('/api/auth?action=login','','POST')
 assert.equal(preview.statusCode,200)
+assert.equal(preview['X-Robots-Tag'], 'noindex')
 assert.match(preview.body,/This is a preview/)
 assert.match(preview.body,/id="handoff"/)
 assert.doesNotMatch(preview.body,/Continue with GitHub/)
@@ -54,6 +67,7 @@ assert.equal(login.statusCode,303)
 const session=login['Set-Cookie'][1].split(';')[0]
 assert.match(login['Set-Cookie'][1],/HttpOnly; Secure; SameSite=Lax/)
 const page=await call('/',session)
+assert.equal(page['X-Robots-Tag'], 'noindex')
 assert.match(page.body,/@demo/)
 for (const id of ['finder','priority','scope','order','query','refresh']) {
   assert.ok(page.body.includes('id="'+id+'"'))

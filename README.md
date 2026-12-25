@@ -2,30 +2,42 @@
   <img src="docs/assets/prism-banner.svg" width="100%" alt="PRism — Understand. Learn. Verify. Merge.">
 </p>
 
-<h1 align="center">Understanding PRs for humans, not for agents.</h1>
+<h1 align="center">PRism · Open-source pull request review</h1>
+
+<p align="center"><strong>Understanding PRs for humans, not for agents.</strong></p>
 
 <p align="center">
   <a href="https://github.com/prism0101/PRism/actions/workflows/test.yml"><img alt="Tests on main" src="https://github.com/prism0101/PRism/actions/workflows/test.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/prism0101/PRism/releases"><img alt="Latest release including pre-releases" src="https://img.shields.io/github/v/release/prism0101/PRism?include_prereleases&label=release"></a>
   <a href="go.mod"><img alt="Go 1.25 or newer" src="https://img.shields.io/badge/Go-1.25%2B-087F98"></a>
   <a href="LICENSE"><img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-6753AF"></a>
 </p>
 
 <p align="center">
   <a href="https://prism.deepak.live/"><strong>Try the interactive demo</strong></a> ·
-  <a href="#before-you-run-prism">Privacy &amp; trust</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#run-prism-with-docker">Docker</a> ·
   <a href="#example-review">Example review</a> ·
-  <a href="#review-a-github-pull-request">Review a PR</a> ·
-  <a href="docs/reviewer-guide.md#troubleshooting">Troubleshooting</a> ·
-  <a href="docs/architecture.md">Architecture</a> ·
-  <a href="ROADMAP.md">Roadmap</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#before-you-run-prism">Privacy</a> ·
+  <a href="docs/reviewer-guide.md">Reviewer guide</a> ·
+  <a href="#contributing">Contribute</a>
 </p>
 
-Follow one request from its entry point to the changed function and back to the caller. See what each argument carries, how failures propagate and which test would catch a regression.
+PRism helps you review **GitHub pull requests** and **GitLab merge requests**. Follow a request from the route to the changed function, see what happens when it fails, and decide what to test before merging.
 
-**Start in your chat, without a binary.** [Choose your AI tool](#understand-a-pr-in-your-chat), or [explore a real Rust request](https://prism.deepak.live/#trace) without signing in.
+**Could a retry charge a customer twice?** In the [sample payment change](examples/payment-client/change.diff), one call to the payment gateway becomes up to three attempts. If the gateway processes the first charge but returns an error, the loop can submit the same order again. Check whether the gateway deduplicates requests by order ID. Then simulate that error and verify that only one charge settles.
+
+[Read the example review](#example-review) or [trace a real Rust change](https://prism.deepak.live/#trace) in your browser. Neither requires an account.
+
+## Choose how to review
+
+| Where you work | First step |
+| --- | --- |
+| AI chat | [Copy a prompt](https://prism.deepak.live/#chat) and add a sanitized diff. No installation required. |
+| VS Code | [Install the extension](vscode/README.md) and run **PRism: Explain a Pull Request** from the Command Palette. |
+| Terminal | [Build the Go CLI](#quick-start) and try the payment example without an API key. |
+| Local browser | [Run the Docker image](#run-prism-with-docker) and open [localhost:8080](http://localhost:8080). |
+
+[Review a GitHub PR](#review-a-github-pull-request) · [Review a GitLab MR](#review-a-gitlab-merge-request) · [Review a local diff](#review-a-local-change) · [Troubleshooting](docs/reviewer-guide.md#troubleshooting)
 
 <p align="center">
   <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer.gif" width="800" alt="Captioned walkthrough of a PRism review: code before and after, the concept behind it, production risks and a pre-merge checklist"></a>
@@ -369,7 +381,10 @@ The repository also includes entry-point instructions for Copilot and Cursor.
 
 ## Contributing
 
-Try the [first contribution walkthrough](CONTRIBUTING.md), read the [code of conduct](CODE_OF_CONDUCT.md), or [suggest a review improvement](https://github.com/prism0101/PRism/issues/new/choose). Please follow the [security policy](SECURITY.md) for sensitive reports.
+A useful first contribution is a review example. Pick a public pull request, trace one request through it, and [report the first step you couldn’t verify](https://github.com/prism0101/PRism/issues/new/choose). Include the revision, the file or function, and what you expected to happen. Leave out credentials and private code.
+
+- [First contribution walkthrough](CONTRIBUTING.md) · [Open issues](https://github.com/prism0101/PRism/issues) · [Code of conduct](CODE_OF_CONDUCT.md)
+- [Report a security issue privately](SECURITY.md)
 
 See the [architecture](docs/architecture.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md). Human maintainers decide which changes to merge and release.
 
