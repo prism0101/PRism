@@ -305,3 +305,14 @@ test('a copied explanation is walked through at the commit it names',async()=>{
   assert.deepEqual(v.shown.at(-1),['src/b.js',12,HEAD,false]);assert.ok(box.gone)
   v.env.clipboard.readText=async()=>'hello';await steps(v);assert.match(v.said,/Copy the explanation/)
 })
+
+test('an answer from the Claude panel keeps its full paths and opens the head, not the merge commit',async()=>{
+  const v=clone(['cmd/main.go','service/src/index.js','gemini.go']),on={},BASE='c'.repeat(40);let box
+  Object.assign(v.commits,{f7d3c95:'d'.repeat(40),'61101c9':BASE,dad2720:HEAD})
+  v.env={clipboard:{readText:async()=>'## The flow\n1  run   main.go:39  parse\nThen ([index.js:112](service/src/index.js#L112)). Before, it failed ([gemini.go:149 at base](gemini.go#L149)).\n## Each changed function\n**`run`** ([main.go:39](cmd/main.go#L39))\nMerged as merge commit `f7d3c95`. I compared base `61101c9` with head `dad2720`.'}}
+  v.window.createQuickPick=()=>box={show(){},hide(){},onDidChangeActive(){},onDidAccept:f=>on.accept=f,onDidHide(){}}
+  await steps(v)
+  const flow=box.items.filter(i=>i.cited).slice(0,3)
+  for(const item of flow){box.selectedItems=[item];await on.accept()}
+  assert.deepEqual(v.shown,[['cmd/main.go',39,HEAD,false],['service/src/index.js',50,HEAD,false],['gemini.go',50,BASE,false]])
+})
