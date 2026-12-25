@@ -18,7 +18,6 @@ const (
 	maxModelRisks     = 5
 	maxModelTradeOffs = 3
 	maxModelConcepts  = 3
-	maxModelTerms     = 8
 	maxModelText      = 1000
 	modelTimeout      = 5 * time.Minute // includes the provider's retries
 )
@@ -27,7 +26,6 @@ const (
 type ModelRequest struct {
 	BaseSHA, HeadSHA, Title, Body string
 	Files                         []*DiffFile
-	Level                         string // one of Levels
 	// Reuse means that Risks and Findings, from an earlier review of this revision, are settled: the
 	// model may only reword them, as {"n": position from 1, and the texts}. It cannot add or drop any.
 	Reuse    bool
@@ -38,8 +36,7 @@ type ModelRequest struct {
 // Model is the provider boundary. Its output is untrusted: it is kept only where it matches the
 // reviewed diff. Analyze returns a JSON object and must honor ctx and bound its cost and retries:
 //
-//	{"head_sha": str, "level": str?, "summary": str?,
-//	 "terms": [{"term", "meaning"}]?,
+//	{"head_sha": str, "summary": str?,
 //	 "walkthrough": [{"path", "start_line", "end_line", "title", "explanation", "why_it_matters"}]?,
 //	 "trade_offs": [{"choice", "benefit", "cost", "alternative"}]?,
 //	 "learning": [{"concept", "explanation", "trade_off"}]?,
@@ -48,7 +45,7 @@ type ModelRequest struct {
 //	               "title", "failure_scenario", "impact", "suggestion"}]?}
 //
 // Line numbers are those of the head revision. A step cites a range and the core copies the code
-// from the diff; "level" is the reader it was written for, intermediate if absent. 0 for both lines means that there is no code to show, as in a deleted file.
+// from the diff. 0 for both lines means that there is no code to show, as in a deleted file.
 type Model interface {
 	Name() string
 	Analyze(ctx context.Context, req ModelRequest) (ModelReply, error)
@@ -91,9 +88,7 @@ type modelFinding struct {
 type modelResult struct {
 	name        string
 	answeredBy  string // set once a usable reply arrived
-	level       string // what the reply was written for, if known
 	summary     string
-	terms       []Term
 	walkthrough []Step
 	tradeOffs   []TradeOff
 	learning    []Concept
@@ -104,7 +99,7 @@ type modelResult struct {
 
 // newModelResult has empty lists rather than nil ones, so JSON shows [] and not null.
 func newModelResult() modelResult {
-	return modelResult{terms: []Term{}, walkthrough: []Step{}, tradeOffs: []TradeOff{}, learning: []Concept{}, risks: []Risk{}}
+	return modelResult{walkthrough: []Step{}, tradeOffs: []TradeOff{}, learning: []Concept{}, risks: []Risk{}}
 }
 
 type location struct {
@@ -176,14 +171,6 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 			problem("Only the first %d of the model's %s were considered.", limit, noun)
 		}
 	}
-	res.level = Intermediate
-	section("level", &res.level)
-	if !slices.Contains(Levels, res.level) {
-		problem("The model response names an unknown experience level.")
-		res.level = ""
-	} else if res.level != req.Level {
-		problem("The explanations were written for the %s level, not the requested %s level.", res.level, req.Level)
-	}
 	var summary string
 	section("summary", &summary)
 	res.summary = cleanModelText(summary)
@@ -193,14 +180,6 @@ func runModel(ctx context.Context, model Model, req ModelRequest) modelResult {
 	for _, f := range req.Files {
 		byPath[f.Path()] = f
 	}
-	each("terms", "term(s)", maxModelTerms, func(raw json.RawMessage) bool {
-		var t Term
-		if json.Unmarshal(raw, &t) != nil || !cleanAll(&t.Term, &t.Meaning) {
-			return false
-		}
-		res.terms = append(res.terms, t)
-		return true
-	})
 	each("walkthrough", "walkthrough step(s)", maxModelSteps, func(raw json.RawMessage) bool {
 		var w struct {
 			Path, Title, Explanation string

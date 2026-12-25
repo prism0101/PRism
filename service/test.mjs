@@ -21,7 +21,7 @@ async function internet(request) {
     if (hold) await hold
     if (claude !== 200) return Response.json({ type: 'error', error: { type: 'authentication_error', message: 'SECRET DETAIL' } }, { status: claude })
     const answer = JSON.parse(readFileSync(example + 'model-response.json', 'utf8'))
-    delete answer.head_sha; delete answer.level
+    delete answer.head_sha
     const events = [
       { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-test', content: [], stop_reason: null, usage: { input_tokens: 900, output_tokens: 1 } } },
       { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
@@ -70,7 +70,7 @@ const finish = async (call, owner, id) => {
   for (let i = 0; i < 100; i++) { const r = await call('read', owner, { id }); if (['done', 'failed'].includes(r.state)) return r; await new Promise(r => setTimeout(r, 100)) }
   assert.fail('review did not finish')
 }
-const pr = (n, repo = 'shop') => ({ url: `https://github.com/acme/${repo}/pull/${n}`, level: 'beginner' })
+const pr = (n, repo = 'shop') => ({ url: `https://github.com/acme/${repo}/pull/${n}` })
 
 const mf = service({ ANTHROPIC_API_KEY: 'claude-fixture' }), call = caller(mf)
 const plain = service({}), callPlain = caller(plain)
@@ -83,7 +83,7 @@ try {
   assert.equal((await call('list', 'github:1', {}, { body: '{"action":"list","owner":"github:2"}' })).status, 403)
   assert.equal((await call('constructor', 'github:1')).status, 400)
   for (const url of ['https://example.com/a/b/pull/1', 'https://github.com/a/../pull/1', 'https://github.com/a/b/pull/0', 'https://gitlab.com/a/../-/merge_requests/1', 'https://gitlab.com/a/b/-/issues/1', 'https://git.example/a/b/-/merge_requests/1', '--model', 7])
-    assert.equal((await call('submit', 'github:1', { url, level: 'beginner' })).status, 400)
+    assert.equal((await call('submit', 'github:1', { url })).status, 400)
   assert.equal(seen.length, 0)
 
   // A full review, with one held open to prove a second person can wait for the same result.
@@ -101,7 +101,6 @@ try {
   assert.equal(done.state, 'done', done.error)
   assert.equal(done.stage, '')
   assert.equal(done.report.explained_by, 'claude-test')
-  assert.equal(done.report.level, 'beginner')
   assert.ok(done.report.walkthrough[0].explanation && done.report.walkthrough[0].code)
   assert.equal(seen.filter(r => r.host === 'api.anthropic.com').length, 1)
   for (const r of seen) {
@@ -152,15 +151,13 @@ try {
   assert.ok(!JSON.stringify(seen).includes('claude-fixture'))
 
   // The daily limit is four, and this service has used one. GitLab is read without the GitHub token.
-  const lab = n => ({ url: `https://gitlab.com/acme/web/shop/-/merge_requests/${n}/diffs?tab=x`, level: 'beginner' })
+  const lab = n => ({ url: `https://gitlab.com/acme/web/shop/-/merge_requests/${n}/diffs?tab=x` })
   const merge = await finish(callGoogle, 'gitlab:7', (await callGoogle('submit', 'gitlab:7', lab(9))).id)
   assert.equal(merge.url, 'https://gitlab.com/acme/web/shop/-/merge_requests/9')
   assert.deepEqual([merge.report.title, merge.report.checks.map(c => c.name + ' ' + c.status)], [meta.title, ['GitLab pipeline passed', 'unit passed']])
   assert.match((await finish(callGoogle, 'gitlab:7', (await callGoogle('submit', 'gitlab:7', lab(8))).id)).error, /could not read/)
 
-  // A second review of the same pull request looks again, instead of repeating the first one's risks.
-  const second = await finish(callGoogle, 'github:2', (await callGoogle('submit', 'github:2', { ...pr(1), level: 'expert' })).id)
-  assert.ok(second.report.risks.length > 1)
-  assert.ok(seen.filter(s => s.host === 'generativelanguage.googleapis.com').every(s => !s.body.includes('<earlier>')))
+  // A page from before levels were removed still sends one. It changes nothing.
+  assert.equal((await callGoogle('submit', 'github:2', { ...pr(1), level: 'expert' })).id, other.id)
   console.log('Hosted review checks passed')
 } finally { await Promise.all([mf.dispose(), plain.dispose(), google.dispose()]) }

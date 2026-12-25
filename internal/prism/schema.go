@@ -10,7 +10,7 @@ import (
 )
 
 // SchemaVersion must change whenever the JSON output changes shape.
-const SchemaVersion = "0.5"
+const SchemaVersion = "0.6"
 
 // Recommendation statuses.
 const (
@@ -95,12 +95,6 @@ type TradeOff struct {
 	Alternative string `json:"alternative"`
 }
 
-// Term is a technical word from the explanations, for readers who are new to it.
-type Term struct {
-	Term    string `json:"term"`
-	Meaning string `json:"meaning"`
-}
-
 // Concept is an engineering idea the reader needs for this change.
 type Concept struct {
 	Name        string `json:"concept"`
@@ -141,9 +135,7 @@ type Review struct {
 	Title            string          `json:"title"`
 	StatedIntent     *string         `json:"stated_intent"`
 	ExplainedBy      *string         `json:"explained_by"` // the model that answered, if one did
-	Level            *string         `json:"level"`        // the reader the explanations were written for
 	InferredSummary  *string         `json:"inferred_summary"`
-	Terms            []Term          `json:"terms"`         // from the model, not verified
 	DiffComplete     *bool           `json:"diff_complete"` // nil: no changed-file list to check against
 	Files            []FileChange    `json:"files"`
 	Walkthrough      []Step          `json:"walkthrough"` // in reading order

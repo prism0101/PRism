@@ -101,7 +101,6 @@ func answers(listen string, fail func(error) int) int {
 type job struct {
 	ID             string          `json:"id"`
 	URL            string          `json:"url"`
-	Level          string          `json:"level"`
 	State          string          `json:"state"` // queued, running, done or failed
 	Stage          string          `json:"stage"`
 	Title          string          `json:"title"`
@@ -247,7 +246,7 @@ func (d *desk) queue(j *job) (int, any) {
 			}
 		}
 	}
-	j.ID, j.Level, j.State, j.Explains, j.Created = rand.Text(), prism.Intermediate, "queued", d.explains(), time.Now().UnixMilli()
+	j.ID, j.State, j.Explains, j.Created = rand.Text(), "queued", d.explains(), time.Now().UnixMilli()
 	d.jobs = append(d.jobs, j)
 	go d.work(j)
 	return http.StatusAccepted, map[string]string{"id": j.ID}
@@ -294,14 +293,14 @@ func (d *desk) work(j *job) {
 	}))
 	code := 0
 	if j.LocalFile {
-		review := prism.Build(d.ctx, j.files, explainer(d.model, claude.DefaultEffort, watch), j.Level)
+		review := prism.Build(d.ctx, j.files, explainer(d.model, claude.DefaultEffort, watch))
 		if len(review.Files) == 0 {
 			fmt.Fprintln(watch, "prism-review: no changed files were found; use the output of git diff")
 			code = 2
 		}
 		json.NewEncoder(&out).Encode(review)
 	} else {
-		args := []string{"--format", "json", "--level", j.Level}
+		args := []string{"--format", "json"}
 		if d.model != "" {
 			args = append(args, "--model", d.model)
 		}

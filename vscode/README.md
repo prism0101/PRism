@@ -22,7 +22,7 @@ No PRism account, no extra API key, nothing else to install.
 | **Before you approve** | What matters most, first: risks, docs the code does not live up to, missing tests |
 | **The flow** | Numbered steps from the route, command or job to the changed code and back |
 | **Watch it run** | One example input, before and after the change |
-| **Each changed function** | What it is for, where its arguments come from, how it can fail |
+| **Each changed function** | What it is for, every argument and where it comes from, how it can fail |
 | **Ask next** | Reply `A`, `B` or `C`, a step number, or your own question |
 
 Stop after the second part on an easy change, or read on when you need to understand it. Here is the first point of an answer about [Flask #5637](https://github.com/pallets/flask/pull/5637), which adds a list of trusted hosts:
@@ -59,7 +59,7 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 ## Trace callers from the cursor
 
 1. Check out the pull request, or use an existing checkout, and open a changed file from disk. Diff views, remote workspaces and untrusted folders are not supported. Use an isolated checkout for unfamiliar changes: language servers can run build scripts.
-2. Enable the language extension for that repository, for example rust-analyzer for Rust, and wait for it to finish indexing. Place the cursor on a changed function and run **PRism: Trace Request from Cursor**.
+2. Enable the language extension for that repository, for example rust-analyzer for Rust, and wait for it to finish indexing. Place the cursor anywhere in a changed function and run **PRism: Trace Request from Cursor**.
 3. **Follow a caller** goes toward the route. The list can be incomplete: in our trials rust-analyzer missed production callers in two of three pull requests and showed only tests. Use **Search for this name** before deciding that nothing else calls it.
 4. **Follow a call** moves into an implementation. **Go to definition** and **Inspect type and documentation** help with one symbol. Esc ends the trace. Changing direction from an earlier location replaces that side of the path.
 5. **Preview chat prompt** shows a prompt with the locations you visited. It is copied only after you confirm.

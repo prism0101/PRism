@@ -240,7 +240,7 @@ For a finished report, see the [Redis caching example](examples/product-cache/re
 
 ### Detail by default
 
-The chat skill follows the request end to end where the source supports it. Use `--brief` to shorten its answer. The optional Go CLI works from the supplied diff and includes available learning notes in Markdown by default. `--detail=false` omits those notes. It cannot infer a full call graph from a diff alone. Existing `--level` and `--learn` options remain for compatibility. JSON output is unchanged.
+The chat skill follows the request end to end where the source supports it. Use `--brief` to shorten its answer. The optional Go CLI works from the supplied diff and includes available learning notes in Markdown by default. `--detail=false` omits those notes. It cannot infer a full call graph from a diff alone. The older `--learn` option still works.
 
 ## Review a GitHub pull request
 

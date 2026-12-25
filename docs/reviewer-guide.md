@@ -145,7 +145,6 @@ This sends the PR title, description and diff to the provider after best-effort 
 | Advisory recommendation | Use it to prioritize review, not as an approval or policy gate. |
 | What changed and code walkthrough | Compare stated intent with actual behavior. Trace the changed paths and symbols in the source. Model explanations are inference, not proof. |
 | Findings | For each finding, check the quoted line and SHA in the PR, reproduce the failure scenario if appropriate, assess impact, and decide whether the suggested next step is justified. |
-| Terms used in this review | Shown when the explanations include them, usually at the beginner level. The meanings come from the model, so check any you rely on. |
 | What could go wrong in production | These are scenarios to check, not confirmed defects, and they do not change the recommendation. Investigate affected callers, contracts, dependencies, rollout/rollback, data compatibility and failure modes as applicable. PRism does not inspect those systems itself. |
 | Before merging and verification | Work through the checklist. Check CI on the reviewed head, missing tests, and gaps. Do not substitute the report for security scans or appropriate testing. |
 | What you can learn | Shown with `--learn`. Understand why a pattern matters, trade-offs and alternatives. Keep optional learning separate from required changes. |
@@ -191,8 +190,7 @@ Run `./prism-review --help` for the flags supported by your build. Supply exactl
 | Flag | Behavior |
 | --- | --- |
 | `--learn` | Add learning notes to Markdown. Before-and-after code always shows. JSON includes both by default. |
-| `--level LEVEL` | Who a live model explains to: `beginner`, `intermediate` (default) or `expert`. `beginner` also turns on `--learn`. It changes how things are explained; PRism asks for the same risks and findings at every level. A saved response keeps the level it was written for. |
-| `--same-risks-as FILE` | Keep the risks and findings of an earlier `--format json` review of the same commit, and only reword them for this `--level`. Needs a model. `-` reads standard input. |
+| `--same-risks-as FILE` | Keep the risks and findings of an earlier `--format json` review of the same commit, and only reword them. Needs a model. `-` reads standard input. |
 | `--format markdown` or `--format json` | Choose human-readable Markdown (default) or versioned JSON. Treat strings as untrusted when displaying them. |
 | `--expect-head SHA` | Compare the supplied SHA with the metadata before reviewing. |
 | `--model-response FILE` | Replay a local response. Try [the synthetic example](../README.md#example-review). |

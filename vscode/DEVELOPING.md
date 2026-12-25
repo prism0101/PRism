@@ -28,6 +28,6 @@ If the `code` command is missing, use **Extensions: Install from VSIX...** in th
 
 ## Test it
 
-Run `node --test vscode/extension.test.js` from PRism's root. The explain and review page commands were also clicked through in VS Code 1.151 on Linux, with stand-ins for GitHub's list and Claude's panel. A full explanation has been run on Windows with version 0.3.0. Tracing from the cursor has only been tested against a simulated editor.
+Run `node --test vscode/extension.test.js` from PRism's root. The explain and review page commands were also clicked through in VS Code 1.151 on Linux, with stand-ins for GitHub's list and Claude's panel. A full explanation has been run on Windows with version 0.3.0. Tracing was run in VS Code on Linux with the Go extension on [Cobra #2044](https://github.com/spf13/cobra/pull/2044) and with rust-analyzer on [axum #3465](https://github.com/tokio-rs/axum/pull/3465), with the cursor on a function name and inside a body. The callers it listed matched a text search. Other languages, and tracing on Windows or macOS, have not been tried.
 
 For manual QA, try an unfamiliar PR before reading the author's explanation. Record the first incorrect or missing hop, the source line that corrects it and whether you could predict a test outcome. Remove private details before sharing feedback.

@@ -23,7 +23,7 @@ var pr = prism.PullRequest{
 	Diff: "diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n@@ -7,2 +7,2 @@\n ctx\n-old\n+password = \"hunter2hunter2\"\n@@ -20 +20 @@\n-x\n+total = a / b\n",
 }
 
-const good = `{"summary":"S","terms":[],"walkthrough":[{"path":"a.py","start_line":20,"end_line":20,"title":"W","explanation":"E","why_it_matters":"M"}],
+const good = `{"summary":"S","walkthrough":[{"path":"a.py","start_line":20,"end_line":20,"title":"W","explanation":"E","why_it_matters":"M"}],
 "trade_offs":[],"learning":[],"risks":[],"findings":[{"path":"a.py","line":20,"quote":"total = a / b","category":"correctness","severity":"high","confidence":"low",
 "title":"Division by zero","failure_scenario":"b is 0","impact":"crash","suggestion":"check b"}]}`
 
@@ -55,7 +55,7 @@ func TestReviewThroughTheAPI(t *testing.T) {
 		}
 		fmt.Fprint(w, reply("STOP", "gemini-answered", good))
 	})
-	r := prism.Build(context.Background(), pr, m, "")
+	r := prism.Build(context.Background(), pr, m)
 	if r.InferredSummary == nil || *r.InferredSummary != "S" || r.ExplainedBy == nil || *r.ExplainedBy != "gemini-answered" || len(r.Walkthrough) != 1 || r.Walkthrough[0].Code == nil || len(r.Findings) != 2 {
 		t.Errorf("%+v", r)
 	}
@@ -112,7 +112,7 @@ func TestFailuresGiveSafeReasons(t *testing.T) {
 				w.WriteHeader(tc.status)
 				fmt.Fprint(w, tc.body)
 			})
-			out := prism.Markdown(prism.Build(context.Background(), pr, m, ""), true)
+			out := prism.Markdown(prism.Build(context.Background(), pr, m), true)
 			want := 1
 			if tc.status == 429 {
 				want = maxAttempts

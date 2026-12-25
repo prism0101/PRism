@@ -73,7 +73,7 @@ Look the same way at anything that this change makes shared, cached, global or r
 
 ## 3. Explain
 
-Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked or what you could not read; that goes at the end. Aim for about 700 words in full detail and 250 with `--brief`, and never exceed 900. These are the most each part may take, not targets:
+Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked or what you could not read; that goes at the end. With `--brief`, aim for 300 words. In full detail the reader wants to understand the code end to end, so "Each changed function" has no limit: it grows with the change. Keep the other parts short. These are the most they may take, not targets:
 
 | Part | Most words |
 |---|---|
@@ -81,12 +81,11 @@ Use this order. Leave out a part that has nothing to say. Start with "In one lin
 | Before you approve | 230 |
 | The flow | 12 steps |
 | Watch it run | 120 |
-| Each changed function | 220 in total |
 | Why it was done this way | 70 |
 
 The reader may stop after "Before you approve" and must then know what matters most. The parts after it are for those who read on. They explain; they do not repeat its points.
 
-If the change has several separate behaviors, explain the most important one and list the others in one line each with `file:line`. Write each fact once, in the part where it matters most. Before sending, cut whatever does not help the reader decide. The answer may be read in a narrow terminal: keep lines in code blocks under 76 characters, because longer ones are cut off, and use a table only when every cell is a few words.
+If the change has several separate behaviors, show the flow and example of the most important one, and name the others in one line each. Write each fact once, in the part where it matters most. Before sending, cut repetition, never an argument or a failure. The answer may be read in a narrow terminal: keep lines in code blocks under 76 characters, because longer ones are cut off, and use a table only when every cell is a few words.
 
 **In one line.** What a user or caller can do now that they could not before, or what no longer happens.
 
@@ -101,12 +100,12 @@ Then always add these two lines:
 
 **Watch it run.** Pick one concrete input with safe example values and follow it through the numbered steps, before and after the change, step by step. Choose the input whose result changes. Distinguish illustrative values from observed values at each step (`allow_any_scope = true`), not a description of it. Then name one similar input whose result does not change, and why.
 
-**Each changed function.** In flow order, not file order. Give an entry to at most four, the ones that decide something. Name the rest in one closing line with `file:line`: functions that only pass a value along, wrappers and tests. For each entry:
+**Each changed function.** In flow order, not file order. Give every changed or new function an entry, methods, handlers and queries included. One that only passes a value along gets a single line that says so. List tests and generated code in one closing line with `file:line`. If more than twelve functions changed, explain the twelve that matter most, list the others by name with `file:line`, and offer to explain any of them. For each entry:
 - what it is for, in one sentence;
-- each argument: what it is, who supplies it, and whether it can be trusted (a value from a request is not);
+- every argument, one by one: its name, what it holds, who supplies it, and whether it can be trusted (a value from a request is not). Include a receiver or `self` when the function reads or changes it;
 - what it returns, and each way it can fail;
 - what changed, quoting the few lines that matter, and why it was needed;
-- a language feature only if the reader would misread the changed line without it, in one sentence.
+- any language feature that a competent developer from another language would stumble on, in one sentence where it appears. Do not explain the basics.
 
 **Why it was done this way.** Cite the author’s reason only when provided. Then your own inference, labelled as inference. Name one realistic alternative and what it would cost.
 

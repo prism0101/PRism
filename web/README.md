@@ -61,7 +61,7 @@ The workspace uses one explanation without a reader selector. Sample checks rese
 
 ## Hosted reviews
 
-The Review button sends the pull request link, the fixed legacy service value `intermediate`, and the visitor's service and account ID to the [review service](../service/README.md). Set `REVIEWS_URL` to use another address. The link to run PRism on your computer only builds a command in the browser.
+The Review button sends the pull request link, a fixed `level` value that older versions of the service require and newer ones ignore, and the visitor's service and account ID to the [review service](../service/README.md). Set `REVIEWS_URL` to use another address. The link to run PRism on your computer only builds a command in the browser.
 
 ## Find reviews in the workspace
 

@@ -12,7 +12,7 @@ Product data is now read from a cache first. The database is queried only when t
 
 **The author says:** Cache product lookups in Redis to take load off the database.
 
-*Explanations are by `recorded` at the intermediate level, from this diff alone. They are not verified. Code excerpts are copied from the diff.*
+*Explanations are by `recorded`, from this diff alone. They are not verified. Code excerpts are copied from the diff.*
 
 ## Code walkthrough
 
