@@ -146,7 +146,7 @@ function fullPrompt(ask, what, skill) {
   } catch { return ask }
 }
 
-const names = {trust:'Open a trusted clone of the repository first.', change:'Use letters, numbers, spaces and . / : # @ + = , ? ~ - _'}
+const names = {copy:'There are no steps in what you copied. Copy a whole explanation, with lines such as src/cart.py:42, then run this again.', trust:'Open a trusted clone of the repository first.', change:'Use letters, numbers, spaces and . / : # @ + = , ? ~ - _'}
 
 const ready = v => v.workspace.isTrusted && v.workspace.workspaceFolders?.length
 const git = (v, folder) => {
@@ -336,6 +336,7 @@ async function openCited(v, folder, {path, line}, commit, how = {}) {
   const old = commit && repo.state.HEAD?.commit !== commit
   if (!commit) ui.setStatusBarMessage('PRism: this is your checked-out copy. Its lines can differ from the pull request.', 8000)
   const doc = await ws.openTextDocument(old ? api.toGitUri(file, commit) : file)
+  if (how.current && !how.current()) return
   const at = doc.lineAt(Math.min(Math.max(line, 1), doc.lineCount) - 1).range
   await ui.showTextDocument(doc, {selection:at, preview:true, preserveFocus:!!how.preview})
 }
@@ -382,25 +383,63 @@ function stepsIn(text) {
   return [...parts].sort(([a], [b]) => (b === 'The flow') - (a === 'The flow')).map(([name, list]) => [name, list.map(c => ({...c, path:full.get(c.path) || c.path}))])
 }
 
+let walk // the explanation being walked through: its steps, and which one is shown
+async function show(v, i, preview) {
+  const now = walk, step = now?.steps[i]
+  if (!step) return
+  now.at = i
+  now.bar.text = '$(list-ordered) PRism ' + (i + 1) + '/' + now.steps.length + ' ' + step.does.slice(0, 60)
+  now.bar.show()
+  // Moving on before a slow file is ready must not bring that file back.
+  await openCited(v, now.folder, step.cited, step.cited.old ? now.base : now.commit, {preview, current:() => walk === now && now.at === i})
+}
+function endWalk(v) {
+  walk?.bar.dispose()
+  walk = undefined
+  return v.commands.executeCommand('setContext', 'prism.walking', false)
+}
+const move = (v, by) => {
+  if (!walk) return v.window.showInformationMessage(names.copy)
+  const i = walk.at + by
+  if (!walk.steps[i]) return void v.window.setStatusBarMessage('PRism: this is the ' + (by > 0 ? 'last' : 'first') + ' step.', 3000)
+  return show(v, i)
+}
+
 async function steps(v) {
   const {window: ui, workspace: ws} = v
   if (!ready(v)) return ui.showInformationMessage(names.trust)
-  const text = await v.env.clipboard.readText(), parts = stepsIn(text)
-  if (!parts.length) return ui.showInformationMessage('Copy the explanation from your chat first, then run this again.')
-  const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository the explanation is about'}) : ws.workspaceFolders[0]
-  if (!folder) return
-  const repo = repoOf(v, folder), commit = repo && await headOf(repo, {target:recent, text})
-  // Lines from before the change are read at the base commit.
-  const base = repo && await headOf(repo, {text:/\bbase(?: commit)?\W{1,6}([0-9a-f]{7,40})\b/i.exec(text)?.[1].replace(/^/, 'Commit: ') || ''})
-  const at = c => c.old ? base : commit
-  const items = parts.filter(([, list]) => list.length).flatMap(([name, list]) => [{label:name, kind:v.QuickPickItemKind.Separator},
-    ...list.map(c => ({label:c.path.split('/').pop() + ':' + c.line, description:c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/\(\s*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140), cited:c}))])
+  const text = await v.env.clipboard.readText(), parts = stepsIn(text).filter(([, list]) => list.length)
+  // Copying something else in between does not lose the explanation.
+  if (!parts.length && !walk) return ui.showInformationMessage(names.copy)
+  if (parts.length && walk?.text !== text) {
+    const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository the explanation is about'}) : ws.workspaceFolders[0]
+    if (!folder) return
+    const repo = repoOf(v, folder), commit = repo && await headOf(repo, {target:recent, text})
+    // Lines from before the change are read at the base commit.
+    const base = repo && await headOf(repo, {text:/\bbase(?: commit)?\W{1,6}([0-9a-f]{7,40})\b/i.exec(text)?.[1].replace(/^/, 'Commit: ') || ''})
+    const does = c => c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/\(\s*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140)
+    walk?.bar.dispose()
+    const bar = ui.createStatusBarItem(v.StatusBarAlignment.Left)
+    Object.assign(bar, {command:'prism.steps', tooltip:'Show all steps'})
+    walk = {text, folder, commit, base, bar, at:0, steps:parts.flatMap(([part, list]) => list.map(c => ({part, cited:c, does:does(c)})))}
+    await v.commands.executeCommand('setContext', 'prism.walking', true)
+  }
+  const now = walk, items = []
+  now.steps.forEach((s, i) => {
+    if (s.part !== now.steps[i - 1]?.part) items.push({label:s.part, kind:v.QuickPickItemKind.Separator})
+    items.push({label:s.cited.path.split('/').pop() + ':' + s.cited.line, description:s.does, i})
+  })
   const box = ui.createQuickPick()
-  Object.assign(box, {title:'PRism · Walk through the steps' + (commit ? ' at ' + commit.slice(0, 7) : ''), placeholder:'Up and down show each line. Enter stays there, Esc closes', items, matchOnDescription:true})
-  box.onDidChangeActive(([item]) => { if (item?.cited) openCited(v, folder, item.cited, at(item.cited), {preview:true}).catch(() => {}) })
-  box.onDidAccept(async () => { const [item] = box.selectedItems; box.hide(); if (item?.cited) await openCited(v, folder, item.cited, at(item.cited)) })
-  box.onDidHide(() => box.dispose())
+  let kept = false
+  Object.assign(box, {title:'PRism · Walk through the steps' + (now.commit ? ' at ' + now.commit.slice(0, 7) : ''), items, matchOnDescription:true, ignoreFocusOut:true,
+    placeholder:'Up and down show each line. Enter hides this list and keeps the arrows above the code', buttons:[{iconPath:new v.ThemeIcon('close'), tooltip:'Stop'}]})
+  box.activeItems = items.filter(item => item.i === now.at)
+  box.onDidChangeActive(([item]) => { if (item?.i !== undefined) show(v, item.i, true).catch(() => {}) })
+  box.onDidAccept(async () => { const [item] = box.selectedItems; kept = true; box.hide(); if (item?.i !== undefined) await show(v, item.i) })
+  box.onDidTriggerButton(() => box.hide())
+  box.onDidHide(() => { box.dispose(); if (!kept && walk === now) endWalk(v) })
   box.show()
+  await show(v, now.at, true) // the list does not report the step it opens on
 }
 
 exports.activate = context => {
@@ -408,7 +447,8 @@ exports.activate = context => {
   const skill = require('node:path').join(context.extensionPath, 'skills', 'understand-pr', 'SKILL.md')
   context.subscriptions.push(vscode.commands.registerCommand('prism.explain', node => explain(vscode, node, context.globalState, skill)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.page', node => page(vscode, node)))
-  context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)), {dispose:() => walk?.bar.dispose()})
+  context.subscriptions.push(vscode.commands.registerCommand('prism.next', () => move(vscode, 1)), vscode.commands.registerCommand('prism.previous', () => move(vscode, -1)))
   context.subscriptions.push(vscode.window.registerTerminalLinkProvider(links(vscode)), vscode.window.onDidCloseTerminal(t => terminals.delete(t)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.trace', () => trace(vscode)))
 }
@@ -418,4 +458,6 @@ exports.page = page
 exports.linkTo = linkTo
 exports.links = links
 exports.steps = steps
+exports.move = move
+exports.endWalk = endWalk
 exports.stepsIn = stepsIn

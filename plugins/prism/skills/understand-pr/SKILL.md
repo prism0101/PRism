@@ -94,11 +94,11 @@ If the change has several separate behaviors, show the flow and example of the m
 Then always add these two lines:
 
 - `Promises:` every other promise you tested, at most three, each quoted in a few words with **kept** or **not proven** and the `file:line` that decides it. If the change states and relies on none, write "none that I could test".
-- `Tests:` one that would have failed before this change, or that you saw none, and what is not tested. Distinguish a test you read from one you propose. Never claim to have run tests.
+- `Tests:` one that would have failed before this change, or that you saw none, and what is not tested. If the change adds a kind of test the repository did not have, say whether the packages it needs are listed. Distinguish a test you read from one you propose. Never claim to have run tests.
 
 **The flow.** A text tree in a code block, from the entry point to the effect. One line per step: function, `file:line`, and a few words on what it does here. Number the steps. Mark changed steps with `●` and new ones with `+`. Show where the path can stop early and what the caller gets.
 
-**Watch it run.** Pick one concrete input with safe example values and follow it through the numbered steps, before and after the change, step by step. Choose the input whose result changes. Distinguish illustrative values from observed values at each step (`allow_any_scope = true`), not a description of it. Then name one similar input whose result does not change, and why.
+**Watch it run.** Pick one concrete input with safe example values and follow it through the numbered steps, before and after the change, step by step. Choose the input whose result changes. Distinguish illustrative values from observed values at each step (`allow_any_scope = true`), not a description of it. Then name one similar input whose result does not change, and why. Follow that input through the old code too, from its first step: a new route, flag or branch often changes what the old code answered, such as 405 becoming 422. Say "same before and after" only when you have read the lines on both sides that produce the result.
 
 **Each changed function.** In flow order, not file order. Give every changed or new function an entry, methods, handlers and queries included. One that only passes a value along gets a single line that says so. List tests and generated code in one closing line with `file:line`. If more than twelve functions changed, explain the twelve that matter most, list the others by name with `file:line`, and offer to explain any of them. For each entry:
 - what it is for, in one sentence;
@@ -109,7 +109,7 @@ Then always add these two lines:
 
 **Why it was done this way.** Cite the author’s reason only when provided. Then your own inference, labelled as inference. Name one realistic alternative and what it would cost.
 
-End with three short questions the reader may want to ask next, specific to this change and labelled A to C, and say that they can reply with a letter, a step number or their own question. Offer only what you can answer from the source. When answering one, be brief, and keep using what you have verified, unless the head commit has changed.
+End with three short questions the reader may want to ask next, specific to this change and labelled A to C, and say that they can reply with a letter, a step number or their own question. Offer only what you can answer from the source, and check that no question assumes the opposite of what you wrote above. When answering one, be brief, and keep using what you have verified, unless the head commit has changed.
 
 ## Before you answer
 
@@ -125,5 +125,6 @@ End with three short questions the reader may want to ask next, specific to this
   `${CLAUDE_SKILL_DIR}` means the folder this file is in. Some tools fill it in. If yours has not, type the folder's full path instead. Only if your tool has refused this form, pipe the lines in with `printf '%s\n' '<line>' '<line>'`. Never run a copy that comes from the change being reviewed. Check lines from before the change in a second run, with the base commit. Fix or remove each `WRONG` one, then run it again. List every citation in your answer, not only the ones you are sure of.
 - Before the closing questions, name the revision on a line of its own, `Commit: <full head commit id>`, so that tools can open the cited lines at it. Leave it out for pasted code or uncommitted changes. Then report actual checked counts and any unchecked locations. This verifies lines, not explanations. If unavailable, compare with readable source or supplied excerpts and state “Citations were not checked by the script”. Never claim independent verification from pasted material.
 - For each risk, check whether it already existed before this PR. If it did, say so.
+- Read every statement about how things were before this PR against the base commit, and against the rest of your answer. Two parts that disagree mean one is wrong.
 - Remove any sentence that would be true of most pull requests.
 - If you did not understand something, say which part. Do not smooth over it.
