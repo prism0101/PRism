@@ -4,7 +4,7 @@ Type a PR number. Get the path a request takes through the change, what each cha
 
 ![Typing a pull request number in VS Code, choosing a tool, and reading the explanation in Claude Code](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-demo.gif)
 
-*A real run on [PRism #21](https://github.com/prism0101/PRism/pull/21) with Claude Code. The wait of about two minutes is cut.*
+*A real run on [PRism #21](https://github.com/prism0101/PRism/pull/21) with Claude Code. The wait of about two minutes is cut. Newer answers put what to check first.*
 
 ## Try it in a minute
 
@@ -18,20 +18,18 @@ No PRism account, no extra API key, nothing else to install.
 
 | Part of the answer | What it tells you |
 | --- | --- |
+| **In one line** | What changed for a user or caller |
+| **Before you approve** | What matters most, first: risks, docs the code does not live up to, missing tests |
 | **The flow** | Numbered steps from the route, command or job to the changed code and back |
 | **Watch it run** | One example input, before and after the change |
 | **Each changed function** | What it is for, where its arguments come from, how it can fail |
-| **Promises** | What the docs and comments claim, and whether the code really does it |
-| **Check before you approve** | A few questions about this change, with the lines to open |
 | **Ask next** | Reply `A`, `B` or `C`, a step number, or your own question |
 
-From that run:
+Stop after the second part on an easy change, or read on when you need to understand it. Here is the first point of an answer about [Flask #5637](https://github.com/pallets/flask/pull/5637), which adds a list of trusted hosts:
 
-> **Promises**
->
-> "stays missed … until … seven days pass": **broken**. Old reviews are deleted by their own `created` date (`index.js:94`). But review B, made on day 6 from A's risks, becomes the source for review C on day 12.
+> **A `before_request` callback that returns a response serves untrusted hosts anyway.** The failed check isn't raised on the spot. It is stored as `request.routing_exception` (`src/flask/ctx.py:325`) and only raised inside `dispatch_request` (`src/flask/app.py:891`).
 
-The PR's description made that promise and the code did not keep it. The answer is written by an AI model and can be wrong, so open the lines it cites.
+We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and can be wrong, so open the lines they cite.
 
 ## Use the AI tool you have
 

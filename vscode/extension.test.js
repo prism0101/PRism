@@ -158,7 +158,7 @@ test('copying gives any chat the full instructions, without the metadata',async(
   const v=reviewer('Copy the prompt','21')
   await explain(v,undefined,undefined,require('node:path').join(__dirname,'../plugins/prism/skills/understand-pr/SKILL.md'))
   assert.match(v.text,/^Explain PR 21 by following these instructions\.\n\n# Understand a pull request\n/)
-  assert.match(v.text,/Check before you approve/)
+  assert.match(v.text,/Before you approve/)
   assert.doesNotMatch(v.text,/allowed-tools/)
 })
 test('starts from the current branch, and the gear changes the tool',async()=>{

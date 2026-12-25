@@ -11,7 +11,7 @@ allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" *)
 
 Pull requests explained for humans, not agents. The reader is deciding whether to approve this change. Answer in the chat. Do not create files, pages or diagrams that open elsewhere, and do not post to the PR.
 
-Full detail is the default (`--detail`). With `--brief`, give only "In one line", "The flow" and "Check before you approve".
+Full detail is the default (`--detail`). With `--brief`, give only "In one line", "Before you approve" and "The flow".
 
 ## Safety
 
@@ -73,21 +73,29 @@ Look the same way at anything that this change makes shared, cached, global or r
 
 ## 3. Explain
 
-Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked. Aim for about 700 words in full detail and 250 with `--brief`, and never exceed 900. These are the most each part may take, not targets:
+Use this order. Leave out a part that has nothing to say. Start with "In one line", not with how you worked or what you could not read; that goes at the end. Aim for about 700 words in full detail and 250 with `--brief`, and never exceed 900. These are the most each part may take, not targets:
 
 | Part | Most words |
 |---|---|
 | In one line | 40 |
+| Before you approve | 230 |
 | The flow | 12 steps |
 | Watch it run | 120 |
 | Each changed function | 220 in total |
 | Why it was done this way | 70 |
-| Promises | 120 |
-| Check before you approve | 180 |
+
+The reader may stop after "Before you approve" and must then know what matters most. The parts after it are for those who read on. They explain; they do not repeat its points.
 
 If the change has several separate behaviors, explain the most important one and list the others in one line each with `file:line`. Write each fact once, in the part where it matters most. Before sending, cut whatever does not help the reader decide. The answer may be read in a narrow terminal: keep lines in code blocks under 76 characters, because longer ones are cut off, and use a table only when every cell is a few words.
 
 **In one line.** What a user or caller can do now that they could not before, or what no longer happens.
+
+**Before you approve.** Two to four numbered points, the one most likely to change the reader's decision first. State each as a plain sentence in bold, then give the evidence with `file:line` and what to check or ask the author, in at most two short sentences. Explain any name the reader has not met yet: they have not seen the flow. A broken promise is a point: quote it, say **broken**, and say what happens the second time. If nothing here should worry the reader, say so instead of inventing points. Never give a verdict on merging.
+
+Then always add these two lines:
+
+- `Promises:` every other promise you tested, at most three, each quoted in a few words with **kept** or **not proven** and the `file:line` that decides it. If the change states and relies on none, write "none that I could test".
+- `Tests:` one that would have failed before this change, or that you saw none, and what is not tested. Distinguish a test you read from one you propose. Never claim to have run tests.
 
 **The flow.** A text tree in a code block, from the entry point to the effect. One line per step: function, `file:line`, and a few words on what it does here. Number the steps. Mark changed steps with `●` and new ones with `+`. Show where the path can stop early and what the caller gets.
 
@@ -98,17 +106,9 @@ If the change has several separate behaviors, explain the most important one and
 - each argument: what it is, who supplies it, and whether it can be trusted (a value from a request is not);
 - what it returns, and each way it can fail;
 - what changed, quoting the few lines that matter, and why it was needed;
-- any language feature a competent developer from another language would stumble on, explained in one sentence where it appears. Do not explain the basics.
+- a language feature only if the reader would misread the changed line without it, in one sentence.
 
 **Why it was done this way.** Cite the author’s reason only when provided. Then your own inference, labelled as inference. Name one realistic alternative and what it would cost.
-
-**Promises.** Always include this part. One line for each promise that matters to the decision, at most three, the broken ones first:
-
-`"<the promise, quoted>" (file:line)` — **kept**, **broken** or **not proven**: the code that decides it with `file:line`, and what happens the second time.
-
-If the change states and relies on none, write "This change makes no promises I could test." A broken promise is also the first question below, unless something there is more serious.
-
-**Check before you approve.** At most four questions specific to this change, each with the source location to inspect. Each is a question and at most two more short sentences. Put first the one most likely to change the reader's decision. Include what is still not proven, and anything you could not read. Name a test that would have failed before this change, or say no such test was visible. Distinguish a test you read from one you propose. Never claim to have run tests. Do not give a verdict.
 
 End with three short questions the reader may want to ask next, specific to this change and labelled A to C, and say that they can reply with a letter, a step number or their own question. Offer only what you can answer from the source. When answering one, be brief, and keep using what you have verified, unless the head commit has changed.
 
