@@ -45,6 +45,19 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 - **More ways in:** the **…** menu in Source Control, or right-click a PR in [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github). You can also type a link, a branch or a route such as `POST /pay`.
 - **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and its two scripts: `check-citations.sh` checks the cited lines, and `check-change.sh` lists gaps such as a package or route that nothing mentions.
 
+## Read it as a page, beside the code
+
+Copy an answer and run **PRism: Read a Copied Explanation**.
+
+![An explanation in VS Code: labelled points with buttons, next to the code that a point cites](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-reading-view.png)
+
+- **Open code** shows the line as it is in the pull request.
+- **Copy as comment** copies a point for you to paste into the review. PRism never posts anything.
+- **Checked** keeps track of the points you have dealt with, until you close the page.
+- Functions stay folded until you want the detail.
+
+It opens only when you ask for it. The page has no network access.
+
 ## Jump from a step to its code
 
 - **In a terminal that PRism opened,** hold Ctrl (Cmd on macOS) and click a `file:line` in the answer.
@@ -75,6 +88,6 @@ The editor shows candidate locations in one workspace folder. It cannot prove ru
 
 ## Your code stays with the tool you chose
 
-PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is one readable file, [extension.js](extension.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
+PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is two readable files, [extension.js](extension.js) and [reader.js](reader.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
 
 This is an early preview. [Tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong. [Use PRism without VS Code](../plugins/prism/README.md) · [Build or test this extension](DEVELOPING.md)

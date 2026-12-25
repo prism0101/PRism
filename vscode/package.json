@@ -3,7 +3,7 @@
   "displayName": "PRism · Understand a pull request",
   "description": "Understand a pull request before you approve it. Type its number and follow the change step by step, in Claude Code, Copilot, Codex or Gemini.",
   "publisher": "prism0101",
-  "version": "0.3.9",
+  "version": "0.4.0",
   "preview": true,
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -53,6 +53,10 @@
       {
         "command": "prism.page",
         "title": "PRism: Open Review Page on This Computer"
+      },
+      {
+        "command": "prism.read",
+        "title": "PRism: Read a Copied Explanation"
       },
       {
         "command": "prism.steps",
@@ -127,7 +131,7 @@
     ]
   },
   "scripts": {
-    "test": "node --test extension.test.js",
+    "test": "node --test",
     "package": "node package.mjs"
   }
 }

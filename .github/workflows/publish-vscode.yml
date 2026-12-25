@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: node --test vscode/extension.test.js plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs
+      - run: node --test vscode/extension.test.js vscode/reader.test.js plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs
       - run: node vscode/package.mjs
       - name: Publish
         run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath prism-pr.vsix
