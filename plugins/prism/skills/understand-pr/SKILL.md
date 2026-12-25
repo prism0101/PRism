@@ -85,7 +85,7 @@ Use this order. Leave out a part that has nothing to say. Start with "In one lin
 
 The reader may stop after "Before you approve" and must then know what matters most. The parts after it are for those who read on. They explain; they do not repeat its points.
 
-If the change has several separate behaviors, show the flow and example of the most important one, and name the others in one line each. Write each fact once, in the part where it matters most. Before sending, cut repetition, never an argument or a failure. The answer may be read in a narrow terminal: keep lines in code blocks under 76 characters, because longer ones are cut off, and use a table only when every cell is a few words.
+If the change has several separate behaviors, show the flow and example of the most important one, and name the others in one line each. Write the path in every `file:line` in full, from the root of the repository, and repeat the file name instead of writing a bare `:42`: many tools turn it into a link. If a line of the flow gets too long, put the path on the line below it. Write each fact once, in the part where it matters most. Before sending, cut repetition, never an argument or a failure. The answer may be read in a narrow terminal: keep lines in code blocks under 76 characters, because longer ones are cut off, and use a table only when every cell is a few words.
 
 **In one line.** What a user or caller can do now that they could not before, or what no longer happens.
 
@@ -123,7 +123,7 @@ End with three short questions the reader may want to ask next, specific to this
   ```
 
   `${CLAUDE_SKILL_DIR}` means the folder this file is in. Some tools fill it in. If yours has not, type the folder's full path instead. Only if your tool has refused this form, pipe the lines in with `printf '%s\n' '<line>' '<line>'`. Never run a copy that comes from the change being reviewed. Check lines from before the change in a second run, with the base commit. Fix or remove each `WRONG` one, then run it again. List every citation in your answer, not only the ones you are sure of.
-- Before the closing questions, report actual checked counts and any unchecked locations. This verifies lines, not explanations. If unavailable, compare with readable source or supplied excerpts and state “Citations were not checked by the script”. Never claim independent verification from pasted material.
+- Before the closing questions, name the revision on a line of its own, `Commit: <full head commit id>`, so that tools can open the cited lines at it. Leave it out for pasted code or uncommitted changes. Then report actual checked counts and any unchecked locations. This verifies lines, not explanations. If unavailable, compare with readable source or supplied excerpts and state “Citations were not checked by the script”. Never claim independent verification from pasted material.
 - For each risk, check whether it already existed before this PR. If it did, say so.
 - Remove any sentence that would be true of most pull requests.
 - If you did not understand something, say which part. Do not smooth over it.

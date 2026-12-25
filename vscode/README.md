@@ -45,6 +45,13 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 - **More ways in:** the **…** menu in Source Control, or right-click a PR in [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github). You can also type a link, a branch or a route such as `POST /pay`.
 - **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and `check-citations.sh`, which checks the cited lines.
 
+## Jump from a step to its code
+
+- **In a terminal that PRism opened,** hold Ctrl (Cmd on macOS) and click a `file:line` in the answer.
+- **In any chat,** copy the answer and run **PRism: Walk Through a Copied Explanation**. Move up and down the steps to see each line, and press Enter to stay there.
+
+The line opens as it is in the pull request, even if you have not checked it out. If PRism cannot tell which commit that is, it opens your own copy and says so.
+
 ## See the change in your browser
 
 **PRism: Open Review Page on This Computer** opens PRism's own page at http://localhost:8080 in your browser, on the change you last explained. Read its before-and-after code, automatic checks and pre-merge list beside the explanation in your chat.

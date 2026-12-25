@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {trace, explain, page, linkTo} = require('./extension')
+const {links,steps,stepsIn,trace, explain, page, linkTo} = require('./extension')
 function mock(picks) {
   const uri = {scheme:'file',path:'src/lib.rs'}
   const node = line => ({name:'handler',uri,selectionRange:{start:{line}}})
@@ -238,4 +238,70 @@ test('on Windows without Docker, it can use Docker inside WSL when asked to',asy
     assert.deepEqual(v.sent,sent)
     assert.equal(v.url,choice?'http://localhost:8080/#pr/NEW1':undefined)
   }
+})
+// A repository whose pull request head is not checked out. files: what that commit holds.
+function clone(files,{checkedOut='b'.repeat(40),fetched=''}={}) {
+  const fs=require('node:fs'),path=require('node:path'),root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'prism-'))
+  fs.mkdirSync(root+'/.git');fs.writeFileSync(root+'/.git/FETCH_HEAD',fetched)
+  const uri=p=>({path:p,fsPath:p}),v={shown:[],status:'',commits:{},Uri:{joinPath:(u,p)=>uri(u.path+'/'+p)},RelativePattern:class{constructor(r,p){this.p=p}},QuickPickItemKind:{Separator:-1}}
+  const repo={rootUri:uri(root),state:{HEAD:{commit:checkedOut}},getCommit:async id=>{const hash=v.commits[id];if(!hash)throw Error();return {hash}},
+    getObjectDetails:async(ref,p)=>{if(!files.includes(p))throw Error();return {}}}
+  v.extensions={getExtension:()=>({exports:{getAPI:()=>({getRepository:()=>repo,toGitUri:(u,ref)=>({...u,ref})})}})}
+  v.workspace={isTrusted:true,workspaceFolders:[{uri:uri(root)}],
+    findFiles:async({p})=>files.concat('other/a.js').filter(f=>('/'+f).endsWith(p.slice(2))).map(f=>uri(root+'/'+f)),
+    openTextDocument:async u=>({u,lineCount:50,lineAt:n=>({range:n+1})})}
+  v.window={setStatusBarMessage:m=>{v.status=m},showQuickPick:async options=>{v.offered=options;return options[0]},showInformationMessage:async m=>{v.said=m},
+    showTextDocument:async(d,o)=>v.shown.push([d.u.path.slice(root.length+1),o.selection,d.u.ref,o.preserveFocus])}
+  return v
+}
+const HEAD='a'.repeat(40)
+async function explainIn(v,number) {
+  const terminal={show(){},sendText(){}}
+  v.window.createTerminal=()=>terminal
+  await explain(v,{number},{get:()=>'Codex',update:async()=>{}})
+  return line=>links(v).provideTerminalLinks({line,terminal})
+}
+test('a cited line in the terminal opens at the fetched pull request commit',async()=>{
+  const v=clone(['src/a.js','lib/a.js','src/b.js'],{fetched:HEAD+"\t\t'refs/pull/7/head' of https://github.com/o/r\n"})
+  const find=await explainIn(v,7)
+  const [link,...rest]=await find('2 ● save   src/b.js:12  writes')
+  assert.equal(rest.length,0)
+  assert.deepEqual([link.startIndex,link.length],[11,11])
+  await links(v).handleTerminalLink(link)
+  assert.deepEqual(v.shown,[['src/b.js',12,HEAD,false]])
+  await links(v).handleTerminalLink((await find('b.js:999'))[0]) // shortened path, and a line past the end
+  assert.deepEqual(v.shown[1],['src/b.js',50,HEAD,false])
+  await links(v).handleTerminalLink((await find('a.js:3'))[0])
+  assert.deepEqual(v.offered,['src/a.js','lib/a.js'])
+  await links(v).handleTerminalLink((await find('gone.js:3'))[0])
+  assert.match(v.status,/gone\.js was not found in aaaaaaa/);assert.equal(v.shown.length,3)
+  for(const text of ['http://localhost:8080','https://x.dev/a.js:4','../../etc/passwd.txt:1','a/../../b.js:1','at 10:30'])assert.deepEqual(await find(text),[],text)
+  assert.deepEqual(links(v).provideTerminalLinks&&await links(v).provideTerminalLinks({line:'src/b.js:12',terminal:{}}),[])
+})
+test('without the commit it opens the checked-out file and says so, and a checked-out head stays editable',async()=>{
+  let v=clone(['src/b.js'],{fetched:HEAD+"\t\t'refs/pull/70/head' of https://github.com/o/r\n"}),find=await explainIn(v,7)
+  await links(v).handleTerminalLink((await find('src/b.js:2'))[0])
+  assert.deepEqual(v.shown,[['src/b.js',2,undefined,false]]);assert.match(v.status,/checked-out copy/)
+  v=clone(['src/b.js'],{checkedOut:HEAD,fetched:HEAD+"\t\t'refs/merge-requests/8/head' of https://gitlab.com/o/r\n"});find=await explainIn(v,8)
+  await links(v).handleTerminalLink((await find('src/b.js:2'))[0])
+  assert.deepEqual([v.shown,v.status],[[['src/b.js',2,undefined,false]],''])
+})
+const ANSWER='In one line: saves twice.\nBefore you approve\n1. Broken (src/b.js:4).\n## The flow\n1 route  src/a.js:1\n2 save   b.js:12\n3 done   (`:14`)\nCommit: aaaaaaa'
+test('steps follow the request first, and resolve shortened files and lines',()=>{
+  assert.deepEqual(stepsIn(ANSWER).map(([name,list])=>[name,list.map(c=>c.path+':'+c.line)]),
+    [['The flow',['src/a.js:1','src/b.js:12','src/b.js:14']],['Before you approve',['src/b.js:4']]])
+  assert.deepEqual(stepsIn('nothing cited: 12'),[])
+})
+test('a copied explanation is walked through at the commit it names',async()=>{
+  const v=clone(['src/a.js','src/b.js']),on={};let box
+  v.commits.aaaaaaa=HEAD
+  v.env={clipboard:{readText:async()=>ANSWER}}
+  v.window.createQuickPick=()=>box={show(){},hide(){on.hide()},dispose(){box.gone=true},onDidChangeActive:f=>on.move=f,onDidAccept:f=>on.accept=f,onDidHide:f=>on.hide=f}
+  await steps(v)
+  assert.match(box.title,/aaaaaaa/)
+  on.move([box.items[1]]);await new Promise(setImmediate);await new Promise(setImmediate)
+  assert.deepEqual(v.shown,[['src/a.js',1,HEAD,true]])
+  box.selectedItems=[box.items[2]];await on.accept()
+  assert.deepEqual(v.shown.at(-1),['src/b.js',12,HEAD,false]);assert.ok(box.gone)
+  v.env.clipboard.readText=async()=>'hello';await steps(v);assert.match(v.said,/Copy the explanation/)
 })

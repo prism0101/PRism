@@ -57,6 +57,8 @@ The text now asks for each argument on its own line, checked against the signatu
 
 **Tracing needs the enclosing function.** The editor trace had only been tested with a simulated editor. In VS Code with the real Go extension it failed whenever the cursor was inside a function's body, because gopls only answers on a name. It now starts from the function around the cursor.
 
+**From a step to its code.** An answer names lines, but the pull request is often not checked out, so opening the file shows the wrong ones. The extension opens a cited line at the commit the answer names or, in its own terminal, the one Git just fetched for that number. It cannot read other chats, so for those the reader copies the answer first. The skill now asks for full paths and a `Commit:` line to make this reliable. That wording has not been tried with a model yet; the extension also resolves shortened paths, as earlier answers had them.
+
 ## Any AI tool
 
 The skill follows the open [Agent Skills](https://agentskills.io/specification) format and fetches changes with plain Git, so it is not tied to one assistant or code host. There is one copy, in `plugins/prism/skills/understand-pr`. Short pointer files with the same name used to sit in `.agents/skills` and `.claude/skills`. An installer for other tools took those instead of the real skill, so they are gone, and a test keeps it that way.

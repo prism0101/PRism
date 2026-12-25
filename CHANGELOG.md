@@ -4,6 +4,7 @@
 
 ### Added
 
+- Jump from a step to its code in VS Code: click a `file:line` in PRism's terminal, or run **PRism: Walk Through a Copied Explanation** for an answer from any chat. Lines open as they are in the pull request, without checking it out. From extension 0.3.6.
 - `understand-pr` explains every changed function and each of its arguments again. The limit of four functions and 900 words is gone; `--brief` is there for a quick review. In VS Code from 0.3.5.
 - `understand-pr` answers start with **Before you approve**: the points most likely to change a reviewer's decision, broken promises included. The flow and function details follow for those who read on. In VS Code from 0.3.4.
 - VS Code extension 0.3.3 has a new Marketplace page with a recorded run. `understand-pr` always reads changed documents, keeps lines short enough for a terminal, and uses plain Git commands, so Claude Code asks for permission less often.
