@@ -228,3 +228,14 @@ test('the page explains a missing program, a busy port and a failed start',async
   v=reviewer();v.workspace.isTrusted=false
   await page(v,pull,{get:()=>assert.fail('contacted')})
 })
+test('on Windows without Docker, it can use Docker inside WSL when asked to',async()=>{
+  for(const [windows,choice,sent] of [[true,'Use Docker in WSL',['wsl docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism']],[true,undefined,[]],[false,undefined,[]]]){
+    const v=reviewer(),state={asked:[]};let offered
+    v.window.showInformationMessage=async(_,...buttons)=>{offered=buttons;return choice}
+    v.window.createTerminal=()=>({show(){},sendText:t=>{v.sent.push(t);state.up=true}})
+    await page(v,pull,{get:server(state),has:p=>p==='wsl',wait:1,windows})
+    assert.deepEqual(offered,windows?['Use Docker in WSL','How to install']:['How to install'])
+    assert.deepEqual(v.sent,sent)
+    assert.equal(v.url,choice?'http://localhost:8080/#pr/NEW1':undefined)
+  }
+})

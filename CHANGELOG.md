@@ -44,6 +44,8 @@
 
 ### Fixed
 
+- **PRism: Open Review Page on This Computer** offers Docker installed inside WSL when Windows itself has none. In VS Code from 0.3.5.
+- `understand-pr` explains each argument on its own line, and in Claude Code no longer asks before reading a pull request's title and description with `gh` or `glab`.
 - **PRism: Trace Request from Cursor** works with the cursor anywhere inside a function. Before, it failed unless the cursor was on a function's name. In VS Code from 0.3.5.
 
 ### Changed

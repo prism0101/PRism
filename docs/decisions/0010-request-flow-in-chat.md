@@ -53,6 +53,8 @@ Later runs still missed the promise twice in eight, once after skipping the chan
 - On Hono it caught a misspelled public option name, `invalidAuthenticationHeaderMeasage`.
 - Five of the six asked for permission once or twice, mostly for `gh pr view`.
 
+The text now asks for each argument on its own line, checked against the signature, and the skill lets Claude Code run `gh pr view` and `glab mr view` without asking. We ran the two that showed these problems again. On PRism #21 nearly every argument had its own line (1,686 words, one permission question instead of two). Hono #3372 asked for none.
+
 **Tracing needs the enclosing function.** The editor trace had only been tested with a simulated editor. In VS Code with the real Go extension it failed whenever the cursor was inside a function's body, because gopls only answers on a name. It now starts from the function around the cursor.
 
 ## Any AI tool

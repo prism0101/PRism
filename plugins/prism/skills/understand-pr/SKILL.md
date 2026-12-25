@@ -4,7 +4,7 @@ description: Trace a pull request, merge request, branch, local change or pasted
 license: Apache-2.0
 compatibility: Works with any AI assistant that can read the change. Best with Git and a shell. No model, vendor or API key is assumed.
 argument-hint: "[PR URL, number, branch, route or symbol] [--brief]"
-allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" *)
+allowed-tools: Bash(sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" *) Bash(gh pr view *) Bash(glab mr view *)
 ---
 
 # Understand a pull request
@@ -24,7 +24,7 @@ Full detail is the default (`--detail`). With `--brief`, give only "In one line"
 
 No specific AI client, account, repository host, shell or plugin is required. Pick the best available evidence. Do not claim access you lack.
 
-Some tools ask the person to approve every command. Read a lot with each one, such as a single `git diff <base> <head>`, and do not read the same thing twice. Write each as one plain Git command, run from where you already are, with the full commit ids typed in: no `cd`, `git -C`, shell variables, `$(...)`, pipes, `;` or `&&`. Tools can then see that it only reads, and need not ask.
+Some tools ask the person to approve every command. Read a lot with each one, such as a single `git diff <base> <head>`, and do not read the same thing twice. Write each as one plain Git command, run from where you already are, with the full commit ids typed in: no `cd`, `git -C`, shell variables, `$(...)`, pipes, `;` or `&&`. Tools can then see that it only reads, and need not ask. Search with one plain name at a time, such as `git grep -n reword <sha>`, because regular expressions with brackets, `|` or backslashes make some tools ask. Stay inside the repository: if a fact depends on a library or language source that is not in it, say that it comes from your own knowledge.
 
 - **PR or MR.** If an authorized read-only integration is available, get the target repository, base and head revisions, diff, surrounding source and test changes. Keep fork and base repositories distinct. A link or number alone is insufficient without access. Ask for the repository when a number is ambiguous. In a clone of the repository, plain Git is enough. Use the remote that points to the base repository:
 
@@ -102,7 +102,7 @@ Then always add these two lines:
 
 **Each changed function.** In flow order, not file order. Give every changed or new function an entry, methods, handlers and queries included. One that only passes a value along gets a single line that says so. List tests and generated code in one closing line with `file:line`. If more than twelve functions changed, explain the twelve that matter most, list the others by name with `file:line`, and offer to explain any of them. For each entry:
 - what it is for, in one sentence;
-- every argument, one by one: its name, what it holds, who supplies it, and whether it can be trusted (a value from a request is not). Include a receiver or `self` when the function reads or changes it;
+- every argument, each on its own line and under its own name: what it holds, who supplies it, and whether it can be trusted (a value from a request is not). Take the names from the signature, and compare the two before you move on: none may be grouped or missing, however many functions there are. If an argument was there before and means the same, a few words are enough. Include a receiver or `self` when the function reads or changes it;
 - what it returns, and each way it can fail;
 - what changed, quoting the few lines that matter, and why it was needed;
 - any language feature that a competent developer from another language would stumble on, in one sentence where it appears. Do not explain the basics.

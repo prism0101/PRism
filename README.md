@@ -182,7 +182,7 @@ In Windows PowerShell, set a variable with `$env:GH_TOKEN = gh auth token` inste
 | See why a review failed | `docker logs prism` |
 | Use another port, such as 9000 | `docker run --rm -p 127.0.0.1:9000:8080 prism0101/prism`, then open http://localhost:9000 |
 | Update | `docker pull prism0101/prism`, then start it again |
-| Stay on one version | `docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism:0.2.0-alpha.1` |
+| Stay on one version | `docker run --rm -p 127.0.0.1:8080:8080 prism0101/prism:0.2.0-alpha.3` |
 | Print a report in the terminal | `docker run --rm prism0101/prism https://github.com/prism0101/PRism/pull/3` |
 | Uninstall | `docker rmi prism0101/prism` |
 
@@ -205,7 +205,7 @@ Compose reads the same variables from your shell or a `.env` file, which Git ign
 Merging a change does not update Docker Hub.
 
 1. Once only: on Docker Hub, as `prism0101`, create an access token with Read & Write permission. Save it in this repository as the Actions secret `DOCKERHUB_TOKEN`. Replace it when it expires.
-2. In Actions, choose **Publish container image**, then **Run workflow** on `main`, and enter a new version such as `0.2.0-alpha.2`. A version cannot be published twice.
+2. In Actions, choose **Publish container image**, then **Run workflow** on `main`, and enter a new version such as `0.2.0-alpha.4`. A version cannot be published twice.
 3. The workflow pushes that version for Intel and Arm, pulls it without signing in and runs a review with it. Only then does it become `latest`, alphas included.
 
 </details>
