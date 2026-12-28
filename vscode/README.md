@@ -43,7 +43,8 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 
 - **Change the tool:** use the gear in the box where you type the number.
 - **More ways in:** the **…** menu in Source Control, or right-click a PR in [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github). You can also type a link, a branch or a route such as `POST /pay`.
-- **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and its two scripts: `check-citations.sh` checks the cited lines, and `check-change.sh` lists gaps such as a package or route that nothing mentions.
+- **Several repositories in one window:** open the common folder. PRism asks which repository the change is in, the one you are looking at first, and tells the AI what else is open, so that it can look for effects there.
+- **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and its three scripts: `read-change.sh` prints just the changed functions, `check-change.sh` lists gaps such as a package or route that nothing mentions, and `check-citations.sh` checks the cited lines.
 
 ## Read it as a page, beside the code
 
@@ -54,6 +55,7 @@ Copy an answer and run **PRism: Read a Copied Explanation**.
 - **Open code** shows the line as it is in the pull request.
 - **Copy as comment** copies a point for you to paste into the review. PRism never posts anything.
 - **Checked** keeps track of the points you have dealt with, until you close the page.
+- **The flow is drawn as boxes,** grouped by file, with new and changed steps in color and the places where the path stops early.
 - Functions stay folded until you want the detail.
 
 It opens only when you ask for it. The page has no network access.

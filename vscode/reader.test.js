@@ -61,10 +61,12 @@ test('an answer becomes parts, cards and foldable functions', () => {
   assert.match(html, /<article class="fix" data-point="0"><span class="label">🔴 Fix<\/span><h3><b>A video can be replaced\.<\/b><\/h3><p>The address/)
   assert.match(html, /<article class="" data-point="2"><h3><b>No label/)
   assert.match(html, />Merged</); assert.match(html, /3 points/)
-  assert.deepEqual([...html.matchAll(/<summary>(.*?)<\/summary>/g)].map(m => m[1].replace(/<[^>]+>/g, '')), ['save(token) (src/b.js:12): saves.', 'check (src/b.js:14)'])
+  assert.deepEqual([...html.matchAll(/<summary>(.*?)<\/summary>/g)].map(m => m[1].replace(/<[^>]+>/g, '')), ['As text', 'save(token) (src/b.js:12): saves.', 'check (src/b.js:14)'])
   assert.match(html, /<td><code>token<\/code><\/td><td>a \| b<\/td><td>No<\/td>/)
   assert.match(html, /nothing\.<ul><li>nested<\/li><\/ul><\/li><\/ul>/)
   assert.match(html, /<span class="changed">2 ● save   <button/); assert.match(html, /<span class="new">3\. \+ check/); assert.match(html, /<span class="new">\+4  log/); assert.match(html, /<span class="changed">●5  done/); assert.match(html, /\n6   a \+ b</)
+  assert.deepEqual([...html.matchAll(/<div class="step (\w*)"><span class="n">(\d+)<\/span><div><b>(.*?)<\/b>/g)].map(m => m.slice(1).join(' ')), [' 1 route', 'changed 2 save', 'new 3 check', 'new 4 log', 'changed 5 done', ' 6 a + b'])
+  assert.deepEqual([...html.matchAll(/<div class="file">(.*?)<\/div>/g)].map(m => m[1]), ['src/a.js', 'src/b.js'])
   assert.deepEqual(cites.slice(0, 3), [{path:'src/b.js', line:4, old:false}, {path:'src/a.js', line:3, old:true}, {path:'src/b.js', line:9, old:false}])
   assert.equal(copies[0], 'A video can be replaced. The address still works (src/b.js:4).')
   assert.deepEqual(copies.slice(-3), ['Is it safe?', 'Why?', 'When?'])
@@ -76,6 +78,14 @@ test('text from the answer can never become markup, a script or a path outside',
   assert.doesNotMatch(page, /<img|<script|<a |href/)
   assert.deepEqual(cites.map(c => c.path), ['a.js'])
   assert.match(html, /default-src 'none'; style-src 'nonce-n1'; script-src 'nonce-n1'/)
+})
+test('the drawn flow shows early stops, and falls back to text', () => {
+  const flow = body => render(`## The flow\n${F}\n${body}\n${F}`).html
+  const html = flow('1  a  x/a.go:3, :9  reads\n   └ no key → 401\n2 + b\n     y/b.go:4')
+  assert.match(html, /<div class="stop">no key → 401<\/div>/); assert.match(html, /<div><button[^>]*Open x\/a\.go:9"[^>]*>:9<\/button>/)
+  assert.match(html, /<div class="file">y\/b\.go<\/div>/)
+  assert.doesNotMatch(flow('one line only').split('<body>')[1], /class="map"/)
+  assert.doesNotMatch(flow('1 <img src=x> a.js:1\n2 <script>').split('<body>')[1].split('<script nonce')[0], /<img|<script/)
 })
 test('a line in the main branch is told apart, and only a merged change is called merged', () => {
   const at = text => render('## In one line\nx\n## Before you approve\n' + text)

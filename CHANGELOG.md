@@ -4,6 +4,8 @@
 
 ### Added
 
+- Several repositories in one VS Code window: PRism asks which one a change is in, and looks for its effects in the others. From extension 0.5.0.
+- Explanations begin with a short product summary that says which capability the change touches, and have a small picture of where the change sits. The reading view draws the flow as boxes, grouped by file.
 - **PRism: Read a Copied Explanation** shows an answer as a page beside the code: labelled points with buttons to open the code or copy a comment, clickable steps and folded functions. From VS Code extension 0.4.0.
 - Points in `understand-pr` answers are labelled Fix, Ask or Note. In chat panels, arguments are in a table.
 - `understand-pr` says when a change is already merged, checks its points against the main branch as it is now, and takes the title from the merge when no GitHub or GitLab tool is there. From VS Code extension 0.3.9.
@@ -59,6 +61,7 @@
 
 ### Changed
 
+- Explanations are faster and use fewer tokens. A script hands over just the changed functions, with line numbers and callers, instead of whole files, and citations are checked once for both versions. One run each: 108 seconds instead of 200 on a large change, 40 instead of 52 on a small one, at 40 to 45 percent less cost.
 - When more than twelve functions changed, `understand-pr` explains the six that matter most in full and gives each of the others one line. Ask for a function by name, or for all, to get the rest.
 - JSON schema 0.6. Saved model responses that contain `level` or `terms` still work; both are ignored.
 - JSON schema 0.4: walkthrough steps replace per-file explanations, learning notes from a model are objects, checks can be `skipped` or `neutral`, and trade-offs, risks and the checklist are included. Saved model responses need the new format.

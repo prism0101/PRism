@@ -1,7 +1,7 @@
 // Turns a copied explanation into a page to read beside the code. The text comes from an AI model
 // that read somebody's change, so all of it is escaped, and the page can only send back numbers.
 
-const PARTS = /^\W*(In one line|Before you approve|The flow|Watch it run|Each changed function|Why it was done this way)\b/
+const PARTS = /^\W*(In one line|The product|Before you approve|Where it sits|The flow|Watch it run|Each changed function|Why it was done this way)\b/
 const LABELS = { fix: ['🔴', 'Fix'], ask: ['🟡', 'Ask'], note: ['🔵', 'Note'] }
 const escape = text => text.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const plainText = text => text.replace(/\[([^\]]*)\]\([^()\s]*\)/g, '$1').replace(/\*\*|`/g, '').replace(/\s*\n\s*/g, ' ').trim()
@@ -113,15 +113,41 @@ function render(text, { commit = '', nonce = '' } = {}) {
     return out.join('')
   }
   // In code only cited places become buttons.
-  const inlineCode = line => {
+  const inlineCode = (line, bare) => {
     let out = '', at = 0
-    for (const m of line.matchAll(/(?<![\w/.:@\\-])((?:[\w.@+-]+\/)*[\w@+-][\w.@+-]*\.[A-Za-z]\w*):(\d+)/g)) { out += escape(line.slice(at, m.index)) + cite(m[1], m[2], false, m[0]); at = m.index + m[0].length }
+    // A bare `:96` means the file named just before it.
+    for (const m of line.matchAll(/(?<![\w/.:@\\-])((?:[\w.@+-]+\/)*[\w@+-][\w.@+-]*\.[A-Za-z]\w*)?:(\d+)\b/g)) { if (!m[1] && !/(^|[\s(,])$/.test(line.slice(0, m.index))) continue; out += escape(line.slice(at, m.index)) + cite(m[1], m[2], false, m[0]); at = m.index + m[0].length }
     out += escape(line.slice(at))
-    const mark = /^\s*(?:\d+\.?)?\s*([●+])[\s\d]/.exec(line)
+    const mark = !bare && /^\s*(?:\d+\.?)?\s*([●+])[\s\d]/.exec(line)
     return mark ? `<span class="${mark[1] === '+' ? 'new' : 'changed'}">${out}</span>` : out
   }
 
-  const parts = partsOf(text), merged = /\b(?:already|was|is) merged\b|already in (?:the )?(?:main|master)\b/i.test(parts.slice(0, 3).filter(p => p.name !== 'The flow').map(p => p.text).join('\n'))
+  // The steps of the flow as boxes, grouped by the file they are in, so that the eye sees where the path crosses files.
+  function drawn(source) {
+    const steps = []
+    for (const line of source.replace(/^\s*```.*$/gm, '').split('\n')) {
+      const m = /^\s*([●+]?)\s*(\d+)\.?\s*([●+]?)(?=\s)\s*(.*)$/.exec(line)
+      if (m) steps.push({ n:m[2], mark:m[1] || m[3], lines:[m[4]] })
+      else if (steps.length && line.trim()) steps.at(-1).lines.push(line.trim())
+    }
+    if (steps.length < 2) return ''
+    const CITE = /(?<![\w/.:@\\-])((?:[\w.@+-]+\/)*[\w@+-][\w.@+-]*\.[A-Za-z]\w*):(\d+)/
+    let out = '', file
+    for (const [i, s] of steps.entries()) {
+      const at = CITE.exec(s.lines.join('\n')), path = at ? (at[1].includes('/') ? at[1] : full.get(at[1]) || at[1]) : file
+      const lines = s.lines.map(l => (at && l.includes(at[0]) ? l.replace(at[0], '   ').replace(/ {3}[,;]\s*/, '   ') : l).trim()).filter(Boolean)
+      const [name, ...note] = (lines.shift() || '').split(/\s{2,}/)
+      if (path !== file || !i) out += (i ? '</div><div class="arrow" aria-hidden="true">↓</div>' : '') + `<div class="where"><div class="file">${escape(path || '')}</div>`
+      file = path
+      const kind = s.mark === '+' ? 'new' : s.mark ? 'changed' : ''
+      const rest = [...note, ...lines], stops = rest.filter(l => /^[└├─╰]|→|\bstops?\b/.test(l)), said = rest.filter(l => !stops.includes(l))
+      out += `<div class="step ${kind}"><span class="n">${s.n}</span><div><b>${escape(name)}</b>${kind ? ` <span class="tag">${kind}</span>` : ''}${at ? ' ' + cite(at[1], at[2], false, 'line ' + at[2]) : ''}` +
+        (said.length ? `<div>${inlineCode(said.join(' '), true)}</div>` : '') + stops.map(l => `<div class="stop">${inlineCode(l.replace(/^[└├─╰\s]+/, ''), true)}</div>`).join('') + '</div></div>'
+    }
+    return `<div class="map">${out}</div></div>`
+  }
+
+  const parts = partsOf(text), merged = /\b(?:already|was|is) merged\b|already in (?:the )?(?:main|master)\b/i.test(parts.slice(0, 4).filter(p => ['In one line', 'Before you approve', ''].includes(p.name)).map(p => p.text).join('\n'))
   let points = 0
   const cards = {
     'In one line': t => `<header>${blocks(t)}</header>`,
@@ -139,6 +165,8 @@ function render(text, { commit = '', nonce = '' } = {}) {
           `<label><input type="checkbox" data-check="${n}"> Checked</label></div></article>`
       }).join('') + '</section>'
     },
+    'The product': t => `<section class="product"><h2>The product</h2>${blocks(t)}</section>`,
+    'The flow': t => { const map = drawn(t); return `<section><h2>The flow</h2>${map ? map + `<details><summary>As text</summary>${blocks(t)}</details>` : blocks(t)}</section>` },
     'Each changed function': t => {
       // Entries begin with a name in bold. Where they are bullets, so are the names; otherwise a bullet is an argument.
       const bold = /^(?:#+ )?(?:\*\*|`)/m.test(t), rest = /^(?:\*\*|#+ )?(?:The other|Others?\b|Functions? that|Pass|Tests?\b|Docs?\b|Only)/
@@ -187,6 +215,12 @@ article.done{opacity:.55}.label{font-weight:600;font-size:.9em}
 .hint,footer,#progress{color:var(--vscode-descriptionForeground);font-size:.94em}#progress{font-weight:400}
 details,.line{border-top:1px solid var(--vscode-panel-border,#8884);padding:7px 2px}summary{cursor:pointer}details[open]{padding-bottom:12px}
 table{border-collapse:collapse;margin:8px 0;width:100%}th,td{text-align:left;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid var(--vscode-panel-border,#8884)}
+.map{margin:10px 0}.where{border:1px solid var(--vscode-panel-border,#8884);border-radius:8px;padding:6px 10px 10px;background:var(--vscode-textCodeBlock-background)}
+.file{font:.85em var(--vscode-editor-font-family,monospace);color:var(--vscode-descriptionForeground);margin-bottom:4px;overflow-wrap:anywhere}.arrow{text-align:center;color:var(--vscode-descriptionForeground);line-height:1.5}
+.step{display:flex;gap:10px;margin-top:6px;padding:6px 10px;border-radius:6px;border-left:4px solid var(--vscode-panel-border,#888);background:var(--vscode-editor-background)}.step>div{min-width:0}.step .n{color:var(--vscode-descriptionForeground);min-width:1.4em;text-align:right}
+.step.new{border-left-color:var(--vscode-charts-green,#3fb950)}.step.changed{border-left-color:var(--vscode-charts-yellow,#d9a514)}.step.new,.step.changed,.step{color:inherit}
+.tag{font-size:.8em;padding:0 6px;border-radius:8px;border:1px solid currentColor;opacity:.75}.stop{font-size:.94em;margin-top:3px;padding-left:10px;border-left:2px dotted var(--vscode-charts-red,#e5534b)}
+.product{color:var(--vscode-descriptionForeground)}.product h2{font-size:1em;margin-top:18px}
 .changed{color:var(--vscode-charts-yellow,#d9a514)}.new{color:var(--vscode-charts-green,#3fb950)}
 .questions{list-style:none;padding:0}.questions li{display:flex;gap:10px;align-items:baseline;margin:8px 0}footer{margin-top:32px;border-top:1px solid var(--vscode-panel-border,#8884)}`
 

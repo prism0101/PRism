@@ -1,0 +1,21 @@
+# Tells Git where functions begin, for read-change.sh. Not used by your repository.
+*.go diff=golang
+*.py diff=python
+*.rs diff=rust
+*.java diff=java
+*.kt diff=kotlin
+*.kts diff=kotlin
+*.cs diff=csharp
+*.rb diff=ruby
+*.php diff=php
+*.c diff=cpp
+*.h diff=cpp
+*.cc diff=cpp
+*.cpp diff=cpp
+*.hpp diff=cpp
+*.js diff=prismjs
+*.jsx diff=prismjs
+*.mjs diff=prismjs
+*.cjs diff=prismjs
+*.ts diff=prismjs
+*.tsx diff=prismjs
