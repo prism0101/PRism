@@ -32,12 +32,13 @@ function_at() { # commit path line name
       if (name != "") { for (i = 1; i <= NR; i++) if (defines(text[i], path) == name) { want = i; break } if (!want) { print "No function " name " in " path; exit } }
       for (s = want; s > 0 && !(defines(text[s], path) != "" && (s == want || text[want] ~ /^[ \t]*$/ || indent(text[s]) < indent(text[want]) || text[want] ~ /^[ \t]*[})]/)); s--);
       if (s < 1) { s = want > 10 ? want - 10 : 1; e = want + 10 }
-      else { k = indent(text[s]); for (e = s + 1; e <= NR; e++) { if (text[e] ~ /^[ \t]*$/ || indent(text[e]) > k) continue; if (text[e] ~ /^[ \t]*[])}]/) { if (text[e] ~ /[{:(]$/) continue; break } e--; break } }
+      else { k = indent(text[s]); for (e = s + 1; e <= NR; e++) { if (text[e] ~ /^[ \t]*$/ || indent(text[e]) > k || text[e] ~ /^[ \t]*\{[ \t]*$/) continue; if (text[e] ~ /^[ \t]*[])}]/) { if (text[e] ~ /[{:(]$/) continue; break } e--; break } }
       if (e > NR) e = NR
       print path; from = s
       if (e - s > 160) { a = want - 40 > s ? want - 40 : s; for (i = s; i < s + 3 && i < a; i++) printf "%6d  %s\n", i, text[i]; if (a > s + 3) print "     ..."; from = a > s + 3 ? a : (a > s ? s + 3 : s); if (e > a + 110) { cut = e; e = a + 110 } }
       for (i = from; i <= e; i++) printf "%6d  %s\n", i, substr(text[i], 1, 400)
-      if (cut) print "     ... to line " cut }'
+      if (cut) print "     ... to line " cut
+      if (name != "") { for (i = e + 1; i <= NR; i++) if (defines(text[i], path) == name) more = more (more == "" ? "" : ", ") i; if (more != "") print "     " name " is also defined at line " more ". To see one, ask for its line." } }'
 }
 
 # How the README begins, without badges, pictures and tables' rules.

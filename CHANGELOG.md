@@ -4,6 +4,7 @@
 
 ### Added
 
+- `understand-pr` points out when a change stops handling a value that other code still writes. On [Gson #3144](https://github.com/google/gson/pull/3144) this led to a map that Gson can no longer read back. Tried on a Java and a C++ pull request, which are now in the test set. From extension 0.10.2.
 - The extension's README has a first review step by step, one table of all commands, and pictures of the walk-through, the cards, the map and tracing. From extension 0.10.1.
 - With Claude Code in the terminal, there is no need to copy an explanation: PRism offers to open it when it is done. **Show beside the code** now says how many points there are and opens the first one. From extension 0.10.0.
 - **PRism: Show Points Beside the Code** puts each point of an explanation under its line, in files and in diffs, also those of the GitHub Pull Requests extension. Only you see them, and PRism cannot post them. From extension 0.9.0.
@@ -60,6 +61,7 @@
 
 ### Fixed
 
+- In C++ and C#, where the opening brace is often on its own line, the script left changed functions out of its list and showed only their first line. From extension 0.10.2.
 - On macOS and Windows, where `sh` is Bash, `read-change.sh` left out the changed code and the list of changed functions. Extension 0.5.0 to 0.7.0 had this fault. Tests now run in both shells.
 - Each change is tested on Windows and with the old Bash and awk of macOS. Files have the same line endings everywhere, so the scripts also run in WSL from a clone made on Windows.
 - In the Claude Code panel and Copilot chat, arguments are in tables every time, and the reading view colors new and changed steps however they are numbered. From VS Code extension 0.4.1.

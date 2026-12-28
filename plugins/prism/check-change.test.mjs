@@ -84,3 +84,9 @@ test('says that a change is merged, with its title, and what changed since', () 
 test('needs two commits', () => {
   for (const args of [[], ['--help', 'x'], ['HEAD']]) assert.equal(spawnSync(shell, [script, ...args], { encoding: 'utf8' }).status, 2)
 })
+test('a value that is no longer handled is listed where other code still writes it', () => {
+  const read = s => `class Reader {\n  URL read(String s) {\n${s}    return new URL(s);\n  }\n}\n`
+  const before = { 'src/Reader.java': read('    if (s.equals("null")) return null;\n    if (s.equals("gone")) return null;\n'), 'src/Maps.java': 'class Maps {\n  String key(Object k) { return k == null ? "null" : k.toString(); }\n  // "null" in a comment\n}\n', 'src/ReaderTest.java': 'class T { String s = "null"; }\n' }
+  assert.deepEqual(check(before, { 'src/Reader.java': read('') }).filter(l => l.startsWith('VALUE')), ['VALUE    src/Reader.java  no longer compares with "null", which is still used at src/Maps.java:2 '])
+  assert.deepEqual(check(before, { 'src/Reader.java': read('    if ("null".equals(s) || s.equals("gone")) return null;\n') }).filter(l => l.startsWith('VALUE')), [])
+})

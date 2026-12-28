@@ -409,7 +409,7 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub or GitLab | Not implemented |
-| Explanations in chat, with questions about a change | Implemented as a preview, scored on [nine known pull requests](evals/README.md) |
+| Explanations in chat, with questions about a change | Implemented as a preview, scored on [eleven known pull requests](evals/README.md) |
 | VS Code: points beside the code, reading view, walk-through, graph, cards and local map | Implemented as a preview |
 | Request tracing with a language extension | Implemented as a preview, tried with Go and Rust |
 | Effects on other repositories | Implemented for names and API addresses. Shared databases and queues are not followed |
