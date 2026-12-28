@@ -39,6 +39,12 @@ PRism helps you review **GitHub pull requests** and **GitLab merge requests**. F
 
 PRism explains a change so that you can decide. It does not approve, merge or post anything.
 
+<p align="center">
+  <a href="docs/assets/prism-demo.mp4"><img src="docs/assets/prism-demo.gif" width="800" alt="PRism in VS Code: typing a pull request number, then the points to check, the path of a request, a graph of what calls what, and a point beside its line of code"></a>
+</p>
+
+**[Watch it in full quality (43 seconds, no sound)](docs/assets/prism-demo.mp4)**. A real run with Claude Code on [a small public pull request](https://github.com/hareram08/customer-management-web-app/pull/1). The 37 seconds of waiting are sped up.
+
 ### An explanation in the AI tool you have
 
 Type a pull request number in Claude Code, Codex, Gemini CLI, Copilot, Cursor or OpenCode. The answer comes in this order, so you can stop early on an easy change:
