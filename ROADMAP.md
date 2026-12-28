@@ -5,7 +5,7 @@ See the [README](README.md) for shipped capabilities. These priorities are propo
 ## Next
 
 - Judge live model explanations on real PRs for accuracy, clarity and usefulness before extending them.
-- Let reviewers ask questions about a change, with answers that cite it.
+- Test whether [follow-up questions in chat](plugins/prism/README.md) still point to the correct revision after a pull request changes.
 - Test the report with engineers across disciplines. Ask them to explain a change, locate evidence and choose a verification step. Record mistakes and time taken alongside qualitative feedback.
 
 ## Later

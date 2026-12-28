@@ -16,10 +16,12 @@
 <p align="center">
   <a href="https://prism.deepak.live/"><strong>Try the interactive demo</strong></a> ·
   <a href="#what-prism-offers">What it offers</a> ·
+  <a href="#choose-how-to-review">Start here</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
   <a href="#before-you-run-prism">Privacy</a> ·
-  <a href="docs/reviewer-guide.md">Reviewer guide</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="SUPPORT.md">Get help</a> ·
   <a href="#contributing">Contribute</a>
 </p>
 
@@ -31,13 +33,44 @@ PRism helps you review **GitHub pull requests** and **GitLab merge requests**. F
 
 [Watch the change run](https://prism.deepak.live/#flow) to see why the old price survives a catalog update.
 
+**Pre-release** · [Published releases](https://github.com/prism0101/PRism/releases) · [Changes on main](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Known limitations](#limitations)
+
+## Choose how to review
+
+| Where you work | First step |
+| --- | --- |
+| Web demo | [Trace a Rust request](https://prism.deepak.live/#trace) without signing in or sharing code. |
+| AI chat | [Copy a prompt](https://prism.deepak.live/#chat) and add a sanitized diff in an approved chat. No installation required. |
+| VS Code | [Install the extension](vscode/README.md#your-first-review) and run **PRism: Explain a Pull Request** from the Command Palette. |
+| Terminal | [Build the Go CLI](#quick-start) and try the payment example without an API key. |
+| Local browser | [Run the Docker image](#run-prism-with-docker) and open [localhost:8080](http://localhost:8080). |
+
+[Review a GitHub PR](#review-a-github-pull-request) · [Review a GitLab MR](#review-a-gitlab-merge-request) · [Review a local diff](#review-a-local-change) · [Troubleshooting](docs/reviewer-guide.md#troubleshooting)
+
+**Using private code?** Check [what leaves your machine](#before-you-run-prism) first. The hosted review service accepts public changes only.
+
+## Quick start
+
+With **Git and Go 1.25+**, run this synthetic example in Bash on Linux, macOS or Windows via WSL. The first build may download dependencies. The review runs locally without an API key. [Check your setup](docs/reviewer-guide.md#setup).
+
+```bash
+git clone https://github.com/prism0101/PRism.git
+cd PRism
+go build -o prism-review ./cmd/prism-review
+./prism-review --detail examples/payment-client
+```
+
+**Check your result.** Look for the disabled certificate check in `app/payments.py` and the dropped column in the SQL migration. The sample integration check belongs to a different commit, so it cannot confirm this revision.
+
+[Install without cloning](#install-the-command-without-a-clone) · [Use Docker instead](#run-prism-with-docker)
+
 **Could a retry charge a customer twice?** In the [sample payment change](examples/payment-client/change.diff), one call to the payment gateway becomes up to three attempts. If the gateway processes the first charge but returns an error, the loop can submit the same order again. Check whether the gateway deduplicates requests by order ID. Then simulate that error and verify that only one charge settles.
 
-[Read the example review](#example-review) or [trace a real Rust change](https://prism.deepak.live/#trace) in your browser. Neither requires an account.
+[Compare your result with the example review](#example-review). The duplicate-charge scenario comes from the recorded explanation. The offline rules alone cannot establish how the gateway handles retries.
 
 ## What PRism offers
 
-PRism explains a change so that you can decide. It does not approve, merge or post anything.
+PRism leaves approval and merging to the reviewer. It does not post comments to GitHub or GitLab. In a configured web workspace, you can [preview a Jira ticket or Slack message](web/README.md#prepare-a-release-update) and explicitly confirm delivery for a completed review.
 
 ### An explanation in the AI tool you have
 
@@ -89,24 +122,13 @@ Open the common folder in one window. PRism looks for the changed names and API 
 
 - **Terminal:** `prism-review` reads a GitHub pull request, a GitLab merge request or a local diff. It shows the code before and after, flags likely secrets, disabled certificate checks and destructive SQL, and lists what was not verified. [Quick start](#quick-start).
 - **Your browser, on your computer:** the same review as a page, [with Docker](#run-prism-with-docker) and without an account. AI explanations are optional.
-- **[The website](https://prism.deepak.live/):** an interactive demo, a prompt to copy, and reviews of public pull requests.
+- **[The website](https://prism.deepak.live/)** lets you explore a sample without sending code. For a hosted review, check the model and [data policy](#before-you-run-prism) first.
 
 ### What to expect
 
 - Explanations are written by an AI and can be wrong or miss something. Open the lines they cite.
 - In our trials, an explanation took about half a minute to a minute and a half, depending on the change and the model.
 - The extension's tests run on Windows and Linux. PRism has not been tried on a real Mac, and its points have not been tried in GitLab's extension.
-
-## Choose how to review
-
-| Where you work | First step |
-| --- | --- |
-| AI chat | [Copy a prompt](https://prism.deepak.live/#chat) and add a sanitized diff. No installation required. |
-| VS Code | [Install the extension](vscode/README.md) and run **PRism: Explain a Pull Request** from the Command Palette. |
-| Terminal | [Build the Go CLI](#quick-start) and try the payment example without an API key. |
-| Local browser | [Run the Docker image](#run-prism-with-docker) and open [localhost:8080](http://localhost:8080). |
-
-[Review a GitHub PR](#review-a-github-pull-request) · [Review a GitLab MR](#review-a-gitlab-merge-request) · [Review a local diff](#review-a-local-change) · [Troubleshooting](docs/reviewer-guide.md#troubleshooting)
 
 <p align="center">
   <a href="docs/assets/prism-explainer.mp4"><img src="docs/assets/prism-explainer.gif" width="800" alt="Captioned walkthrough of a PRism review: code before and after, the concept behind it, production risks and a pre-merge checklist"></a>
@@ -138,6 +160,8 @@ Your chat handles the code under its own data policies. The separate hosted revi
 
 | How you review | What leaves your machine during review |
 | --- | --- |
+| [AI chat and VS Code](vscode/README.md#your-code-stays-with-the-tool-you-chose) | Your chosen assistant handles the context it reads. Check its permissions and data policy before sharing a change. |
+| [Jira and Slack](web/README.md#prepare-a-release-update) | Sample drafts stay local. For a completed review, check the destination and remove sensitive details before confirming delivery. |
 | [Local directory](cmd/prism-review/main.go) | With no `--model`, the CLI processes files locally. `--learn` and a local `--model-response` work offline too. |
 | [GitHub PR URL](internal/github/github.go) | PRism sends read requests to GitHub for PR data and checks. It uses `GH_TOKEN` or, if empty, `GITHUB_TOKEN` when available, even for public PRs. |
 | [GitLab MR URL](internal/gitlab/gitlab.go) | PRism sends read requests to gitlab.com for the merge request, its diff and its pipeline. It uses `GITLAB_TOKEN` when set. |
@@ -165,20 +189,7 @@ Both commands should produce a report. Compare the findings with the [diff](exam
 
 </details>
 
-## Quick start
-
-Use Bash on Linux, macOS or Windows via WSL. See [setup and version checks](docs/reviewer-guide.md#setup) if you need help. With Git and **Go 1.25+**, try the synthetic payment example. The first build may download Go dependencies. The review runs locally without an API key.
-
-```bash
-git clone https://github.com/prism0101/PRism.git
-cd PRism
-go build -o prism-review ./cmd/prism-review
-./prism-review --detail examples/payment-client
-```
-
-**Check your result.** Look for the disabled certificate check in `app/payments.py` and the dropped column in the SQL migration. The sample integration check belongs to a different commit, so it cannot confirm this revision.
-
-### Install the command without a clone
+## Install the command without a clone
 
 With Go 1.25+, this puts `prism-review` in your own folder and reviews a public pull request:
 
@@ -277,17 +288,6 @@ docker compose up --build
 ```
 
 Compose reads the same variables from your shell or a `.env` file, which Git ignores here. Set `PRISM_PORT` for another port. With Go installed, `./prism-review serve` opens the same workspace without Docker.
-
-</details>
-
-<details>
-<summary><strong>Publish a new version (maintainers)</strong></summary>
-
-Merging a change does not update Docker Hub.
-
-1. Once only: on Docker Hub, as `prism0101`, create an access token with Read & Write permission. Save it in this repository as the Actions secret `DOCKERHUB_TOKEN`. Replace it when it expires.
-2. In Actions, choose **Publish container image**, then **Run workflow** on `main`, and enter a new version such as `0.2.0-alpha.4`. A version cannot be published twice.
-3. The workflow pushes that version for Intel and Arm, pulls it without signing in and runs a review with it. Only then does it become `latest`, alphas included.
 
 </details>
 
@@ -395,7 +395,7 @@ If the call fails, you still get the rules-based review, with the reason under i
 
 ## Project status
 
-PRism is in early development. See the [changelog](CHANGELOG.md) for recent changes.
+PRism is in early development. The [changes on main](CHANGELOG.md), [GitHub releases](https://github.com/prism0101/PRism/releases), [VS Code extension](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr) and [Docker tags](https://hub.docker.com/r/prism0101/prism/tags) can differ. Record the version or commit you tested when reporting a problem. Docker’s `latest` can point to an alpha build.
 
 | Capability | Status |
 |---|---|
@@ -407,8 +407,9 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
 | Verification gaps, stale checks, truncated diffs | Implemented |
 | Model boundary that discards findings whose cited line does not match | Implemented |
-| Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
-| Other model providers and code hosts, posting to GitHub or GitLab | Not implemented |
+| Optional CLI explanations | [Claude or Gemini](#optional-model-setup). Provider calls can fail and explanations need human verification. |
+| Jira and Slack | Optional in the hosted workspace. Requires configuration and authorization. |
+| Posting reviews, approving or merging on GitHub or GitLab | Not supported |
 | Explanations in chat, with questions about a change | Implemented as a preview, scored on [eleven known pull requests](evals/README.md) |
 | VS Code: points beside the code, reading view, walk-through, graph, cards and local map | Implemented as a preview |
 | Request tracing with a language extension | Implemented as a preview, tried with Go and Rust |
@@ -450,9 +451,13 @@ The repository also includes entry-point instructions for Copilot and Cursor.
 
 </details>
 
+## Support and documentation
+
+[Get help or report a bug](SUPPORT.md) · [Browse the documentation](docs/README.md) · [Read the FAQ](docs/reviewer-guide.md#faq)
+
 ## Contributing
 
-A useful first contribution is a review example. Pick a public pull request, trace one request through it, and [report the first step you couldn’t verify](https://github.com/prism0101/PRism/issues/new/choose). Include the revision, the file or function, and what you expected to happen. Leave out credentials and private code.
+A useful first contribution is a review example. Pick a public pull request, trace one request through it, and [report the first step you couldn’t verify](https://github.com/prism0101/PRism/issues/new?template=review_feedback.md). Include the revision, the file or function, and what you expected to happen. Leave out credentials and private code.
 
 - [First contribution walkthrough](CONTRIBUTING.md) · [Open issues](https://github.com/prism0101/PRism/issues) · [Code of conduct](CODE_OF_CONDUCT.md)
 - [Report a security issue privately](SECURITY.md)

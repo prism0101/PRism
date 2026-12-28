@@ -2,6 +2,12 @@
 
 A useful contribution helps someone answer a review question. For example, can a reviewer tell which line changed, what could break, and which test would settle the question?
 
+## Find a first task
+
+- **No installation** — walk through the [public demo](https://prism.deepak.live/#flow). [Report a confusing step](https://github.com/prism0101/PRism/issues/new?template=review_feedback.md) with the question you still have.
+- **Documentation** — follow one [setup path](README.md#choose-how-to-review) from a clean checkout and fix the first unclear instruction. Include the expected result.
+- **Code** — start with a failing test for a small, reproducible problem. Use the [documentation index](docs/README.md) to locate the component.
+
 ## Try a review
 
 Install Git and Go 1.25 or newer. Fork the repository on GitHub, replace YOUR-USERNAME below, and run the following commands. Go may download dependencies on the first run. Neither review needs an API key.
@@ -10,11 +16,11 @@ Install Git and Go 1.25 or newer. Fork the repository on GitHub, replace YOUR-US
 git clone https://github.com/YOUR-USERNAME/PRism.git
 cd PRism
 git switch -c improve-review
-go run ./cmd/prism-review examples/payment-client
-go run ./cmd/prism-review --learn examples/payment-client
+go run ./cmd/prism-review --detail=false examples/payment-client
+go run ./cmd/prism-review --detail examples/payment-client
 ```
 
-Compare the two reports with [the synthetic diff](examples/payment-client/change.diff). Check a cited line, then look at the pre-merge checklist. If a step feels vague, propose the exact question or test that would help you decide. Documentation improvements and examples are welcome.
+The first review hides learning notes. The second shows them when available. Compare the two reports with [the synthetic diff](examples/payment-client/change.diff). Check a cited line, then look at the pre-merge checklist. If a step feels vague, propose the exact question or test that would help you decide. Documentation improvements and examples are welcome.
 
 ## Make a change
 
@@ -36,6 +42,21 @@ For parsing or redaction changes, also run
 go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 30s
 ```
 
+## Check the component you changed
+
+Run these from the repository root. The JavaScript checks use Node.js 22 in [CI](.github/workflows/test.yml). Dependency installation may use the network. Use a disposable environment without live provider credentials.
+
+| Area | Focused check |
+| --- | --- |
+| Documentation | Run `git diff --check`, open changed links in the rendered Markdown and verify example output. |
+| VS Code | `node --test vscode/*.test.js` |
+| Chat skill and installer | `node --test plugins/prism/*.test.mjs cli/install.test.mjs` |
+| Evaluation scoring | `node --test evals/score.test.mjs` |
+| Web workspace | `(cd web && npm ci --ignore-scripts) && node web/test.mjs` |
+| Review service | `(cd service && npm ci --ignore-scripts && npm test)` |
+
+Use a POSIX shell for these examples. For a visual change, show the result with synthetic data and check that no personal information is visible.
+
 ## Send a pull request
 
 Commit the intended files, push your branch with `git push -u origin HEAD`, and open a PR against `prism0101/PRism:main`. Explain the reviewer problem, show a small before/after example, and list checks run and skipped. For docs, verify links and commands. Credit substantive contributors, including AI assistance as described in AGENTS.md.
@@ -44,6 +65,14 @@ Maintainers review evidence, compatibility and privacy before deciding whether t
 
 ## Publish the VS Code extension (maintainers)
 
-1. Once only: on the [publisher page](https://marketplace.visualstudio.com/manage/publishers/prism0101), open **Trusted Publishing**, then **Create**. Enter repository owner `prism0101`, repository `PRism` and workflow `publish-vscode.yml`, and leave the environment empty. No token is stored.
+1. For initial setup, on the [publisher page](https://marketplace.visualstudio.com/manage/publishers/prism0101), open **Trusted Publishing**, then **Create**. Enter repository owner `prism0101`, repository `PRism` and workflow `publish-vscode.yml`, and leave the environment empty. No token is stored.
 2. Raise `version` in [package.json](vscode/package.json) and merge it. A version cannot be published twice.
 3. In Actions, choose **Publish VS Code extension**, then **Run workflow** on `main`. The Marketplace checks the upload for a few minutes before it goes live.
+
+## Publish the Docker image (maintainers)
+
+Merging a change does not update Docker Hub.
+
+1. For initial setup, sign in to Docker Hub as `prism0101` and create an access token with Read & Write permission. Save it in this repository as the Actions secret `DOCKERHUB_TOKEN`. Replace it when it expires.
+2. In Actions, choose **Publish container image**, then **Run workflow** on `main`, and enter a new version such as `0.2.0-alpha.4`. A version cannot be published twice.
+3. The workflow pushes that version for Intel and Arm, pulls it without signing in and runs a review with it. Only then does it become `latest`, alphas included.
