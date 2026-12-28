@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security or privacy concern
+    url: https://github.com/prism0101/PRism/blob/main/SECURITY.md
+    about: Read the private reporting instructions before sharing details.
+  - name: Setup and troubleshooting
+    url: https://github.com/prism0101/PRism/blob/main/SUPPORT.md
+    about: Find answers for the CLI, Docker, VS Code, chat and web workspace.
