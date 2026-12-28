@@ -294,7 +294,21 @@ main .head{margin-bottom:22px}
 aside nav a,.btn{border-radius:8px}
 aside nav a{height:38px}
 #new{height:40px;font-weight:600}
-#home .ask{background:linear-gradient(110deg,var(--bg) 42%,var(--tint));border-top:3px solid var(--brand)}
+#home .ask{background:radial-gradient(ellipse at top right,var(--tint),transparent 70%),var(--bg);box-shadow:0 5px 22px #26204a09}
+#home .ask:focus-within{border-color:var(--link)}
+#generate label[for=url]{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.015em;margin-bottom:12px}
+#generate label svg{color:var(--link);background:var(--tint);padding:7px;width:34px;height:34px;border-radius:10px}
+#home .example{overflow:hidden}
+.sample-path{display:grid;grid-template-columns:repeat(3,1fr);margin:-20px -20px 18px;padding:17px 0;background:radial-gradient(circle,#c7baff1f .9px,transparent 1px) 0 0/14px 14px,linear-gradient(116deg,#171938,#363067);color:#eeeefe;font-size:13px;font-weight:550}
+.sample-path span{position:relative;display:grid;justify-items:center;gap:7px}
+.sample-path span+span:before{content:"";position:absolute;right:calc(50% + 25px);top:18px;width:calc(100% - 50px);border-top:2px dashed #9f9bd2}
+.sample-path svg{color:#b4dcff;background:#273a66;box-shadow:inset 0 0 0 1px #abcfff70;width:38px;height:38px;padding:9px;border-radius:12px}
+.sample-path span:nth-child(2) svg{color:#e1dbff;background:#5647a9}
+.sample-path span:last-child svg{color:#ffd49d;background:#583944;box-shadow:inset 0 0 0 1px #ffc09170}
+@media(max-width:600px){
+  .sample-path{margin:-15px -15px 15px;font-size:12px}
+  #generate label[for=url]{font-size:16px}
+}
 #generate .entry{position:relative}
 .entry>svg{position:absolute;left:15px;top:15px;pointer-events:none;color:var(--muted);width:18px;height:18px}
 #generate #url{height:48px;padding-left:42px;font-size:15px;background:var(--bg)}
@@ -316,7 +330,7 @@ aside nav a{height:38px}
 .example h3 a:after{content:"";position:absolute;inset:0}
 .example p{flex:1;margin-bottom:20px}
 .example-meta{border-top:1px solid var(--soft);padding-top:12px;flex-wrap:wrap;gap:14px;font-size:12px}
-.example-meta>span:last-child{margin-left:auto;color:var(--link);font-size:20px}
+.example-meta>span:last-child{margin-left:auto;color:var(--link);font-size:13px;font-weight:600}
 @media(max-width:600px){
   .example{padding:15px}
   main .head{margin-bottom:16px}
@@ -394,9 +408,9 @@ aside nav a{height:38px}
 </aside>
 <main>
 <section id="home" hidden>
-<div class="head"><h1>Review overview</h1><p class="muted">Trace a change, check the risks and decide what to verify.</p></div>
+<div class="head"><h1>Review overview</h1><p class="muted">Start with a link or walk through a sample review.</p></div>
 <div class="box ask">
-<div class="pad"><form id="generate"><label for="url">Review a public GitHub PR or GitLab merge request</label>
+<div class="pad"><form id="generate"><label for="url"><svg aria-hidden="true"><use href="#i-pr"/></svg><span>Review a public GitHub PR or GitLab merge request</span></label>
 <div class="row entry"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" placeholder="Paste a PR or MR link" autocomplete="off" spellcheck="false" required><button class="btn primary" id="start">Start review <span aria-hidden="true">→</span></button></div>
 <p class="muted"><small>Public pull requests only. <button type="button" class="link" id="local">Review private code on your computer</button><span class="dot"> · </span><button type="button" class="link" popovertarget="data">How your data is used</button></small></p></form>
 <div id="data" class="pop" popover><b>How your data is used</b><p id="terms">PRism reviews public pull requests only.</p></div>
@@ -404,7 +418,7 @@ aside nav a{height:38px}
 <div id="response" role="status" hidden></div></div></div>
 <nav id="priority" aria-label="Filter reviews from the last seven days" hidden></nav>
 <div class="box gap" id="minebox" hidden><header class="row spread"><h2>Recent reviews</h2><div class="row"><a id="pm-jump" hidden href="#briefs">Decision briefs</a><a id="view-all" href="#queue">View all →</a></div></header><div id="mine"></div></div>
-<details class="box gap" id="home-samples" open><summary>Explore sample reviews <small class="muted">No quota used</small></summary><div id="recent"></div></details>
+<details class="box gap" id="home-samples" open><summary>Sample reviews <small class="muted">No quota used</small></summary><div id="recent"></div></details>
 </section>
 <section id="queue" hidden>
 <div class="head"><h1>Reviews</h1><p class="muted">Your reviews are kept for seven days.</p></div>
@@ -469,7 +483,7 @@ const tools=/*tools*/null||{jira:{},slack:{}};
 // prism-review serve sets this. There is no account, quota or connected service on the reader's own computer.
 const LOCAL=/*local*/false;
 if(LOCAL){
-  document.querySelector('[for=url]').textContent='Review a GitHub PR or GitLab merge request';
+  document.querySelector('[for=url] span').textContent='Review a GitHub PR or GitLab merge request';
   $('local').parentElement.innerHTML='Runs on this computer. <button type="button" class="link" popovertarget="data">How your data is used</button>';
   document.querySelector('.try').insertAdjacentHTML('afterend','<details class="gap"><summary style="cursor:pointer">Or review a change from two files</summary><form id="files"><p class="muted"><small>For a change that is not on GitHub or GitLab. Up to 5 MB each. <a href="https://github.com/prism0101/PRism/blob/main/docs/docker.md#review-a-change-from-files">How to make them</a></small></p><div class="row" style="flex-wrap:wrap;align-items:end;margin-top:8px"><label style="max-width:100%">pr.json <input type="file" id="metadata" required style="display:block;max-width:100%"></label><label style="max-width:100%">change.diff <input type="file" id="patch" required style="display:block;max-width:100%"></label><button class="btn">Review files</button></div></form></details>');
   document.querySelector('#queue .head p').textContent='Your reviews are kept until PRism stops.';
@@ -495,7 +509,7 @@ function setAccent(name,keep=true){
 const STEPS=[['Walkthrough','code'],['Risk','warn'],['Learn','book'],['Checklist','check']];
 // Each note is [heading, explanation, callout title, callout text]. The line it cites and the risk stay the same at every level.
 const reviews=[
-{id:'product-cache',title:'Introduce Redis caching',area:'Product catalog',status:'Needs investigation',tone:'amber',file:'app/products.py',start:1,
+{id:'product-cache',path:[['code','Product'],['time','Cache hit'],['warn','Old price']],title:'Introduce Redis caching',area:'Product catalog',status:'Needs investigation',tone:'amber',file:'app/products.py',start:1,
 question:'Could shoppers see an outdated price?',
 impact:'Shoppers could see an old price after a catalog update. Caching may reduce database load, but the diff gives no freshness guarantee.',
 advice:'Ask for a price-update test and an agreed maximum age for cached data.',
@@ -513,7 +527,7 @@ notes:[[
 ['No expiry, and invalidation is not visible','set() passes no TTL and update_price is cut off after its signature. Even with a delete on write, a reader that missed before the update can store the old row after it.','Ask the author','Where is the entry invalidated relative to the commit, and what TTL bounds the race when that ordering fails?'],
 ['What the miss path leaves open','A None result is written back but still reads as a miss, so unknown IDs reach the database every time. Concurrent misses on a hot key are not coalesced.','Trade-off','A TTL bounds staleness but creates synchronized expiry. Jitter or single-flight limits the resulting load.']]],
 tasks:['Read the same product twice and confirm the second lookup skips the database.','Change the price and check what the next reader receives.','Simulate Redis being unavailable and verify the expected fallback.']},
-{id:'payment-client',title:'Retry payment requests',area:'Payments',status:'Changes suggested',tone:'red',file:'app/payments.py',start:10,
+{id:'payment-client',path:[['doc','Order'],['retry','Retry'],['warn','Charge risk']],title:'Retry payment requests',area:'Payments',status:'Changes suggested',tone:'red',file:'app/payments.py',start:10,
 question:'Could a retry charge a customer twice?',
 impact:'A retry after an ambiguous response could charge the customer again. The change also disables certificate verification.',
 advice:'Request changes. Restore certificate verification and prove repeated attempts produce only one charge.',
@@ -545,12 +559,17 @@ function choices(id,names,on,go,attr='aria-pressed'){
   [...$(id).children].forEach((b,i)=>b.onclick=()=>{go(i);$(id).children[i].focus({preventScroll:true})});
 }
 const paint=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replace(/\b(def|return|from|import|if|is|None|for|in|False)\b/g,'<b>$1</b>').replace(/(\w+)(?=\()/g,'<strong>$1</strong>');
+// These short paths describe the two built-in examples only.
+function samplePath(r){
+  return '<div class="sample-path" role="list" aria-label="Possible outcome">'+
+    r.path.map(([symbol,label])=>'<span role="listitem">'+icon(symbol)+label+'</span>').join('')+'</div>';
+}
 function lists(){
   $('total').textContent=own;$('total').hidden=!own;
   $('recent').innerHTML=reviews.map(r=>
-    '<article class="example"><div class="row spread"><span class="area">'+icon('pr')+r.area+'</span>'+badge(r)+'</div>'+
+    '<article class="example">'+samplePath(r)+'<div class="row spread"><span class="area">'+icon('pr')+r.area+'</span>'+badge(r)+'</div>'+
     '<h3><a href="#review/'+r.id+'">'+r.title+'</a></h3><p class="muted">'+r.question+'</p>'+
-    '<div class="example-meta">'+changes(r)+meter(r)+'<span aria-hidden="true">→</span></div></article>'
+    '<div class="example-meta">'+changes(r)+meter(r)+'<span aria-hidden="true">Open review →</span></div></article>'
   ).join('');
   const kinds=['All',...new Set(reviews.map(r=>r.status))];
   choices('filter',kinds.map((k,i)=>k+' <span class="count">'+(i?reviews.filter(r=>r.status===k).length:reviews.length)+'</span>'),filter,i=>{filter=i;lists()});

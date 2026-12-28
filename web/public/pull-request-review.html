@@ -19,6 +19,21 @@ small{font-weight:700}
 aside,pre{background:var(--soft);border-radius:.7rem;padding:1rem}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
 li+li{margin-top:.7rem}
+nav{border-bottom:1px solid var(--soft);margin-bottom:2rem}
+nav a:first-child{font-size:1.25rem;letter-spacing:-.04em}
+small{letter-spacing:.06em;text-transform:uppercase;font-size:.77rem}
+ol{padding:0;list-style:none;counter-reset:step}
+ol li{counter-increment:step;position:relative;padding:0 0 1rem 3.2rem}
+ol li:before{content:counter(step);position:absolute;left:0;text-align:center;background:var(--soft);color:var(--accent);font-weight:bold;width:2.25rem;line-height:2.25rem;border-radius:50%}
+ol li:not(:last-child):after{content:"";position:absolute;left:1.05rem;top:2.6rem;bottom:-.3rem;border-left:2px solid var(--soft)}
+aside{border-left:4px solid var(--accent)}
+pre{background:#191939;color:#efefff;padding:1.4rem;line-height:1.8}
+.receipt{background:linear-gradient(112deg,#191939,#393374);color:#ffffff;border-radius:1rem;padding:1.3rem;display:grid;gap:.8rem;font-size:.94rem}
+.receipt div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.25rem 1rem}
+.receipt b{color:#ffcf95}
+.receipt summary{cursor:pointer;color:#d7d2ff;font-weight:650;padding-top:.8rem;border-top:1px solid #ffffff40}
+.receipt p{margin:.5rem 0 0}
+@media(max-width:480px){body{font-size:1rem}nav{font-size:.9rem}ol li{padding-left:2.8rem}}
 </style>
 </head>
 <body>
@@ -29,6 +44,13 @@ li+li{margin-top:.7rem}
 <p>A pull request changes one payment attempt into three. The author wants checkout to recover from temporary errors. As a reviewer, start with one order and follow it past the first failure.</p>
 <p><a href="https://github.com/prism0101/PRism/blob/main/examples/payment-client/change.diff">Open the sample diff on GitHub</a>. This is a synthetic example. No payments were made.</p>
 <h2>Trace order 42 through the change</h2>
+<div class="receipt">
+<div><strong>Order 42</strong><span>Simulated checkout</span></div>
+<div><span>Gateway</span><span>Charge recorded</span></div>
+<div><span>Response to app</span><b>HTTP 500</b></div>
+<details><summary>Should the app retry?</summary>
+<p>Only if repeating the payment is safe. Check whether the gateway recognizes a second attempt for this order and returns the original result.</p></details>
+</div>
 <ol>
 <li><strong>Input.</strong> In <code>app/payments.py</code>, <code>charge(order)</code> reads <code>order.id</code> and <code>order.total</code>. The payload stays the same across attempts.</li>
 <li><strong>First attempt.</strong> Suppose the gateway records the charge for order 42, then returns HTTP 500. The old code raised an error. The new loop waits one second and sends the same payload again.</li>
