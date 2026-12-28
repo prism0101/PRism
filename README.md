@@ -43,6 +43,7 @@ PRism helps you review **GitHub pull requests** and **GitLab merge requests**. F
 | AI chat | [Copy a prompt](https://prism.deepak.live/#chat) and add a sanitized diff in an approved chat. No installation required. |
 | VS Code | [Install the extension](vscode/README.md#your-first-review) and run **PRism: Explain a Pull Request** from the Command Palette. |
 | Terminal | [Build the Go CLI](#quick-start) and try the payment example without an API key. |
+| GitHub checks | [Add the GitHub Action](docs/github-action.md) and get a report for each pull request, without an API key. |
 | Local browser | [Run the Docker image](#run-prism-with-docker) and open [localhost:8080](http://localhost:8080). |
 
 [Review a GitHub PR](#review-a-github-pull-request) · [Review a GitLab MR](#review-a-gitlab-merge-request) · [Review a local diff](#review-a-local-change) · [Troubleshooting](docs/reviewer-guide.md#troubleshooting)
@@ -172,6 +173,7 @@ Your chat handles the code under its own data policies. The separate hosted revi
 | [GitHub PR URL](internal/github/github.go) | PRism sends read requests to GitHub for PR data and checks. It uses `GH_TOKEN` or, if empty, `GITHUB_TOKEN` when available, even for public PRs. |
 | [GitLab MR URL](internal/gitlab/gitlab.go) | PRism sends read requests to gitlab.com for the merge request, its diff and its pipeline. It uses `GITLAB_TOKEN` when set. |
 | Adding `--model` to any input ([Claude](internal/claude/claude.go), [Gemini](internal/gemini/gemini.go)) | PRism also sends the title, description, file paths and diff content to the Claude API or Gemini API, depending on the model you name. On Gemini's free tier, Google may use what it receives to improve its products. [Redaction](internal/prism/review.go) can miss secrets. Use only with permission to share the code. |
+| [GitHub Action](docs/github-action.md) | It runs on your GitHub runner and only reads the PR with the workflow's token. The report is on the workflow run, where everyone who can see the run can read it. With `model`, the `--model` row above applies. |
 | [Local workspace](cmd/prism-review/serve.go), with Docker or `prism-review serve` | The same as the URL and `--model` rows above, depending on the link and model. Reports stay in memory on your machine until it stops. |
 | [Hosted review](service/README.md) on the website, public PRs only | The website sends the PR link to PRism's service, which reads the PR from GitHub or GitLab, sends the redacted change to the Claude or Gemini API when explanations are on (the form says which), and keeps the report for seven days. |
 
@@ -408,6 +410,7 @@ PRism is in early development. The [changes on main](CHANGELOG.md), [GitHub rele
 | Local fixture to Markdown or JSON review | Implemented |
 | Review workspace in a local browser, with Docker or `prism-review serve` | Implemented |
 | Read a pull request and its checks from github.com | Implemented |
+| GitHub Action that writes a report for each pull request | Implemented as a preview |
 | Read a merge request and its pipeline from gitlab.com | Implemented |
 | Before-and-after code and a pre-merge checklist | Implemented, with or without a model |
 | Rules: likely secrets, disabled TLS verification, destructive SQL | Implemented |
