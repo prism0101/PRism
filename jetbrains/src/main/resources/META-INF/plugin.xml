@@ -1,0 +1,42 @@
+<idea-plugin>
+    <id>io.github.prism0101.prism</id>
+    <name>PRism PR Explainer</name>
+    <vendor url="https://github.com/prism0101/PRism">prism0101</vendor>
+    <description><![CDATA[
+<p>Understand a pull request before you approve it. Type its number, and read what changed, which path a request takes through the change and what could go wrong, with a file and line for every step.</p>
+<ul>
+  <li><b>Explain a Pull Request</b> starts the explanation in the AI tool you already use: Claude Code, Codex, Gemini CLI, Copilot CLI or OpenCode, in the IDE's terminal. For any other chat it copies the full instructions.</li>
+  <li><b>Read an Explanation</b> shows the answer as a page beside your code, with labelled points, the flow drawn as steps, and folded functions.</li>
+  <li><b>Click a line</b> to open it as it is in the pull request, without checking it out.</li>
+  <li><b>Copy a point</b> to paste as your own review comment. The plugin never posts, approves or merges.</li>
+</ul>
+<h3>Get started</h3>
+<ol>
+  <li>Open a clone of any Git repository.</li>
+  <li>Choose <b>Tools | PRism | Explain a Pull Request</b>, type a number and pick your AI tool.</li>
+  <li>With Claude Code, open the page when it is offered. With another tool, copy the answer and choose <b>Tools | PRism | Read an Explanation</b>.</li>
+</ol>
+<p>You need Git and one of these AI tools. It reads the code under its own data policy and may cost money. The plugin itself sends nothing to the internet and collects nothing. Explanations are written by an AI and can be wrong, so open the lines they cite.</p>
+<p>This is an early preview. <a href="https://github.com/prism0101/PRism">Source code</a> · <a href="https://github.com/prism0101/PRism/issues">Report a problem</a></p>
+    ]]></description>
+    <change-notes><![CDATA[<p>First version: explain a pull request in your AI tool, and read the answer beside the code.</p>]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.terminal</depends>
+    <depends>com.intellij.modules.jcef</depends> <!-- the built-in browser, a plugin of its own from 2026.2 -->
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="PRism" anchor="right" secondary="true" icon="/icons/prism.svg" factoryClass="io.github.prism0101.prism.ReaderFactory"/>
+        <notificationGroup id="PRism" displayType="STICKY_BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="PRism.Menu" text="PRism" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="PRism.Explain" class="io.github.prism0101.prism.ExplainAction" text="Explain a Pull Request…"
+                    description="Start an explanation of a pull request in your AI tool"/>
+            <action id="PRism.Read" class="io.github.prism0101.prism.ReadAction" text="Read an Explanation"
+                    description="Show the newest or the copied explanation beside the code"/>
+        </group>
+    </actions>
+</idea-plugin>

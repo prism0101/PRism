@@ -50,6 +50,7 @@ Run these from the repository root. The JavaScript checks use Node.js 22 in [CI]
 | --- | --- |
 | Documentation | Run `git diff --check`, open changed links in the rendered Markdown and verify example output. |
 | VS Code | `node --test vscode/*.test.js` |
+| JetBrains plugin | `(cd jetbrains && ./gradlew test verifyPlugin)`, with a JDK 21. Also after a change to `vscode/reader.js` or `vscode/cards.js`, which it shares |
 | Chat skill and installer | `node --test plugins/prism/*.test.mjs cli/install.test.mjs` |
 | Evaluation scoring | `node --test evals/score.test.mjs` |
 | Web workspace | `(cd web && npm ci --ignore-scripts) && node web/test.mjs` |
@@ -68,6 +69,18 @@ Maintainers review evidence, compatibility and privacy before deciding whether t
 1. For initial setup, on the [publisher page](https://marketplace.visualstudio.com/manage/publishers/prism0101), open **Trusted Publishing**, then **Create**. Enter repository owner `prism0101`, repository `PRism` and workflow `publish-vscode.yml`, and leave the environment empty. No token is stored.
 2. Raise `version` in [package.json](vscode/package.json) and merge it. A version cannot be published twice.
 3. In Actions, choose **Publish VS Code extension**, then **Run workflow** on `main`. The Marketplace checks the upload for a few minutes before it goes live.
+
+## Publish the JetBrains plugin (maintainers)
+
+JetBrains wants the first version uploaded by hand. After that, a workflow does it.
+
+1. For the first version, sign in to the [JetBrains Marketplace](https://plugins.jetbrains.com/) with a JetBrains account and choose **Upload plugin** in the account menu. Accept the Developer Agreement and create a vendor profile, which asks whether you are a trader. Its ID cannot be changed later.
+2. Upload the ZIP from a [JetBrains plugin](https://github.com/prism0101/PRism/actions/workflows/jetbrains.yml?query=branch%3Amain+is%3Asuccess) run on `main`. Choose the Apache 2.0 license and give `https://github.com/prism0101/PRism` as the source code. JetBrains reviews every version by hand before it goes live.
+3. For later versions, create a token under [My Tokens](https://plugins.jetbrains.com/author/me/tokens) and save it in this repository as the Actions secret `JETBRAINS_MARKETPLACE_TOKEN`.
+4. Raise `version` in [gradle.properties](jetbrains/gradle.properties), update `change-notes` in [plugin.xml](jetbrains/src/main/resources/META-INF/plugin.xml) and merge. A version cannot be uploaded twice.
+5. In Actions, choose **Publish JetBrains plugin**, then **Run workflow** on `main`.
+
+JetBrains also describes [signing a plugin yourself](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html). To do so, save the secrets `JETBRAINS_CERTIFICATE_CHAIN`, `JETBRAINS_PRIVATE_KEY` and `JETBRAINS_PRIVATE_KEY_PASSWORD`. Without them, that step is skipped.
 
 ## Publish the Docker image (maintainers)
 

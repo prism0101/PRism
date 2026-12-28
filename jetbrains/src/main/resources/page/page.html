@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PRism</title></head><body><script>
+// Runs the VS Code extension's reading view in a JetBrains IDE. Page.kt fills in the marks.
+(() => {
+  const modules = {}, require = name => modules[name]
+  const add = (name, run) => { const module = { exports: {} }; run(module); modules[name] = module.exports }
+  add('./cards', module => {/*CARDS*/
+  })
+  add('./reader', module => {/*READER*/
+  })
+  const given = {/*GIVEN*/}, send = message => {/*SEND*/}
+  const { html, cites, copies } = require('./reader').render(given.text, given)
+  // What the page asks of VS Code. It sends the number of a place or text; both lists stay here.
+  window.acquireVsCodeApi = () => ({
+    getState() {}, setState() {},
+    postMessage({ open, copy }) {
+      const to = cites[open]
+      if (to) send(`open ${to.now ? 'MAIN' : to.old ? 'BASE' : 'HEAD'} ${to.line} ${to.path}`)
+      else if (copies[copy]) send('copy ' + copies[copy])
+    },
+  })
+  // This version has no graph, and no points inside the editor.
+  const style = given.theme + '[data-graph],[data-beside]{display:none}'
+  document.open()
+  document.write(html.replace(/<style[^>]*>/, tag => tag + style))
+  document.close()
+})()
+</script></body></html>

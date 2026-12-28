@@ -1,0 +1,44 @@
+name: JetBrains plugin
+
+# Tests the plugin and checks it with JetBrains' own Plugin Verifier. Nothing is published here: see publish-jetbrains.yml.
+on:
+  pull_request:
+    paths: &paths
+      - jetbrains/**
+      - vscode/reader.js
+      - vscode/cards.js
+      - vscode/hooks/**
+      - plugins/prism/**
+      - .github/workflows/jetbrains.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jetbrains-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test, verify and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: jetbrains
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV" # part of the runner
+      - run: ./gradlew --no-daemon test buildPlugin
+      - run: ./gradlew --no-daemon verifyPlugin # downloads the oldest and the newest supported IDE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prism-jetbrains
+          path: jetbrains/build/distributions/*.zip
+          if-no-files-found: error

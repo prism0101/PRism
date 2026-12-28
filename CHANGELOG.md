@@ -4,6 +4,7 @@
 
 ### Added
 
+- A first plugin for IntelliJ IDEA and other JetBrains IDEs from 2026.1 on: explain a pull request in your AI tool and read the answer beside the code. It is not on the JetBrains Marketplace yet. See [what it leaves out](jetbrains/README.md#what-the-vs-code-extension-has-and-this-does-not).
 - `understand-pr` points out when a change stops handling a value that other code still writes. On [Gson #3144](https://github.com/google/gson/pull/3144) this led to a map that Gson can no longer read back. Tried on a Java and a C++ pull request, which are now in the test set. From extension 0.10.2.
 - The extension's README has a first review step by step, one table of all commands, and pictures of the walk-through, the cards, the map and tracing. From extension 0.10.1.
 - With Claude Code in the terminal, there is no need to copy an explanation: PRism offers to open it when it is done. **Show beside the code** now says how many points there are and opens the first one. From extension 0.10.0.
