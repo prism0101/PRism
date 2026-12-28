@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15, macos-15-intel, macos-26, windows-latest]
+        os: [macos-15-intel, macos-26-intel, windows-latest]
     defaults:
       run:
         shell: bash
@@ -29,3 +29,24 @@ jobs:
         run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js vscode/graph.test.js
       - if: always() && runner.os == 'macOS'
         run: node --test cli/install.test.mjs
+  old:
+    name: Bash 3.2 and BSD-like awk
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: |
+          sudo apt-get install -y -q original-awk >/dev/null
+          curl -sSfL https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz -o "$RUNNER_TEMP/bash.tar.gz"
+          sha256sum "$RUNNER_TEMP/bash.tar.gz"
+          cd "$RUNNER_TEMP" && tar xf bash.tar.gz && cd bash-3.2.57
+          CFLAGS='-w -std=gnu89 -O1' ./configure --without-bash-malloc >/dev/null 2>&1 && make -j1 >make.log 2>&1 || { tail -30 make.log config.log; exit 1; }
+          mkdir "$RUNNER_TEMP/old"; cp bash "$RUNNER_TEMP/old/sh"; cp bash "$RUNNER_TEMP/old/bash"; ln -s "$(command -v original-awk)" "$RUNNER_TEMP/old/awk"
+          echo "$RUNNER_TEMP/old" >> "$GITHUB_PATH"
+      - run: sh --version | head -1; awk --version
+      - run: node --test plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs cli/install.test.mjs
