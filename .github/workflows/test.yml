@@ -3,7 +3,7 @@ name: Test
 on:
   pull_request:
   push:
-    branches: [main, claude/mac-and-windows-checks] # temporary
+    branches: [main]
 
 permissions:
   contents: read
