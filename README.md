@@ -42,6 +42,7 @@ PRism helps you review **GitHub pull requests** and **GitLab merge requests**. F
 | Web demo | [Trace a Rust request](https://prism.deepak.live/#trace) without signing in or sharing code. |
 | AI chat | [Copy a prompt](https://prism.deepak.live/#chat) and add a sanitized diff in an approved chat. No installation required. |
 | VS Code | [Install the extension](vscode/README.md#your-first-review) and run **PRism: Explain a Pull Request** from the Command Palette. |
+| IntelliJ IDEA and other JetBrains IDEs | [Install the plugin from a file](jetbrains/README.md#install-it-from-a-file) and choose **Tools \| PRism \| Explain a Pull Request**. |
 | Terminal | [Build the Go CLI](#quick-start) and try the payment example without an API key. |
 | Local browser | [Run the Docker image](#run-prism-with-docker) and open [localhost:8080](http://localhost:8080). |
 

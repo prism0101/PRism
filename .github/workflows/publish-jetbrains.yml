@@ -1,0 +1,35 @@
+name: Publish JetBrains plugin
+
+# Run by a maintainer from the Actions tab. It publishes the version in jetbrains/gradle.properties.
+# The first version has to be uploaded by hand: see "Publish the JetBrains plugin" in CONTRIBUTING.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-jetbrains
+
+jobs:
+  publish:
+    if: github.repository == 'prism0101/PRism' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: jetbrains
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV" # part of the runner
+      - run: ./gradlew --no-daemon test verifyPlugin
+      - name: Publish
+        run: ./gradlew --no-daemon publishPlugin
+        env:
+          JETBRAINS_MARKETPLACE_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
+          # Optional. Without them the plugin has only the signature that JetBrains adds.
+          JETBRAINS_CERTIFICATE_CHAIN: ${{ secrets.JETBRAINS_CERTIFICATE_CHAIN }}
+          JETBRAINS_PRIVATE_KEY: ${{ secrets.JETBRAINS_PRIVATE_KEY }}
+          JETBRAINS_PRIVATE_KEY_PASSWORD: ${{ secrets.JETBRAINS_PRIVATE_KEY_PASSWORD }}
