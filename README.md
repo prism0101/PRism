@@ -24,6 +24,12 @@
 
 PRism helps you review **GitHub pull requests** and **GitLab merge requests**. Follow a request from the route to the changed function, see what happens when it fails, and decide what to test before merging.
 
+<p align="center">
+  <a href="https://prism.deepak.live/#flow"><img src="docs/assets/prism-price-update.jpg" width="100%" alt="PRism’s price update demo shows a $12 catalog price while the shopper still sees $10 from the cache."></a>
+</p>
+
+[Watch the change run](https://prism.deepak.live/#flow) to see why the old price survives a catalog update.
+
 **Could a retry charge a customer twice?** In the [sample payment change](examples/payment-client/change.diff), one call to the payment gateway becomes up to three attempts. If the gateway processes the first charge but returns an error, the loop can submit the same order again. Check whether the gateway deduplicates requests by order ID. Then simulate that error and verify that only one charge settles.
 
 [Read the example review](#example-review) or [trace a real Rust change](https://prism.deepak.live/#trace) in your browser. Neither requires an account.
