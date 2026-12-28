@@ -78,9 +78,13 @@ Copy an answer and run **PRism: Show Points Beside the Code**, or open it in the
 
 Only you see them. PRism cannot post to GitHub or GitLab.
 
+![PRism's note under a changed line in a diff, with buttons to copy it or mark it as checked](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-points.png)
+
 ## See the change as a graph
 
 Run **PRism: Draw a Graph of a Change** and type a number or pick the current branch. Or click **See it as a graph** in the reading view.
+
+![A graph of a change: the picked function in the middle, what calls it on the left, what it calls on the right](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-graph.png)
 
 - **What changed** is in color: new, changed and removed functions. What calls them is on the left, what they call on the right.
 - **Click a box** to see its callers, its calls and its tests. Click a line to open it.

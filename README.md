@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://prism.deepak.live/"><strong>Try the interactive demo</strong></a> ·
+  <a href="#what-prism-offers">What it offers</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#example-review">Example review</a> ·
   <a href="#before-you-run-prism">Privacy</a> ·
@@ -33,6 +34,68 @@ PRism helps you review **GitHub pull requests** and **GitLab merge requests**. F
 **Could a retry charge a customer twice?** In the [sample payment change](examples/payment-client/change.diff), one call to the payment gateway becomes up to three attempts. If the gateway processes the first charge but returns an error, the loop can submit the same order again. Check whether the gateway deduplicates requests by order ID. Then simulate that error and verify that only one charge settles.
 
 [Read the example review](#example-review) or [trace a real Rust change](https://prism.deepak.live/#trace) in your browser. Neither requires an account.
+
+## What PRism offers
+
+PRism explains a change so that you can decide. It does not approve, merge or post anything.
+
+### An explanation in the AI tool you have
+
+Type a pull request number in Claude Code, Codex, Gemini CLI, Copilot, Cursor or OpenCode. The answer comes in this order, so you can stop early on an easy change:
+
+| Part | What it tells you |
+| --- | --- |
+| **In one line** | What changed for a user or caller |
+| **The product** | What the project does, and which part this change touches |
+| **Before you approve** | What matters most, labeled 🔴 Fix, 🟡 Ask or 🔵 Note, with the file and line. It includes promises in the docs that the code does not keep, and missing tests |
+| **Where it sits** and **The flow** | A small picture, then numbered steps from the route or command to the changed code |
+| **Watch it run** | One example input, before and after |
+| **Each changed function** | What it is for, every argument, whether it can be trusted, and how it can fail |
+| **Worth knowing** | Concepts and language features you need for this change |
+| **Ask next** | Questions to reply to with a letter, or your own |
+
+Small readable scripts do the parts that should come out the same every time: they read only the changed functions, list gaps such as a package or route that nothing mentions, and check that the cited lines exist. [Set it up](plugins/prism/README.md).
+
+### Tools in VS Code
+
+[Install the extension](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr), then press `Ctrl+Shift+P` and type **PRism**. All of these are free. Only an explanation uses your AI tool. [Full guide](vscode/README.md).
+
+| Command | What it does |
+| --- | --- |
+| **Explain a Pull Request** | Starts the explanation above in the tool you pick. Asks which repository when several are open |
+| **Show Points Beside the Code** | Puts each point under its line, in files and in diffs, also those of the GitHub Pull Requests extension. Only you see them |
+| **Read a Copied Explanation** | Shows the answer as a page: clickable steps, folded functions, a button to copy a point as a comment |
+| **Walk Through a Copied Explanation** | Moves from step to step in the code, as it is in the pull request |
+| **Draw a Graph of a Change** | Draws what changed, who calls it, what it calls and which tests reach it. Works without an AI |
+| **Explain What Is on the Screen** | Short cards on concepts, such as a mutex, and on language features, such as a Rust borrow. Works without an AI |
+| **Keep a Map of This Repository** | Keeps local notes on what the product, its modules and functions are for, so later explanations can build on them. Off until you turn it on |
+| **Show Where This Line Belongs** | Goes from a line up to its function, its module and the product |
+| **Trace Request from Cursor** | Follows callers and calls with your language extension |
+| **Open Review Page on This Computer** | Opens the change on PRism's local page |
+
+A point beside the changed line, in the diff of the GitHub Pull Requests extension:
+
+![PRism's note under a changed line in a diff, with buttons to copy it or mark it as checked](docs/assets/vscode-points.png)
+
+The same change as a graph, with one function picked:
+
+![A graph of a change: the picked function in the middle, what calls it on the left, what it calls on the right](docs/assets/vscode-graph.png)
+
+### Changes that affect several repositories
+
+Open the common folder in one window. PRism looks for the changed names and API addresses in the other repositories, shows who uses the result there, and draws them in the graph. It does not follow shared databases or message queues.
+
+### Without an AI
+
+- **Terminal:** `prism-review` reads a GitHub pull request, a GitLab merge request or a local diff. It shows the code before and after, flags likely secrets, disabled certificate checks and destructive SQL, and lists what was not verified. [Quick start](#quick-start).
+- **Your browser, on your computer:** the same review as a page, [with Docker](#run-prism-with-docker) and without an account. AI explanations are optional.
+- **[The website](https://prism.deepak.live/):** an interactive demo, a prompt to copy, and reviews of public pull requests.
+
+### What to expect
+
+- Explanations are written by an AI and can be wrong or miss something. Open the lines they cite.
+- In our trials, an explanation took about half a minute to a minute and a half, depending on the change and the model.
+- The extension's tests run on Windows and Linux. PRism has not been tried on a real Mac, and its points have not been tried in GitLab's extension.
 
 ## Choose how to review
 
@@ -346,9 +409,11 @@ PRism is in early development. See the [changelog](CHANGELOG.md) for recent chan
 | Model boundary that discards findings whose cited line does not match | Implemented |
 | Walkthrough, trade-offs, concepts, production risks and findings explained by Claude | Implemented, tested against a fake server only |
 | Other model providers and code hosts, posting to GitHub or GitLab | Not implemented |
-| Request tracing in chat and VS Code | Implemented as a preview, with mocked editor tests |
-| Diagrams, questions about a change | Not implemented |
-| History retrieval, external review bots, benchmarks | Not implemented |
+| Explanations in chat, with questions about a change | Implemented as a preview, scored on [nine known pull requests](evals/README.md) |
+| VS Code: points beside the code, reading view, walk-through, graph, cards and local map | Implemented as a preview |
+| Request tracing with a language extension | Implemented as a preview, tried with Go and Rust |
+| Effects on other repositories | Implemented for names and API addresses. Shared databases and queues are not followed |
+| Retrieval from project history, external review bots, public benchmarks | Not implemented |
 
 ### Limitations
 
