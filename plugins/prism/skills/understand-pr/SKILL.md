@@ -117,12 +117,15 @@ End with a line `---`, then in a few words how you worked and what you could not
 
 ## 4. Check once, then answer
 
-Check all citations in **one** command, before you write the answer. For each, give the path, one line number, and one name copied from that line, of only letters, digits, `_`, `.` or `-`. Lines from before the change have `base` in front:
+**The map.** Where a person has turned it on, the output has a part "What the map of this repository says": short notes from earlier reviews, which may be wrong. Use the ones that are up to date for "The product" and for the parts around the change, instead of reading that code. Never repeat a stale one as fact. It also lists notes to write. Add those lines to the citation command below, each with one plain sentence on what the thing is for, not on what this change does. For the product write up to ten short facts with ` | ` between them. Write only what you have read, and nothing secret or personal. Without that part in the output, write no notes and do not mention the map.
+
+Check all citations in **one** command, before you write the answer. For each, give the path, one line number, and one name copied from that line, of only letters, digits, `_`, `.` or `-`. The last line is a note for the map, see above. Lines from before the change have `base` in front:
 
 ```
 sh "${CLAUDE_SKILL_DIR}/scripts/check-citations.sh" <full head sha> <full base sha> <<'CITED'
 src/cache.py:42 get_product
 base src/cache.py:40 get_product
+note function src/cache.py:get_product Returns a product from the cache, or from the database when it is not there.
 CITED
 ```
 

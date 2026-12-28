@@ -133,6 +133,7 @@ async function trace(v) {
 }
 
 const { render } = require('./reader')
+const map = require('./map')
 
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
 const TERMINAL = [['Claude Code in the terminal', 'claude'], ['Codex', 'codex'], ['Gemini CLI', 'gemini -i'], ['Copilot CLI', 'copilot -i'], ['OpenCode', 'opencode --prompt']]
@@ -505,11 +506,85 @@ async function steps(v) {
   await show(v, now.at, true) // the list does not report the step it opens on
 }
 
+// --- The map
+
+// The repository of a document, and its path there. Also for a file that is shown as it was in a commit.
+function placeOf(v, uri) {
+  const root = repoOf(v, {uri:uri.scheme === 'file' || !uri.scheme ? uri : v.Uri.file(uri.fsPath)})?.rootUri
+  const file = root && uri.path.startsWith(root.path + '/') ? uri.path.slice(root.path.length + 1) : ''
+  return file ? {root:root.fsPath, uri:root, file} : undefined
+}
+
+async function keepMap(v) {
+  const {window: ui} = v
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  const repo = await chooseRepo(v, '', 'Keep a map of which repository?')
+  if (!repo) return
+  const root = repoOf(v, repo)?.rootUri.fsPath
+  if (!root) return ui.showInformationMessage('That folder is not a Git repository.')
+  if (map.isOn(root)) return ui.showInformationMessage('The map of ' + repo.name + ' is on, with ' + map.notes(root).length + ' notes. It grows with each explanation. Delete the folder .prism to turn it off.')
+  const go = 'Keep a map'
+  const said = await ui.showInformationMessage('Keep a map of ' + repo.name + '?', {modal:true, detail:'After each explanation, the AI adds short notes on what the product, its modules and functions are for. Later explanations reuse them.\n\nThey stay in a hidden folder, .prism, in this clone. Git ignores it, so it is never committed. But the notes describe your code, and tools such as OneDrive or a backup would copy them.'}, go)
+  if (said !== go) return
+  let why
+  try { why = map.turnOn(root, await hasTracked(v, repo)) } catch (e) { why = 'The map could not be started: ' + e.message }
+  await ui.showInformationMessage(why || 'The map of ' + repo.name + ' is on. It fills up as you explain changes.')
+}
+const hasTracked = async (v, repo) => { try { await repoOf(v, repo).getObjectDetails('HEAD', '.prism'); return true } catch { return false } }
+
+// From a line up to its function, its module and what the product is for.
+async function where(v, uri) {
+  const {window: ui, env} = v, editor = ui.activeTextEditor, doc = editor?.document
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  const at = doc && placeOf(v, doc.uri)
+  if (!at) return ui.showInformationMessage('Open a file of a Git repository and put the cursor on a line.')
+  const line = editor.selection.active.line, last = Math.max(line, editor.selection.end?.line ?? line), fn = await map.functionAt(v, doc, line), blob = map.blobOf(doc.getText())
+  const up = map.trail(at.root, at.file, fn?.name), own = up.find(n => n.kind === 'function'), mod = up.find(n => n.kind === 'module'), product = up.find(n => n.kind === 'product')
+  const none = map.isOn(at.root) ? 'No note yet. The next explanation of a change here adds one.' : 'Turn the map on to keep notes: PRism: Keep a Map of This Repository'
+  const lines = line === last ? 'line ' + (line + 1) : 'lines ' + (line + 1) + ' to ' + (last + 1)
+  const picked = await ui.showQuickPick([
+    {label:'$(comment) Explain ' + lines, description:doc.lineAt(line).text.trim().slice(0, 80), detail:'Ask your AI tool about just this', go:'ask'},
+    ...(fn ? [{label:'$(symbol-function) ' + fn.name, description:own ? map.about(own, blob) : 'function', detail:own?.text || none, go:'function'}] : []),
+    {label:'$(package) ' + (mod?.place || require('node:path').posix.dirname(at.file)), description:mod ? map.about(mod) : 'module', detail:mod?.text || none, note:mod},
+    {label:'$(home) What the product does', description:product ? map.about(product) : '', detail:product?.text.replace(/ \| /g, ' · ') || none, note:product}
+  ], {title:'PRism · Where ' + at.file.split('/').pop() + ':' + (line + 1) + ' belongs', placeHolder:'From the line up to the product. Enter on the first asks about it', matchOnDetail:true})
+  if (picked?.go === 'function') { const range = doc.lineAt(fn.line).range; editor.selection = new v.Selection(range.start, range.start); editor.revealRange(range) }
+  // The list cuts a long note off, so picking one shows all of it.
+  if (picked?.note) await ui.showInformationMessage(picked.note.kind === 'product' ? 'What the product does' : picked.note.place, {modal:true, detail:picked.note.text.replace(/ \| /g, '\n') + '\n\n' + map.about(picked.note)})
+  if (picked?.go !== 'ask') return
+  const ref = (() => { try { return /^[0-9a-f]{40}$/.exec(JSON.parse(doc.uri.query).ref)?.[0] } catch {} })()
+  const place = at.file + ':' + (line + 1) + (last > line ? '-' + (last + 1) : '')
+  const ask = 'Explain ' + place + (ref ? ' at commit ' + ref.slice(0, 12) : '') + (fn ? ' in the function ' + fn.name : '') + '. Say what the line does, why it is there, and what would break without it. Read only that function. Be brief, and do not judge the change.'
+  const panel = v.extensions.getExtension(CLAUDE)
+  if (panel && plain(ask.replace(/[()]/g, ''))) { try { if (await env.openExternal(v.Uri.parse(env.uriScheme + '://' + CLAUDE + '/open?prompt=' + encodeURIComponent(ask)))) return } catch {} }
+  await env.clipboard.writeText(ask)
+  await ui.showInformationMessage('Question copied. Paste it into your AI chat.')
+}
+
+// Only names that have a note get a hover, so it stays quiet everywhere else.
+const hover = v => ({
+  provideHover(doc, position) {
+    const range = doc.getWordRangeAtPosition(position, /[A-Za-z_$][\w$]*/), at = range && placeOf(v, doc.uri)
+    if (!at || !map.isOn(at.root)) return
+    const name = doc.getText(range), all = map.notes(at.root).filter(n => n.kind === 'function' && n.place.endsWith(':' + name))
+    const note = all.find(n => n.place === at.file + ':' + name) || (all.length === 1 ? all[0] : undefined)
+    if (!note) return
+    const file = note.place.slice(0, note.place.lastIndexOf(':')), up = map.trail(at.root, file).filter(n => n.kind === 'module')
+    const text = new v.MarkdownString()
+    text.appendText(note.text)
+    for (const n of up) { text.appendMarkdown('\n\n**Part of** '); text.appendText(n.place + ': ' + n.text) }
+    text.appendMarkdown('\n\n*PRism*: '); text.appendText(map.about(note, file === at.file ? map.blobOf(doc.getText()) : note.blob).replace(' · matches this file', file === at.file ? ' · matches this file' : ''))
+    return new v.Hover(text, range)
+  }
+})
+
 exports.activate = context => {
   const vscode = require('vscode')
   const skill = require('node:path').join(context.extensionPath, 'skills', 'understand-pr', 'SKILL.md')
   context.subscriptions.push(vscode.commands.registerCommand('prism.explain', node => explain(vscode, node, context.globalState, skill)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.page', node => page(vscode, node)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.map', () => keepMap(vscode)), vscode.commands.registerCommand('prism.where', () => where(vscode)))
+  context.subscriptions.push(vscode.languages.registerHoverProvider([{scheme:'file'}, {scheme:'git'}], hover(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.read', () => read(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)), {dispose:() => walk?.bar.dispose()})
   context.subscriptions.push(vscode.commands.registerCommand('prism.next', () => move(vscode, 1)), vscode.commands.registerCommand('prism.previous', () => move(vscode, -1)))
@@ -523,6 +598,9 @@ exports.linkTo = linkTo
 exports.links = links
 exports.steps = steps
 exports.read = read
+exports.where = where
+exports.hover = hover
+exports.keepMap = keepMap
 exports.move = move
 exports.endWalk = endWalk
 exports.stepsIn = stepsIn

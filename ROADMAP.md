@@ -5,7 +5,7 @@ See the [README](README.md) for shipped capabilities. These priorities are propo
 ## Next
 
 - Judge live model explanations on real PRs for accuracy, clarity and usefulness before extending them.
-- Keep a local map of each repository, and explain concepts and lines on demand ([proposal](docs/decisions/0012-knowledge-map.md)).
+- Explain concepts and language features on demand, on top of the local map ([decision 0012](docs/decisions/0012-knowledge-map.md)).
 - Let reviewers ask questions about a change, with answers that cite it.
 - Test the report with engineers across disciplines. Ask them to explain a change, locate evidence and choose a verification step. Record mistakes and time taken alongside qualitative feedback.
 
