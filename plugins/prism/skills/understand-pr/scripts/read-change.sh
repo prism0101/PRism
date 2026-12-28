@@ -128,7 +128,7 @@ everything() {
     /^     \.\.\.$/ { next }
     { m = substr($0, 1, 1); no = substr($0, 2, 6) + 0; s = substr($0, 10); name = defines(s, path)
       if (name != "" && m != "-") { def = name; at = no; fresh = (m == "+"); depth = indent(s) }
-      else if (def != "" && s !~ /^[ \t]*$/ && s !~ /^[ \t]*[])}]/ && indent(s) <= depth && m != "-") def = ""
+      else if (def != "" && s !~ /^[ \t]*$/ && s !~ /^[ \t]*[])}{]/ && indent(s) <= depth && m != "-") def = ""
       if ((m == "+" || m == "-") && def != "" && s ~ /[^ \t]/ && !((path, def, at) in seen)) { seen[path, def, at] = 1; print path "\t" at "\t" def "\t" (fresh ? "new" : "changed") } }')
   echo; echo '# Changed functions, and who uses each name (git grep, so check that it is the same one)'
   printf '%s\n' "$changed" | head -n 40 | while IFS='	' read -r path at name how; do

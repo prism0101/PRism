@@ -53,6 +53,7 @@ What the "Gaps" lines mean. They match text and can be wrong, so confirm each in
 - `MERGED`: the change is already in, as far as this clone knows. See "Already merged".
 - `PACKAGE`, `ROUTE`: if it holds, it belongs in "Before you approve", as a point or in the `Tests:` line.
 - `TEST`: look for a test that reaches the function through its callers before you call it untested.
+- `VALUE`: the change stops treating a text such as `"null"` specially. Open the places listed: if one of them still writes that text, for example as a map key, follow it back into the changed code. Reading back what the same program wrote may now fail.
 - `PROMISE`: test it as described below.
 
 ## 2. Think it through

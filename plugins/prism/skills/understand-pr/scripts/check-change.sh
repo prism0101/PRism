@@ -7,6 +7,7 @@
 # PACKAGE  the change imports or needs something that no package list names
 # ROUTE    a new route that is missing from a document listing the others
 # TEST     new functions that no test names, or code changed without tests
+# VALUE    a text that the change no longer compares with, though other code still uses it
 # PROMISE  a sentence the change adds to a document that states a limit or guarantee
 #
 # It only reads the repository's Git objects. It never runs, changes or sends anything.
@@ -153,6 +154,32 @@ $(printf '%s\n' "$code" | awk -F '\t' '
 EOF
   [ -z "$first" ] || say TEST "$first" "no test names these new functions, though callers may cover them: ${names#, }"
 fi
+
+# --- Values. When a change drops the handling of a value, whoever still writes that value matters.
+gone=$(git -c core.quotepath=off diff --no-color --no-ext-diff --no-textconv --no-renames -U0 "$base" "$head" | awk -v t="$is_test" -v d="$is_doc" '
+  left > 0 || gone > 0 {
+    c = substr($0, 1, 1); s = substr($0, 2)
+    if (c == "+") { left--; if (code) now = now "\n" s; next }
+    if (c != "-") next
+    gone--
+    if (!code || s !~ /[=!]=|equals|case |matches|contains|includes|indexOf|strcmp| in /) next
+    while (match(s, /"[^"\\]+"|\047[^\047\\]+\047/)) {
+      v = substr(s, RSTART + 1, RLENGTH - 2); s = substr(s, RSTART + RLENGTH)
+      if (length(v) > 2 && length(v) < 41 && v ~ /^[A-Za-z0-9_.:\/-]+$/ && !((v) in at)) { at[v] = path; order[++n] = v } }
+    next }
+  /^--- / { was = substr($0, 7); next }
+  /^\+\+\+ / { path = ($0 == "+++ /dev/null") ? was : substr($0, 7); sub(/\t$/, "", path); code = (path !~ t && path !~ d); next }
+  /^@@ / { split($2, a, ","); split($3, b, ","); gone = (a[2] == "" ? 1 : a[2]); left = (b[2] == "" ? 1 : b[2]) }
+  END { for (i = 1; i <= n && i <= 6; i++) if (!index(now, "\"" order[i] "\"") && !index(now, "\047" order[i] "\047")) print at[order[i]] "\t" order[i] }')
+while IFS="$tab" read -r path value; do
+  [ -n "$value" ] || continue
+  uses=$(git grep -I -n -F -e "\"$value\"" -e "'$value'" "$head" -- 2>/dev/null | sed 's/^[^:]*://' | grep -E '^[^:]*[.](py|js|jsx|ts|tsx|mjs|cjs|go|rs|java|kt|rb|php|cs|c|cc|cpp|h|hpp|swift|scala):' | awk -F: -v t="$is_test" '$1 !~ t' | grep -vE '^[^:]*(^|/)(dist|vendor|node_modules|generated|single_include)/|^[^:]*:[0-9]*:[ \t]*(//|#|[*])' | cut -d: -f1,2)
+  count=$(printf '%s\n' "$uses" | grep -c .)
+  [ "$count" -gt 0 ] && [ "$count" -le 15 ] || continue
+  say VALUE "$path" "no longer compares with \"$value\", which is still used at $(printf '%s\n' "$uses" | head -n 6 | tr '\n' ' ')"
+done <<EOF
+$gone
+EOF
 
 # --- Promises in documents
 while IFS="$tab" read -r path line text; do

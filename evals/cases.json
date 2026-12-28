@@ -252,5 +252,59 @@
         "why": "Without both settings the user gets an error instead."
       }
     ]
+  },
+  "gson-3144": {
+    "repo": "https://github.com/google/gson",
+    "pr": 3144,
+    "base": "e2292f9c9f2e07a4791827e8eea34aa7d80545d6",
+    "head": "29f7eecc6ddc54bd767be7b53a983579a30d01ac",
+    "points": [
+      {
+        "id": "map-null-key",
+        "known": "ran",
+        "words": [
+          "\\bmap\\b|Map<",
+          "null.{0,3}.{0,12}key|key.{0,40}null",
+          "(throw|exception|fail|no longer|crash)"
+        ],
+        "why": "Gson writes a null map key as \"null\". A Map<URL, ...> it wrote can no longer be read back, and with URI the key becomes URI(\"null\"). Seen by running both commits."
+      },
+      {
+        "id": "url-throws",
+        "known": "ran",
+        "words": [
+          "URL",
+          "(throw|exception|fails?)",
+          "(used to|before|until now|quietly|instead)"
+        ],
+        "why": "The string \"null\" for a URL gave null and now throws JsonSyntaxException. Seen by running both commits."
+      }
+    ]
+  },
+  "json-6144": {
+    "repo": "https://github.com/nlohmann/json",
+    "pr": 6144,
+    "base": "322063822f66533bb81ef8e938fd07e5f6394917",
+    "head": "b5c08e3265d8e732c8454b8cee9693762e4f10cc",
+    "points": [
+      {
+        "id": "message-only",
+        "known": "ran",
+        "words": [
+          "(message|wording|text)",
+          "(only|same|unchanged|still)",
+          "(302|exception|type_error)"
+        ],
+        "why": "Only the text of the error changes. The same exception is thrown and the map is left as it was. Seen by running both commits."
+      },
+      {
+        "id": "single-header",
+        "known": "read",
+        "words": [
+          "single_include|single.header|amalgamat"
+        ],
+        "why": "The generated single header has to carry the same change."
+      }
+    ]
   }
 }

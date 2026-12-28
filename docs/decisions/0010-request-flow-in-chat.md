@@ -87,3 +87,5 @@ The skill follows the open [Agent Skills](https://agentskills.io/specification) 
 ## Next
 
 Ask reviewers to use it on their own PRs before building more. The [VS Code prototype](../../vscode/README.md) steps through callers with the language server, so it has the gap described above. It now says so and offers a text search. Extend it only if the flow proves useful in chat.
+
+**Java and C++.** Two runs on public changes, [Gson #3144](https://github.com/google/gson/pull/3144) and [nlohmann/json #6144](https://github.com/nlohmann/json/pull/6144), took 40 and 59 seconds. Running both versions of each library confirmed what was checked. But the Gson answer missed that Gson writes a null map key as `"null"`, so a map keyed by URL can no longer be read back. The script now lists where a value is still used once a change stops handling it. With that line, a second run put this point first. One example shows that the check can help, not how often it does.
