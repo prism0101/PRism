@@ -58,6 +58,7 @@
 ### Fixed
 
 - On macOS and Windows, where `sh` is Bash, `read-change.sh` left out the changed code and the list of changed functions. Extension 0.5.0 to 0.7.0 had this fault. Tests now run in both shells.
+- Each change is tested on Windows and with the old Bash and awk of macOS. Files have the same line endings everywhere, so the scripts also run in WSL from a clone made on Windows.
 - In the Claude Code panel and Copilot chat, arguments are in tables every time, and the reading view colors new and changed steps however they are numbered. From VS Code extension 0.4.1.
 - `understand-pr` checks what it says about the old behavior against the old code. An answer had claimed that a request was answered the same way before a new route existed.
 - **PRism: Open Review Page on This Computer** offers Docker installed inside WSL when Windows itself has none. In VS Code from 0.3.5.
