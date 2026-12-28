@@ -39,7 +39,8 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - name: Fuzz briefly
-        run: go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 20s
+        # A count, not a time: Go can report its own time limit as a failure ("context deadline exceeded").
+        run: go test ./internal/prism -run '^$' -fuzz FuzzBuild -fuzztime 230000x
 
   web:
     name: Website and service
