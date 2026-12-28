@@ -6,6 +6,8 @@ Type a PR number. Get the path a request takes through the change, what each cha
 
 *A real run on [PRism #21](https://github.com/prism0101/PRism/pull/21) with Claude Code. The wait of about two minutes is cut. Newer answers put what to check first.*
 
+[PRism on GitHub](https://github.com/prism0101/PRism) · [Interactive demo](https://prism.deepak.live/) · [Review a payment retry](https://prism.deepak.live/pull-request-review.html)
+
 ## Your first review
 
 1. **Open a clone** of any repository in VS Code.

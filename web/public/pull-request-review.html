@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to review a pull request for duplicate payments | PRism</title>
+<meta name="description" content="Follow a Python payment retry through a sample pull request. Check what happens after a 500 response, a timeout or an invalid certificate, then try PRism locally.">
+<link rel="canonical" href="https://prism.deepak.live/pull-request-review.html">
+<style>
+:root{color-scheme:light dark;--accent:light-dark(#4938bd,#bdb6ff);--soft:light-dark(#f3f4ff,#20233b)}
+body{margin:auto;max-width:44rem;padding:0 5% 3rem;font:1.08rem/1.65 system-ui;color:light-dark(#171a38,#f2f3ff);background:light-dark(white,#111327)}
+nav,footer{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;padding:1.3rem 0}
+nav a:first-child{font-weight:800;text-decoration:none}
+h1,h2{line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.25rem);margin:.3em 0}
+h2{margin-top:1.6em;font-size:1.5rem}
+a,small{color:var(--accent);text-underline-offset:.18em}
+small{font-weight:700}
+aside,pre{background:var(--soft);border-radius:.7rem;padding:1rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
+li+li{margin-top:.7rem}
+</style>
+</head>
+<body>
+<nav><a href="/">▲ PRism</a><a href="https://github.com/prism0101/PRism">PRism source on GitHub</a></nav>
+<main>
+<small>Pull request review · Python example</small>
+<h1>Could a retry charge the same customer twice?</h1>
+<p>A pull request changes one payment attempt into three. The author wants checkout to recover from temporary errors. As a reviewer, start with one order and follow it past the first failure.</p>
+<p><a href="https://github.com/prism0101/PRism/blob/main/examples/payment-client/change.diff">Open the sample diff on GitHub</a>. This is a synthetic example. No payments were made.</p>
+<h2>Trace order 42 through the change</h2>
+<ol>
+<li><strong>Input.</strong> In <code>app/payments.py</code>, <code>charge(order)</code> reads <code>order.id</code> and <code>order.total</code>. The payload stays the same across attempts.</li>
+<li><strong>First attempt.</strong> Suppose the gateway records the charge for order 42, then returns HTTP 500. The old code raised an error. The new loop waits one second and sends the same payload again.</li>
+<li><strong>Second attempt.</strong> If the gateway accepts a second charge, the caller can see a successful checkout while the customer sees two payments. The diff never shows how the gateway handles a repeated order ID.</li>
+</ol>
+<aside><strong>Ask the author</strong><br>What prevents a second charge when the first response fails? Can you link the gateway guarantee or show a test where two attempts settle only once?</aside>
+<h2>Test the failure paths separately</h2>
+<ul>
+<li><strong>HTTP 500.</strong> Have a fake gateway record the first charge and return 500. Count settled charges as well as requests. The expected result is one charge.</li>
+<li><strong>Timeout.</strong> Make the client raise a timeout exception. The loop checks <code>response.ok</code> only after it receives a response. There is no exception handler in the shown loop. Check what the caller does next.</li>
+<li><strong>Invalid certificate.</strong> The patch also adds <code>verify=False</code>. Request that the author restore certificate verification and confirm the client rejects an untrusted certificate.</li>
+</ul>
+<h2>Try the review locally</h2>
+<p>With Git and Go 1.25 or newer, run these commands in a shell. The first build may download dependencies. The sample review needs no API key.</p>
+<pre><code>git clone https://github.com/prism0101/PRism.git
+cd PRism
+go run ./cmd/prism-review --detail examples/payment-client</code></pre>
+<p>Look for the certificate warning. The local rules cannot establish how the gateway processes duplicate orders. Compare your findings with <a href="https://github.com/prism0101/PRism#example-review">the annotated review</a>.</p>
+<p>For your next change, <a href="/#chat">choose a review workflow</a> or <a href="https://github.com/prism0101/PRism/blob/main/vscode/README.md">trace a request in VS Code</a>.</p>
+</main>
+<footer><a href="https://github.com/prism0101/PRism/releases">GitHub releases</a><a href="https://github.com/prism0101/PRism#before-you-run-prism">Privacy and data handling</a></footer>
+</body>
+</html>
