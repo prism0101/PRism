@@ -410,7 +410,7 @@ PRism is in early development. The [changes on main](CHANGELOG.md), [GitHub rele
 | Optional CLI explanations | [Claude or Gemini](#optional-model-setup). Provider calls can fail and explanations need human verification. |
 | Jira and Slack | Optional in the hosted workspace. Requires configuration and authorization. |
 | Posting reviews, approving or merging on GitHub or GitLab | Not supported |
-| Explanations in chat, with questions about a change | Implemented as a preview, scored on [nine known pull requests](evals/README.md) |
+| Explanations in chat, with questions about a change | Implemented as a preview, scored on [eleven known pull requests](evals/README.md) |
 | VS Code: points beside the code, reading view, walk-through, graph, cards and local map | Implemented as a preview |
 | Request tracing with a language extension | Implemented as a preview, tried with Go and Rust |
 | Effects on other repositories | Implemented for names and API addresses. Shared databases and queues are not followed |

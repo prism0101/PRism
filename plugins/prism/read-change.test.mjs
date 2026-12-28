@@ -88,3 +88,9 @@ test('names the tests behind an address, and what uses the result in another rep
   assert.match(part(out, 'Other repositories'), /who uses getOne[\s\S]*src\/card\.js\n[\s\S]*4 {2} {2}return c\.data\.name/); assert.doesNotMatch(part(out, 'Other repositories'), /src\/api\.test\.js\n/)
   assert.equal(web.read('find', 'HEAD', 'card', 'nothing'), 'src/card.js:2:export async function card(id) {\n')
 }))
+test('finds functions whose opening brace is on its own line, and says when a name is defined twice', () => repository(make => {
+  const cpp = x => `template<typename T>\ninline bool read(const T& t, int a)\n{\n    if (${x})\n    {\n        return false;\n    }\n    return true;\n}\n\ninline bool read(int b)\n{\n    return b > 0;\n}\n`
+  const r = make('r'), base = r.commit({ 'a.hpp': cpp('!t.ok()') }), head = r.commit({ 'a.hpp': cpp('!check(t)') })
+  assert.match(part(r.read(base, head), 'Changed functions'), /^changed a\.hpp:2 read$/m)
+  const shown = r.read('show', head, 'a.hpp:read'); assert.match(shown, / 9 {2}\}\n {5}read is also defined at line 11\./); assert.doesNotMatch(r.read('show', head, 'a.hpp:12'), /also defined/)
+}))

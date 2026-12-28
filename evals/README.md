@@ -1,6 +1,6 @@
 # Does an explanation catch what matters?
 
-Nine merged or public pull requests, in five languages, where we know points that a reviewer should see before approving. [cases.json](cases.json) lists each point and why it is true: `ran` means that we saw it happen by running the code, `read` means that we followed it in the source.
+Eleven merged or public pull requests, in seven languages, where we know points that a reviewer should see before approving. [cases.json](cases.json) lists each point and why it is true: `ran` means that we saw it happen by running the code, `read` means that we followed it in the source.
 
 | Command | What it does |
 | --- | --- |
