@@ -9,7 +9,7 @@ set -eu
 
 repo=https://github.com/prism0101/PRism.git
 skill=plugins/prism/skills/understand-pr
-scripts="read-change.sh check-change.sh check-citations.sh languages.gitattributes"
+scripts="functions.sh map.sh read-change.sh check-change.sh check-citations.sh languages.gitattributes"
 stop() { echo "install.sh: $1" >&2; exit 1; }
 
 # Everything is inside main, so a download that stops halfway does nothing.

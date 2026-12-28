@@ -4,6 +4,7 @@
 
 ### Added
 
+- A local map of a repository, off until you turn it on with **PRism: Keep a Map of This Repository**. Explanations leave short notes on what the product, modules and functions are for, and later ones reuse them. Hover over a function to see its note, or go up from any line with **PRism: Show Where This Line Belongs**. See [decision 0012](docs/decisions/0012-knowledge-map.md). From extension 0.6.0.
 - Several repositories in one VS Code window: PRism asks which one a change is in, and looks for its effects in the others. From extension 0.5.0.
 - Explanations begin with a short product summary that says which capability the change touches, and have a small picture of where the change sits. The reading view draws the flow as boxes, grouped by file.
 - **PRism: Read a Copied Explanation** shows an answer as a page beside the code: labelled points with buttons to open the code or copy a comment, clickable steps and folded functions. From VS Code extension 0.4.0.

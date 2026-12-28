@@ -44,7 +44,7 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 - **Change the tool:** use the gear in the box where you type the number.
 - **More ways in:** the **…** menu in Source Control, or right-click a PR in [GitHub Pull Requests](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github). You can also type a link, a branch or a route such as `POST /pay`.
 - **Several repositories in one window:** open the common folder. PRism asks which repository the change is in, the one you are looking at first, and tells the AI what else is open, so that it can look for effects there.
-- **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and its three scripts: `read-change.sh` prints just the changed functions, `check-change.sh` lists gaps such as a package or route that nothing mentions, and `check-citations.sh` checks the cited lines.
+- **If your tool asks for permission:** PRism only needs to read. `git fetch`, `git diff`, `git show`, `git log` and `git grep` are fine to allow, and so are its own instructions and its scripts: `read-change.sh` prints just the changed functions, `check-change.sh` lists gaps such as a package or route that nothing mentions, and `check-citations.sh` checks the cited lines and keeps the notes of a map you turned on.
 
 ## Read it as a page, beside the code
 
@@ -66,6 +66,17 @@ It opens only when you ask for it. The page has no network access.
 - **In any chat,** copy the answer and run **PRism: Walk Through a Copied Explanation**. Move up and down the steps to see each line. The list stays open while you click in the code. Press Enter to hide it and go on with the arrows above the code, or Esc to stop.
 
 The line opens as it is in the pull request, even if you have not checked it out. If PRism cannot tell which commit that is, it opens your own copy and says so.
+
+## Keep a map of the repository
+
+Run **PRism: Keep a Map of This Repository** once. From then on, each explanation leaves short notes on what the product, its modules and functions are for, and later explanations build on them.
+
+- **Hover over a function** that has a note to see what it is for.
+- **PRism: Show Where This Line Belongs,** also in the right-click menu, goes from a line up to its function, its module and what the product does. It can ask your AI tool about just that line.
+- Every note says that an AI wrote it, and whether the file has changed since.
+- Notes about a pull request join the map only after it is merged.
+
+The map is a hidden folder, `.prism`, in your clone. Git ignores it, so it is never committed, but backup and sync tools may copy it. Delete the folder to turn the map off.
 
 ## See the change in your browser
 
@@ -90,6 +101,6 @@ The editor shows candidate locations in one workspace folder. It cannot prove ru
 
 ## Your code stays with the tool you chose
 
-PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is two readable files, [extension.js](extension.js) and [reader.js](reader.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
+PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is three readable files, [extension.js](extension.js), [reader.js](reader.js) and [map.js](map.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
 
 This is an early preview. [Tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong. [Use PRism without VS Code](../plugins/prism/README.md) · [Build or test this extension](DEVELOPING.md)

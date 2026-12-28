@@ -32,7 +32,7 @@ test('shows the changed function with its line numbers, and not the rest of the 
   const head = r.commit({ 'a.go': go('new()'), 'a_test.go': 'package a\n\nfunc TestSave(t *testing.T) { Save() }\n', 'docs.md': 'It is never lost.\n', 'go.sum': 'x\n' }, 'Save it\n\nBecause.')
   const out = r.read(base, head)
   assert.match(out, new RegExp(`^Change: base ${base}, head ${head}\ncommit \\w+ by t: Save it\n  Because\\.`))
-  assert.match(part(out, 'How README.md'), / {2}# Shop\n {2}Sells things\./)
+  assert.match(part(out, 'How the README'), / {2}# Shop\n {2}Sells things\./)
   const code = part(out, 'Changed code')
   assert.match(code, /== a\.go\n/); assert.match(code, /\n {5}66 {2}func \(s \*S\) Save/); assert.match(code, /\n- {3}107 {2}\told\(\)\n\+ {3}107 {2}\tnew\(\)/)
   assert.doesNotMatch(code, /First|x = 5$/m); assert.match(code, /\n {5}\.\.\.\n/)
