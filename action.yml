@@ -1,0 +1,54 @@
+# The GitHub Marketplace listing. GitHub requires this file at the root. See docs/github-action.md.
+name: PRism PR Walkthrough
+description: Shows reviewers what a pull request changes, what looks risky and what nobody verified. It never comments or approves.
+author: prism0101
+branding:
+  icon: book-open
+  color: purple
+
+inputs:
+  pull-request:
+    description: Link to the GitHub pull request. Needed only when the workflow does not run on a pull request.
+    default: ${{ github.event.pull_request.html_url }}
+  token:
+    description: Token that reads the pull request and its checks. The default one needs read permissions only.
+    default: ${{ github.token }}
+  model:
+    description: Claude or Gemini model that adds explanations. This sends the redacted change to that provider. Empty means no AI.
+    default: ''
+  api-key:
+    description: Claude or Gemini API key, from a repository secret. Needed only with a model.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        # 0.2.0-alpha.3 on Docker Hub. The digest keeps it the same program even if the tag moves.
+        IMAGE: prism0101/prism@sha256:a4084ab666a1a78fe89bf893702b79bc9ecf612221e30a0ecf1e9640e2e64958
+        PULL_REQUEST: ${{ inputs.pull-request }}
+        GH_TOKEN: ${{ inputs.token }}
+        MODEL: ${{ inputs.model }}
+        API_KEY: ${{ inputs.api-key }}
+      run: |
+        set -euo pipefail
+        fail() { echo "::error title=PRism::$1"; exit 1; }
+        [ -n "$PULL_REQUEST" ] || fail 'No pull request. Run this on pull_request, or set the pull-request input to a link.'
+        command -v docker >/dev/null || fail 'PRism needs Docker. Use a Linux runner, such as ubuntu-latest.'
+        set -- "$PULL_REQUEST"
+        case $MODEL in
+          '') ;;
+          gemini-*) export GEMINI_API_KEY=$API_KEY; set -- --model "$MODEL" "$@" ;;
+          *) export ANTHROPIC_API_KEY=$API_KEY; set -- --model "$MODEL" "$@" ;;
+        esac
+        report=$(mktemp)
+        docker run --rm --read-only --cap-drop ALL -e GH_TOKEN -e GEMINI_API_KEY -e ANTHROPIC_API_KEY "$IMAGE" "$@" > "$report" ||
+          fail 'No report. The reason is in the log above.'
+        # GitHub drops a summary above 1 MiB instead of cutting it.
+        if [ "$(wc -c < "$report")" -gt 1000000 ]; then
+          printf '> [!WARNING]\n> This report is too long for GitHub, so its end is missing.\n\n' >> "$GITHUB_STEP_SUMMARY"
+        fi
+        head -c 1000000 "$report" >> "$GITHUB_STEP_SUMMARY"
+        rm "$report"
+        echo 'The report is on the summary page of this workflow run.'
