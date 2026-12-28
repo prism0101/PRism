@@ -69,6 +69,20 @@ Maintainers review evidence, compatibility and privacy before deciding whether t
 2. Raise `version` in [package.json](vscode/package.json) and merge it. A version cannot be published twice.
 3. In Actions, choose **Publish VS Code extension**, then **Run workflow** on `main`. The Marketplace checks the upload for a few minutes before it goes live.
 
+### Open VSX, for Cursor, Devin Desktop (Windsurf) and VSCodium
+
+These editors install extensions from [Open VSX](https://open-vsx.org), not from Microsoft's Marketplace. Cursor also scans an extension before it lists it.
+
+Because PRism is on both registries, Open VSX needs proof that we own the namespace `prism0101`. Its [rules](https://github.com/EclipseFdn/open-vsx.org/wiki/Managing-Namespaces) ask for a GitHub account with at least 12 months of public history and a commit in this repository.
+
+1. With that GitHub account, sign in to [Open VSX](https://open-vsx.org). [Create an Eclipse account](https://accounts.eclipse.org/user/register) that names the same GitHub username, then connect it and accept the Publisher Agreement in your [Open VSX profile](https://open-vsx.org/user-settings/profile).
+2. Create an [access token](https://open-vsx.org/user-settings/tokens) and save it in this repository as the Actions secret `OVSX_PAT`.
+3. In Actions, choose **Publish to Open VSX**, then **Run workflow** on `main`. The first run also creates the namespace. The extension stays under review until you own it.
+4. [Claim the namespace](https://github.com/EclipseFdn/open-vsx.org/issues/new?template=claim-namespace-ownership.yml) and give the link of a commit you made here.
+5. Once you are the owner, add this repository and `publish-open-vsx.yml` under [Trusted Publishers](https://open-vsx.org/user-settings/trusted-publishers). Then delete the secret and the token. Later runs need neither.
+
+For each later version, run both workflows.
+
 ## Publish the Docker image (maintainers)
 
 Merging a change does not update Docker Hub.

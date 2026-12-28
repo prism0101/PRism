@@ -133,6 +133,14 @@ test('opens chat, and copies the prompt when chat cannot be opened',async()=>{
   await explain(v)
   assert.equal(v.text,'Use the understand-pr skill to explain PR 128.')
 })
+test('in Cursor, its own chat is offered and told where the skill is',async()=>{
+  const v=reviewer('Cursor chat','128');v.env.uriScheme='cursor'
+  await explain(v,undefined,undefined,'/x/SKILL.md')
+  assert.deepEqual(v.opened,['Use the understand-pr skill to explain PR 128. The answer is shown in a chat panel. If it is not installed, follow /x/SKILL.md'])
+  const other=reviewer('Cursor chat','128')
+  await explain(other)
+  assert.deepEqual(other.opened,[]) // VS Code does not list it
+})
 test('text that a shell could act on never reaches the terminal',async()=>{
   for(const bad of ['1"; rm x','$(x)','`x`','%PATH%','a!b','a\nb','-x',"it's",'a&b','a|b','a\\b']){
     const v=reviewer('Codex',undefined)
