@@ -48,7 +48,7 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 
 ## Read it as a page, beside the code
 
-Copy an answer and run **PRism: Read a Copied Explanation**.
+**With Claude Code in the terminal, there is nothing to copy.** When the explanation is done, PRism asks if it should open the page. For every other tool, copy the answer and run **PRism: Read a Copied Explanation**. In a terminal, `/copy` may first ask which part: choose the full response.
 
 ![An explanation in VS Code: labelled points with buttons, next to the code that a point cites](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-reading-view.png)
 
@@ -69,12 +69,14 @@ The line opens as it is in the pull request, even if you have not checked it out
 
 ## See the points where you review
 
-Copy an answer and run **PRism: Show Points Beside the Code**, or open it in the reading view, which does the same. Each point then sits under its line, in your files and in diffs, also those of the GitHub Pull Requests extension.
+Choose **Show beside the code** when an explanation is ready, or copy an answer and run **PRism: Show Points Beside the Code**. The reading view does the same. Each point then sits under its line, in your files and in diffs, also those of the GitHub Pull Requests extension.
 
 - **Copy as Comment** gives you the text, to paste as your own review comment.
 - **Checked** hides a point you are done with. VS Code's **Comments** list shows them all.
 - What each changed function is for is folded, behind a small sign beside its line.
 - **PRism: Hide Points Beside the Code** takes them away.
+
+If the pull request is not checked out, open its files from PRism or from a diff. The files in your file list lack its lines.
 
 Only you see them. PRism cannot post to GitHub or GitLab.
 
@@ -135,6 +137,6 @@ The editor shows candidate locations in one workspace folder. It cannot prove ru
 
 ## Your code stays with the tool you chose
 
-PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is seven readable files, [extension.js](extension.js), [reader.js](reader.js), [map.js](map.js), [cards.js](cards.js), [graph.js](graph.js), [graphview.js](graphview.js) and [remarks.js](remarks.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
+PRism sends nothing to the internet itself. Claude Code hands a finished explanation to PRism through one private file on your computer, which is deleted once read, and only in a terminal that PRism opened. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is eight readable files, [extension.js](extension.js), [reader.js](reader.js), [map.js](map.js), [cards.js](cards.js), [graph.js](graph.js), [graphview.js](graphview.js), [remarks.js](remarks.js) and [answers.js](answers.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
 
 This is an early preview. [Tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong. [Use PRism without VS Code](../plugins/prism/README.md) · [Build or test this extension](DEVELOPING.md)

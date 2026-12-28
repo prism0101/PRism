@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: 22
       - run: node --test plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs cli/install.test.mjs
-      - run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js vscode/graph.test.js vscode/remarks.test.js
+      - run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js vscode/graph.test.js vscode/remarks.test.js vscode/answers.test.js

@@ -133,7 +133,7 @@ async function trace(v) {
 }
 
 const { render, knowing } = require('./reader')
-const cards = require('./cards'), graph = require('./graph'), graphView = require('./graphview'), beside = require('./remarks')
+const cards = require('./cards'), graph = require('./graph'), graphView = require('./graphview'), beside = require('./remarks'), answers = require('./answers')
 const map = require('./map')
 
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
@@ -150,7 +150,7 @@ function fullPrompt(ask, what, skill) {
   } catch { return ask }
 }
 
-const names = {copy:'There are no steps in what you copied. Copy a whole explanation, with lines such as src/cart.py:42, then run this again.', trust:'Open a trusted clone of the repository first.', change:'Use letters, numbers, spaces and . / : # @ + = , ? ~ - _'}
+const names = {copy:'There are no steps in what you copied. Copy a whole explanation, with lines such as src/cart.py:42, then run this again. In a terminal, /copy may first ask which part: choose the full response.', trust:'Open a trusted clone of the repository first.', change:'Use letters, numbers, spaces and . / : # @ + = , ? ~ - _'}
 
 const ready = v => v.workspace.isTrusted && v.workspace.workspaceFolders?.length
 const gitApi = v => { try { return v.extensions.getExtension('vscode.git').exports.getAPI(1) } catch {} }
@@ -215,10 +215,26 @@ function toolsFor(v) {
 }
 
 const terminals = new Map() // PRism's own terminals and what each explains, for the links in them
+
+// An explanation that Claude Code handed over. It is offered once, and opens only when the person wants it.
+let latest // {text, target, clipboard}: the newest one, and what was on the clipboard then
+async function arrived(v, text, target) {
+  latest = {text, target, clipboard:await v.env.clipboard.readText()}
+  const mine = latest, open = 'Open the page', show = 'Show beside the code'
+  const said = await v.window.showInformationMessage('PRism: the explanation of ' + (/^\d+$/.test(target) ? 'PR ' + target : target) + ' is ready.', open, show)
+  if (!said) return
+  recent = mine.target
+  await (said === open ? read : besideCommand)(v, mine.text)
+}
+// What to work on: something copied since, or else the newest explanation that was handed over.
+async function wanted(v) {
+  const copy = await v.env.clipboard.readText(), good = stepsIn(copy).some(([, list]) => list.length)
+  return latest && (!good || copy === latest.clipboard) ? latest.text : good ? copy : ''
+}
 const PANEL = 'The answer is shown in a chat panel.' // so that arguments become tables, which a terminal may break
 let recent = '' // the change last explained in this window, for the review page
 
-async function explain(v, node, memory, skill) {
+async function explain(v, node, memory, skill, folder) {
   const {window: ui, workspace: ws, commands} = v
   if (!ready(v)) return ui.showInformationMessage(names.trust)
   const places = toolsFor(v)
@@ -254,8 +270,11 @@ async function explain(v, node, memory, skill) {
     // Claude Code can load this extension as a plugin for one session. Then it need not ask to use the skill or to read its file.
     const root = place.run === 'claude' && file.match(/^(.+)[/\\]skills[/\\]understand-pr[/\\]SKILL\.md$/)?.[1]
     // Git Bash on Windows would otherwise turn /prism: into a Windows path.
-    const terminal = ui.createTerminal({name:'PRism · ' + target, cwd:repo.uri, ...(root && {env:{MSYS2_ARG_CONV_EXCL:'/prism:'}})})
-    terminals.set(terminal, {folder:repo, target})
+    // The same plugin hands the finished answer back, so there is nothing to copy.
+    let mail
+    if (root && folder) try { mail = answers.listen(folder, text => arrived(v, text, target)) } catch {}
+    const terminal = ui.createTerminal({name:'PRism · ' + target, cwd:repo.uri, ...(root && {env:{MSYS2_ARG_CONV_EXCL:'/prism:', ...(mail && {PRISM_ANSWER:mail.file})}})})
+    terminals.set(terminal, {folder:repo, target, mail})
     terminal.show()
     terminal.sendText(place.run + (root ? ' --plugin-dir "' + root + '" "/prism:understand-pr ' + what + (beside && '.') + beside : ' "' + ask + beside + orFile) + '"')
     return
@@ -456,11 +475,11 @@ async function copied(v, text) {
 }
 
 // The copied explanation as a page beside the code. It can only ask to open a line it lists or to copy a text it lists.
-async function read(v) {
+async function read(v, given) {
   const {window: ui} = v
   if (!ready(v)) return ui.showInformationMessage(names.trust)
-  const text = await v.env.clipboard.readText()
-  if (!stepsIn(text).some(([, list]) => list.length)) return ui.showInformationMessage(names.copy)
+  const text = given || await wanted(v)
+  if (!text) return ui.showInformationMessage(names.copy)
   const about = await copied(v, text)
   if (!about) return
   studied = text
@@ -486,11 +505,16 @@ async function showBeside(v, text, about, say) {
   const content = (ref, path) => { const k = ref + ':' + path; if (!files.has(k)) files.set(k, graph.git(root, ['cat-file', 'blob', k], {program, limit:2e6}).then(b => b.toString(), () => undefined)); return files.get(k) }
   const count = beside.start(v, text, about, content)
   await v.commands.executeCommand('setContext', 'prism.beside', !!count)
-  if (say) await v.window.showInformationMessage(count ? 'Points now show beside the code, in the changed files and in their diffs. Only you see them.' : 'This explanation has no points that name a line.')
+  if (!say) return
+  if (!count) return v.window.showInformationMessage('This explanation has no points that name a line.')
+  // Files opened from the file list are the checked-out copy, which often lacks the lines of the change.
+  const [at] = beside.current().list[0].places, first = 'Open the first point', away = repo?.state?.HEAD?.commit !== about.commit
+  const said = await v.window.showInformationMessage((count === 1 ? 'One point shows' : count + ' points show') + ' beside the code. Only you see them.' + (away ? ' This change is not checked out, so open its files from here or from a diff, not from the file list.' : ''), first)
+  if (said === first) await openCited(v, about.folder, at, at.old ? about.base : about.commit)
 }
-async function besideCommand(v) {
+async function besideCommand(v, given) {
   if (!ready(v)) return v.window.showInformationMessage(names.trust)
-  const copy = await v.env.clipboard.readText(), text = stepsIn(copy).some(([, list]) => list.length) ? copy : studied
+  const text = given || await wanted(v) || studied
   if (!text) return v.window.showInformationMessage(names.copy)
   const about = await copied(v, text)
   if (!about) return
@@ -501,7 +525,7 @@ async function besideCommand(v) {
 async function steps(v) {
   const {window: ui, workspace: ws} = v
   if (!ready(v)) return ui.showInformationMessage(names.trust)
-  const text = await v.env.clipboard.readText(), parts = stepsIn(text).filter(([, list]) => list.length)
+  const text = await wanted(v), parts = stepsIn(text).filter(([, list]) => list.length)
   // Copying something else in between does not lose the explanation.
   if (!parts.length && !walk) return ui.showInformationMessage(names.copy)
   if (parts.length && walk?.text !== text) {
@@ -720,7 +744,7 @@ async function onScreen(v) {
 exports.activate = context => {
   const vscode = require('vscode')
   const skill = require('node:path').join(context.extensionPath, 'skills', 'understand-pr', 'SKILL.md')
-  context.subscriptions.push(vscode.commands.registerCommand('prism.explain', node => explain(vscode, node, context.globalState, skill)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.explain', node => explain(vscode, node, context.globalState, skill, context.globalStorageUri?.fsPath)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.page', node => page(vscode, node)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.map', () => keepMap(vscode)), vscode.commands.registerCommand('prism.where', () => where(vscode)))
   context.subscriptions.push(vscode.languages.registerHoverProvider([{scheme:'file'}, {scheme:'git'}], hover(vscode)))
@@ -735,7 +759,7 @@ exports.activate = context => {
   context.subscriptions.push(vscode.commands.registerCommand('prism.read', () => read(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)), {dispose:() => walk?.bar.dispose()})
   context.subscriptions.push(vscode.commands.registerCommand('prism.next', () => move(vscode, 1)), vscode.commands.registerCommand('prism.previous', () => move(vscode, -1)))
-  context.subscriptions.push(vscode.window.registerTerminalLinkProvider(links(vscode)), vscode.window.onDidCloseTerminal(t => terminals.delete(t)))
+  context.subscriptions.push(vscode.window.registerTerminalLinkProvider(links(vscode)), vscode.window.onDidCloseTerminal(t => { terminals.get(t)?.mail?.stop(); terminals.delete(t) }), {dispose:() => { for (const t of terminals.values()) t.mail?.stop() }})
   context.subscriptions.push(vscode.commands.registerCommand('prism.trace', () => trace(vscode)))
 }
 exports.trace = trace

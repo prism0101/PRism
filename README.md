@@ -64,7 +64,7 @@ Small readable scripts do the parts that should come out the same every time: th
 | --- | --- |
 | **Explain a Pull Request** | Starts the explanation above in the tool you pick. Asks which repository when several are open |
 | **Show Points Beside the Code** | Puts each point under its line, in files and in diffs, also those of the GitHub Pull Requests extension. Only you see them |
-| **Read a Copied Explanation** | Shows the answer as a page: clickable steps, folded functions, a button to copy a point as a comment |
+| **Read a Copied Explanation** | Shows the answer as a page. With Claude Code in the terminal, PRism offers it by itself, without copying. The page has clickable steps, folded functions and a button to copy a point as a comment |
 | **Walk Through a Copied Explanation** | Moves from step to step in the code, as it is in the pull request |
 | **Draw a Graph of a Change** | Draws what changed, who calls it, what it calls and which tests reach it. Works without an AI |
 | **Explain What Is on the Screen** | Short cards on concepts, such as a mutex, and on language features, such as a Rust borrow. Works without an AI |
