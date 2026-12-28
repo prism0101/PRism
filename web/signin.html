@@ -245,34 +245,29 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 .top nav a,.intro small,.intro p:not([role]){color:var(--muted)}
 .hero{color:var(--ink);background:linear-gradient(165deg,var(--bg),var(--soft))}
 .hero:before{inset:0;background:radial-gradient(ellipse 48% 80% at 87% 25%,#8b7aff35,transparent),radial-gradient(ellipse 50% 80% at 65% 95%,#4ddfc52e,transparent);animation:none}
-.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 24deg at 56% 46%,#8976ef12 0deg,transparent 12deg 23deg);mask-image:linear-gradient(90deg,transparent 34%,#000 85%)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(var(--brand) .8px,transparent 1px) 0 0/19px 19px;opacity:.17;mask-image:linear-gradient(105deg,transparent 32%,black 92%)}
 .hero>.wrap{position:relative;z-index:1}
-.spotlight{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding-block:clamp(54px,6vw,96px)}
+.spotlight{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding-block:clamp(40px,4vw,68px)}
 .spotlight .intro{text-align:left;padding:0}
 .intro .kicker,.impact-cap{font-size:12px;letter-spacing:.1em;font-weight:700}
 .intro h1{font-size:clamp(42px,4.65vw,67px);line-height:1.06;letter-spacing:-.052em;text-wrap:balance}
 .intro h1 span:nth-child(4),.intro small a{color:var(--brand)}
 .intro p:not([role]){margin:22px 0 28px;max-width:29em;font-size:clamp(17px,1.4vw,20px)}
 .launch{justify-content:flex-start;margin-bottom:15px}
-.launch .start{background:#5441cb;box-shadow:0 4px 10px #00493c1a}
+.launch .demo-link:has(+.start){display:none}
+.launch .start,.launch .demo-link{color:white;border-color:transparent;background:linear-gradient(115deg,#6046dd,#4931b8);box-shadow:0 5px 16px #4931b82b}
 .launch .start:hover{background:#4130a9}
 .intro small a{text-underline-offset:3px}
-.impact{background:var(--bg);border:1px solid var(--line);padding:clamp(20px,2.3vw,32px);border-radius:22px;box-shadow:0 22px 60px #103f4614,0 4px 10px #103f4608}
+.impact{background:var(--bg);border:1px solid var(--line);padding:clamp(20px,1.85vw,28px);border-radius:22px;box-shadow:0 22px 60px #103f4614,0 4px 10px #103f4608}
 .impact-cap{display:flex;gap:9px;align-items:center;color:var(--brand);text-transform:uppercase}
 .impact-cap span{font-weight:500;letter-spacing:0;text-transform:none;margin-left:auto;color:var(--muted);font-size:13px}
-.impact h2{font-size:clamp(23px,2vw,30px);margin:14px 0 20px}
+.impact h2{font-size:clamp(23px,2vw,30px);margin:10px 0 16px}
 #price-tabs{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:4px}
 #price-tabs button{background:none;border:none;border-radius:8px;flex:1;min-height:40px;padding:3px;color:var(--muted);font-size:14px;font-weight:600}
 #price-tabs button:hover{color:var(--ink)}
 #price-tabs [aria-pressed=true]{background:var(--bg);color:var(--brand);box-shadow:0 1px 5px #15343926}
 .impact{--signal:var(--brand);--wash:var(--soft)}
 .impact[data-gap=true]{--signal:light-dark(#a14320,#ffb48a);--wash:light-dark(#fff2e7,#412b22)}
-.prices{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:26px}
-.prices div{display:flex;align-items:center;gap:13px;font-size:14px;color:var(--muted)}
-.prices b{display:block;font-size:34px;line-height:1.15;letter-spacing:-.04em;color:var(--ink)}
-.prices div:last-child b{color:var(--signal)}
-.prices svg{width:42px;stroke:var(--brand);stroke-width:2;fill:var(--soft);stroke-linecap:round;stroke-linejoin:round}
-.prices .connection{width:20%;stroke:var(--signal);fill:var(--wash)}
 .finding{background:var(--wash);border-radius:12px;padding:15px 18px;font-size:15px;min-height:7.4em}
 .finding b{color:var(--signal)}
 .finding p{margin-top:4px}
@@ -281,9 +276,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 .inside{text-align:center;border-top:1px solid var(--line);padding:48px 0 26px}
 .inside .lead{margin-inline:auto}
 .real{background:var(--soft)}
-@media(max-width:1050px){.prices div{gap:7px}.prices div svg{width:32px}.spotlight{gap:4%}}
+@media(max-width:1050px){.spotlight{gap:4%}}
 @media(max-width:900px){.spotlight{grid-template-columns:1fr;gap:32px;max-width:620px;margin:auto;padding-block:40px}.spotlight .intro{text-align:center}.launch{justify-content:center}.intro p:not([role]){margin:16px auto 22px}.intro h1{text-wrap:balance}}
-@media(max-width:580px){.launch>*{width:auto;padding:0 14px!important}.spotlight{padding-block:30px}.impact{padding:16px}.impact-cap,.impact-cap span{font-size:11px}.prices div{flex-direction:column;text-align:center;font-size:13px}.prices{justify-content:space-around;gap:3px;padding-block:18px}.prices .connection{width:24%}#price-tabs button{font-size:12px}.finding{font-size:14px}.intro h1{font-size:clamp(32px,9.3vw,46px)}}
+@media(max-width:580px){.launch>*{width:auto;padding:0 14px!important}.spotlight{padding-block:30px}.impact{padding:16px}.impact-cap,.impact-cap span{font-size:11px}#price-tabs button{font-size:12px}.finding{font-size:14px}.intro h1{font-size:clamp(32px,9.3vw,46px)}}
 /* Navigation stays available when the full link row no longer fits. */
 .top .logo{text-decoration:none}
 .top>.sign-in{margin-left:auto;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;border:none;padding:0 20px;border-radius:10px;min-height:44px}
@@ -307,16 +302,21 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 #prompt-preview summary{cursor:pointer;padding:10px 0}
 #in-shell code{display:block;padding:12px 16px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
 .impact h2{letter-spacing:-.035em}
-.impact .prices{--wash:#194448;--signal:#8bead3;background:radial-gradient(circle,#ffffff15 1px,transparent 1.5px) 0 0/16px 16px,linear-gradient(116deg,#171c40,#302d68);border-radius:14px 14px 0 0;padding:22px;gap:6px}
-.impact[data-gap=true] .prices{--signal:#ffbd89;--wash:#663a26}
-.prices div{color:#d2e9eb;gap:10px}
-.prices div b{color:#fff;margin-top:4px;font-size:38px}
-.prices div svg{stroke:#9fead8;fill:#123d46;width:36px}
-.prices div:last-child svg{stroke:var(--signal)}
-.prices .connection{width:17%}
-.finding{min-height:auto}
-.runtime{margin:16px 0}
-.impact .prices{margin:0}
+.price-route{--route:#6fe4d3;padding:14px 8px 12px;background:radial-gradient(ellipse at 50% 120%,#554393,transparent 75%),linear-gradient(115deg,#141939,#252259);color:#fff;border-radius:14px 14px 0 0}
+[data-gap=true] .price-route{--route:#ffc088}
+.price-route svg{display:block;width:100%}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:clamp(12px,1vw,14px);font-weight:500;color:#d9dcf8}
+.readouts b{display:block;font-size:clamp(21px,2vw,28px);line-height:1.25;color:white;font-variant-numeric:tabular-nums}
+.readouts span:last-child b{color:var(--route)}
+.direct,[data-scene="0"] :is(.serve,.feed){display:none}
+[data-scene="0"] .direct{display:block}
+[data-scene="0"] .cache-stack,[data-scene="2"] .feed,[data-scene="3"] .feed{opacity:.35}
+.price-route path:is(.feed,.serve){stroke-dasharray:4 6}
+@media(prefers-reduced-motion:no-preference){
+  [data-scene="1"] .feed,.serve{animation:transfer 1.4s linear 2}
+  @keyframes transfer{to{stroke-dashoffset:-40}}
+}
+.runtime{margin:14px 0}
 .trace-line{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#161a39;color:#a5f4de;border-top:1px solid #ffffff26;border-radius:0 0 14px 14px;padding:12px 18px;font-size:13px;font-weight:550}
 .trace-line code{color:#dddcff}
 [data-gap=true] .trace-line span{color:#ffbf90}
@@ -327,7 +327,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 .shortcuts{display:grid;grid-template-columns:repeat(4,1fr);padding-block:22px;gap:10px}
 .shortcuts a{display:flex;align-items:center;gap:14px;border-radius:12px;padding:14px;font-weight:650;text-decoration:none;line-height:1.4}
 .shortcuts a:hover{background:var(--soft);color:var(--brand)}
-.shortcuts svg{width:26px;flex:none;stroke:var(--brand);stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.shortcuts svg{box-sizing:content-box;padding:9px;border-radius:12px;background:var(--soft);width:22px;flex:none;stroke:var(--brand);stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .shortcuts small{display:block;color:var(--muted);font-weight:450;margin-top:3px}
 #flow{border-top:1px solid var(--line)}
 @media(max-width:1050px){.shortcuts{grid-template-columns:1fr 1fr}}
@@ -335,7 +335,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 .shortcuts{gap:8px;padding-block:16px}
 .shortcuts a{font-size:14px;gap:7px;padding:10px 4px}
 .shortcuts small{display:none}
-.shortcuts svg{width:18px}
+.shortcuts svg{width:18px;padding:5px}
 .trace-line{font-size:12px;padding:11px}
 .impact-cap span{font-size:10px}
 }
@@ -369,18 +369,21 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink);text-decoration:un
 .intro small span{display:none}.intro small{display:flex;flex-wrap:wrap;justify-content:center;column-gap:4px;font-size:13px}
 .launch{gap:8px;margin-bottom:10px}.launch>*{flex:auto}
 .launch :is(button,a){min-height:46px;padding:0 9px!important;font-size:14px}
-.impact .prices{padding:17px 8px}
-.prices div{flex-direction:column;text-align:center;gap:5px;font-size:13px}
-.prices div svg{width:30px}
-.prices div b{font-size:30px}
-.prices .connection{width:24%}
-#price-tabs,#scenes{display:grid;grid-template-columns:1fr 1fr}
-#price-tabs button{font-size:14px;min-height:44px}
+#scenes{display:grid;grid-template-columns:1fr 1fr}
+#price-tabs button{font-size:12px;min-height:44px}
+.impact-cap span{letter-spacing:-.04em}
+.readouts{font-size:11px}
 #stage{gap:24px}
 .diff{font-size:clamp(9px,2.8vw,13px)!important}
 #paths{gap:5px}
 #paths button{flex:1;font-size:14px;flex-direction:column;justify-content:center;gap:5px;padding:10px 2px}
 .band{padding-block:42px}
+}
+@media(max-width:380px){
+  #price-tabs{display:grid;grid-template-columns:repeat(2,1fr)}
+  .impact-cap span{display:none}
+  .shortcuts{grid-template-columns:1fr}
+  .launch>*{width:100%}
 }
 </style>
 <script>
@@ -401,22 +404,50 @@ function theme(){let t='';try{t=localStorage.getItem('prism-theme')||''}catch{}t
 <div class="wrap">
 <div class="spotlight">
 <div class="intro">
-<strong class="kicker">Open source · Code review</strong>
+<strong class="kicker">Open source · Pull request review</strong>
 <h1>Understanding PRs for humans, not for agents.</h1>
-<p>Follow a request through the code. See what changes for customers and what to test before merging.</p>
-<div class="launch"><button type="button" class="start">Start a review →</button><a href="#chat">Use your own tools</a></div>
+<p>Trace a request from the first call to the changed line. See who it affects and what to test before you merge.</p>
+<div class="launch"><a class="demo-link" href="#flow">Watch the demo →</a><button type="button" class="start">Start a review →</button><a href="#chat">Use your own tools</a></div>
 <!--message-->
 <small>Public GitHub PRs &amp; GitLab MRs <span aria-hidden="true"> · </span> <a href="#trace">Trace a Rust request →</a></small>
 </div>
 <section class="impact" aria-labelledby="impact-title">
-<div class="impact-cap"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v8m12 0v-6q0-5-5-5h-2m3 3-3-3 3-3"/></svg> Interactive review <span>app/products.py</span></div>
-<h2 id="impact-title">What happens when a price changes?</h2>
+<div class="impact-cap"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v8m12 0v-6q0-5-5-5h-2m3 3-3-3 3-3"/></svg> Sample review <span>app/products.py</span></div>
+<h2 id="impact-title">Can shoppers trust the price?</h2>
 <div id="price-tabs" role="group" aria-label="Compare price scenarios"></div>
 <div aria-live="polite" aria-atomic="true">
-<div class="runtime"><div class="prices">
-<div><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="11" rx="16" ry="6"/><path d="M8 11v26a16 6 0 0 0 32 0V11M8 24a16 6 0 0 0 32 0"/></svg><span>Catalog price<b id="catalog-price"></b></span></div>
-<svg viewBox="0 0 84 32" class="connection" aria-hidden="true"><path d="M0 16h84" stroke-dasharray="4 5"/><circle cx="42" cy="16" r="14"/><path id="price-mark" d="M42 9v8m0 5v.5"/></svg>
-<div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19v23h34V19M4 16l5-10h30l5 10a5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-10 0ZM14 16l2-10m8 10V6m10 10L32 6M14 42V28h10v14m5-14h6v6h-6z"/></svg><span>Shopper sees<b id="shopper-price"></b></span></div>
+<div class="runtime"><div class="price-route">
+<svg viewBox="0 0 420 90" aria-hidden="true" fill="none">
+<defs>
+  <linearGradient id="plinth"><stop stop-color="#6755d4"/><stop offset="1" stop-color="#242453"/></linearGradient>
+  <linearGradient id="cylinder"><stop stop-color="#589df7"/><stop offset=".45" stop-color="#94ddff"/><stop offset="1" stop-color="#3265cb"/></linearGradient>
+  <g id="platform" stroke-linejoin="round">
+    <path d="M-54 0 0-21 54 0v7L0 29-54 7Z" fill="url(#plinth)" stroke="#8976fe"/>
+    <path d="M-54 0 0-21 54 0 0 22Z" fill="#48458a" stroke="#afa6ff"/>
+    <path d="M-44 0 0-17 44 0 0 17Z" fill="#242452"/>
+  </g>
+  <g id="disk"><path d="M-27 0v10a27 9 0 0 0 54 0V0" fill="url(#cylinder)"/><ellipse rx="27" ry="9" fill="#bcf1ff" stroke="#e7fcff"/><circle cx="18" cy="9" r="1.6" fill="white"/></g>
+  <g id="layer" stroke-linejoin="round"><path d="M-29 0 0-12 29 0v6L0 18-29 6Z" fill="#6743d3" stroke="#9879ff"/><path d="M-29 0 0-12 29 0 0 12Z" fill="#ac9aff" stroke="#dcd4ff"/></g>
+</defs>
+<g stroke-width="2" stroke-linecap="round">
+  <path class="feed" stroke="#87ceff" d="M113 52H156"/>
+  <path class="serve" stroke="var(--route)" d="M264 52H307"/>
+  <path class="direct" stroke="#87ceff" d="M110 50 Q210 -30 310 50"/>
+</g>
+<g transform="translate(70 52)"><use href="#platform"/><use href="#disk" y="-15"/><use href="#disk" y="-28"/><use href="#disk" y="-41"/></g>
+<g class="cache-stack" transform="translate(210 52)"><use href="#platform"/><use href="#layer" y="-12"/><use href="#layer" y="-25"/><use href="#layer" y="-38"/><path d="m4-46-15 9h10l-4 7 16-10H1Z" fill="white"/></g>
+<g transform="translate(350 52)"><use href="#platform"/>
+  <path fill="#ddeaff" d="M-28-32h56V1h-56Z"/><path fill="#243773" d="M-23-21H4v17h-27Zm33 0h13V1H10Z"/>
+  <path stroke="#8ccaff" stroke-width="2" d="m-20-10 7-7m-2 9 7-7m26 7h2"/>
+  <path fill="#fff" d="M-26-43h52l7 15a33 5 0 0 1-66 0Z"/>
+  <path fill="#37c7b2" d="M-26-43h8l-4 15a5.5 5 0 0 1-11 0Zm17 0H0v15a5.5 5 0 0 1-11 0Zm18 0h9l4 15a5.5 5 0 0 1-11 0Z"/>
+</g>
+</svg>
+<div class="readouts">
+<span>Catalog<b id="catalog-price"></b></span>
+<span>Cache<b id="cache-price"></b></span>
+<span>Shopper sees<b id="shopper-price"></b></span>
+</div>
 </div>
 <div class="trace-line"><code>get_product(42)</code><span id="price-path"></span></div></div>
 <div class="finding"><b id="price-title"></b><p id="price-note"></p></div>
@@ -627,7 +658,7 @@ document.querySelectorAll('h1').forEach(h=>{h.setAttribute('aria-label',h.textCo
 // Request flow. Each scene is [button, legs, heading, text, saved price, database price, what the dot carries on each leg].
 const flows=[
 ['Before',['sa','ad','da','as'],'Every request reaches the database','Prices are always current, but a busy product means the same query again and again.','','$10',['42','42','$10','$10']],
-['First visit',['sa','ac','ca','ad','da','ac','ca','as'],'The cache is empty, so nothing is saved yet','The app checks the cache, reads the database, then keeps a copy for next time.','none yet','$10',['42','42','–','42','$10','$10','','$10']],
+['First visit',['sa','ac','ca','ad','da','ac','ca','as'],'The first visit fills the cache','The app checks the cache, reads the database, then keeps a copy for next time.','none yet','$10',['42','42','–','42','$10','$10','','$10']],
 ['Next visit',['sa','ac','ca','as'],'The shop reuses the saved price','Returning shoppers see the same price without a second database lookup.','$10','$10',['42','42','$10','$10']],
 ['Price update',['sa','ac','ca','as'],'The shopper still sees $10','The database now says $12, but nothing in this diff removes the saved copy or gives it an expiry. This is what to ask the author.','$10','$12',['42','42','$10','$10']]];
 let scene=0,legs=[],leg=0,t0=0,nodes,seen=true;
@@ -649,14 +680,16 @@ flows.forEach(([label],i)=>{
   prices.append(button);
 });
 function showPrice(i){
-  const [, ,title,note,,catalog,values]=flows[i],shopper=values.at(-1);
+  const [, ,title,note,saved,catalog,values]=flows[i],shopper=values.at(-1);
   const gap=catalog!==shopper;
-  prices.closest('.impact').dataset.gap=gap;
+  const impact=prices.closest('.impact');
+  impact.dataset.gap=gap;
+  impact.dataset.scene=i;
   Array.from(prices.children).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   $('price-path').textContent=['Database read','Cache miss → Database','Cache hit','Cache hit · stale price'][i];
   $('catalog-price').textContent=catalog;
   $('shopper-price').textContent=shopper;
-  $('price-mark').setAttribute('d',gap?'M42 9v8m0 5v.5':'M35 16l5 5 9-10');
+  $('cache-price').textContent=i===1?'Miss':saved||'Off';
   $('price-title').textContent=gap?'A shopper sees the old price':title;
   $('price-note').textContent=gap?'The cache still holds $10. Before merging, verify that updating a price clears the saved copy.':note;
 }

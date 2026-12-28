@@ -50,7 +50,7 @@ for(const panel of ['in-chat','in-editor','in-shell']){
 }
 assert.ok(landing.indexOf('id="flow"')<landing.indexOf('id="stage"'))
 assert.match(landing,/Watch the change run/)
-assert.match(landing,/id="price-tabs"[^]*?id="catalog-price"[^]*?id="shopper-price"/)
+assert.match(landing,/id="price-tabs"[^]*?id="catalog-price"[^]*?id="cache-price"[^]*?id="shopper-price"/)
 assert.doesNotMatch(landing,/id="pm-summary"/)
 assert.doesNotMatch(landing,/id="(who|level)"/)
 process.env.VERCEL_ENV = 'preview'
@@ -58,6 +58,8 @@ const preview = await call('/api/auth?action=login','','POST')
 assert.equal(preview.statusCode,200)
 assert.equal(preview['X-Robots-Tag'], 'noindex')
 assert.match(preview.body,/This is a preview/)
+assert.match(preview.body,/class="demo-link" href="#flow"/)
+assert.match(asset('pull-request-review.html'),/<details><summary>Should the app retry[?]<\/summary>/)
 assert.match(preview.body,/id="handoff"/)
 assert.doesNotMatch(preview.body,/Continue with GitHub/)
 assert.ok(!preview.body.includes('<form') && !preview.Location && !preview['Set-Cookie'])
