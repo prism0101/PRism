@@ -106,10 +106,11 @@ Then always two lines: `Promises:` at most three others you tested, each quoted 
 
 - every argument under its own name: what it holds, who supplies it, and whether it can be trusted (a value from a request is not). When the request says that the answer is shown in a chat panel, or you know that it is, put them in one table per function, with the columns Argument, What it holds, and Trusted, also for a single argument. Otherwise write each on its own line. Take the names from the signature and leave none out, but a few words are enough for one that means the same as before;
 - what it returns, and each way it can fail;
-- what changed, quoting the few lines that matter, and why it was needed;
-- a language feature that a developer from another language would stumble on, in one sentence.
+- what changed, quoting the few lines that matter, and why it was needed.
 
 A function that only passes a value along gets one line. List tests and generated code in one closing line. If more than twelve functions changed, give full entries to the six that decide what this change does or how it can fail, then one line for each other: name, `file:line` and what it is for. Say that a function name or "all" gets the rest in the same detail, and keep that promise.
+
+**Worth knowing** (up to four, 80 words). The concepts, such as a mutex or a presigned URL, and the language features, such as a Go interface, without which a developer from another field or language would misread this change. One bullet each: `- **Mutex** (src/x.go:12): ` and then one or two sentences on what it does here and what would go wrong without it. Use the common name. Leave out what every developer knows, and the whole part if nothing is left.
 
 **Why it was done this way** (70 words). The author's reason only when they gave one, then your own inference, labelled. Name one realistic alternative and its cost.
 

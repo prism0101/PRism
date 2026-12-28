@@ -46,6 +46,12 @@ So PRism installs neither. Git and text search find the callers for now. Using a
 - Finding functions uses patterns for common languages, not a parser.
 - Text from a change could end up in a note and be read in a later review. Notes are short, never hold long tokens, and are marked as data for the model.
 
-## Next
+## Cards for concepts and language features
 
-Cards for concepts, such as a mutex, and for language features, such as a Go interface: what it is, what it solves, and why it matters in this change.
+A card says what something is, what it solves and what to look for. The cards are a file in the extension, written by hand, so showing one is instant, free and private, and it reads the same every time. A pattern finds the card for a place in a line. It can be wrong, because it does not parse the code.
+
+Only the explanation can say why something matters in one change. It has a part **Worth knowing** for that, with at most four entries, and the card shows the entry next to its general text, marked as written by AI.
+
+Hovers appear only in files under review, because a card on every `&` of a Rust project would be in the way. Everywhere else a person asks for the list.
+
+An entry often has a name that no card has, such as `dict.pop`. It then shows on the line that it cites. In two runs, one on PRism #21 and one on a small change, none of the four entries matched a card by name, so the line matters more than the name.

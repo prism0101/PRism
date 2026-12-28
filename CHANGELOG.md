@@ -4,6 +4,7 @@
 
 ### Added
 
+- Cards on 26 concepts, such as a mutex, and on language features of Go, Rust, Python, TypeScript, JavaScript, Java and C++: what it is, what it solves and what to look for. **PRism: Explain What Is on the Screen** lists them, and hovering shows them in files under review. Explanations have a short part **Worth knowing** that says why one matters in this change. From extension 0.7.0.
 - A local map of a repository, off until you turn it on with **PRism: Keep a Map of This Repository**. Explanations leave short notes on what the product, modules and functions are for, and later ones reuse them. Hover over a function to see its note, or go up from any line with **PRism: Show Where This Line Belongs**. See [decision 0012](docs/decisions/0012-knowledge-map.md). From extension 0.6.0.
 - Several repositories in one VS Code window: PRism asks which one a change is in, and looks for its effects in the others. From extension 0.5.0.
 - Explanations begin with a short product summary that says which capability the change touches, and have a small picture of where the change sits. The reading view draws the flow as boxes, grouped by file.
