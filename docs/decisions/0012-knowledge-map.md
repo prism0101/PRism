@@ -55,3 +55,17 @@ Only the explanation can say why something matters in one change. It has a part 
 Hovers appear only in files under review, because a card on every `&` of a Rust project would be in the way. Everywhere else a person asks for the list.
 
 An entry often has a name that no card has, such as `dict.pop`. It then shows on the line that it cites. In two runs, one on PRism #21 and one on a small change, none of the four entries matched a card by name, so the line matters more than the name.
+
+## The graph
+
+The notes say what things are for. The graph says how they are tied, and no AI writes it. The extension reads every source file at the commit under review from Git, finds functions and calls by patterns, and ties a call to a function when the name, the import and the place leave one choice. Such a link is drawn as a full line. Where only the name fits, the line is dashed, and where several functions fit there is none.
+
+What a file holds is kept under its Git fingerprint, so it cannot go stale: a changed file has another fingerprint. With the map on it is stored in `.prism/code.json`, otherwise only in memory. Reading took 35 to 204 milliseconds on four repositories of up to 2,665 functions.
+
+A language server knows more, but needs the commit checked out and indexed, and reviewers mostly have neither. **Trace Request from Cursor** still uses one.
+
+Between repositories only addresses are matched, such as `/customers/`. A shared package, a message queue or a database table is not.
+
+## What a change across repositories showed
+
+A change that removed a wrapper from an API's answer was explained with two other repositories open, one of which read the wrapper. The first run warned about that repository, but could not find the line that breaks, and said wrongly that the route had no test. The script now shows who uses the result of a matching call, and the tests that call a changed address. With that, a second run named the line in the other repository, the test that would fail, and the order of release.

@@ -133,7 +133,7 @@ async function trace(v) {
 }
 
 const { render, knowing } = require('./reader')
-const cards = require('./cards')
+const cards = require('./cards'), graph = require('./graph'), graphView = require('./graphview')
 const map = require('./map')
 
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
@@ -471,6 +471,7 @@ async function read(v) {
     const cited = listed(cites, message?.open), copy = listed(copies, message?.copy)
     if (cited) await openCited(v, about.folder, cited, cited.now ? about.main : cited.old ? about.base : about.commit, {column:panel.viewColumn === v.ViewColumn.One ? v.ViewColumn.Two : v.ViewColumn.One})
     else if (copy) await v.env.clipboard.writeText(copy)
+    else if (message?.graph === 1) await seeGraph(v, {folder:about.folder, head:about.commit})
   })
   panel.webview.html = html
 }
@@ -585,6 +586,67 @@ const hover = v => ({
   }
 })
 
+// --- The graph
+
+// The commits of a change: where it left the main branch, also when it is merged by now.
+async function rangeOf(root, wanted, program) {
+  const ask = async (...args) => (await graph.git(root, args, {program})).toString().trim(), known = async ref => { try { return await ask('rev-parse', '--verify', '--quiet', '--end-of-options', ref + '^{commit}') } catch {} }
+  const head = await known(wanted)
+  let main
+  for (const ref of ['refs/remotes/origin/HEAD', 'refs/remotes/origin/main', 'refs/remotes/origin/master', 'refs/remotes/origin/develop', 'refs/heads/main', 'refs/heads/master']) if ((main = await known(ref))) break
+  if (!head || !main) return {head}
+  try {
+    if (await ask('merge-base', main, head) !== head) return {head, base:await ask('merge-base', main, head)}
+    const merge = (await ask('rev-list', '--merges', '--ancestry-path', head + '..' + main)).split('\n').pop()
+    return merge ? {head, base:await ask('merge-base', merge + '^1', head), merged:true} : {head}
+  } catch { return {head} }
+}
+
+// Draws which function calls which, around a change or for the whole repository. No AI takes part, and nothing leaves the computer.
+async function seeGraph(v, given = {}) {
+  const {window: ui} = v
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  const folder = given.folder || await chooseRepo(v, '', 'Draw which repository?')
+  if (!folder) return
+  const repo = repoOf(v, folder), root = repo?.rootUri.fsPath, program = gitApi(v)?.git?.path
+  if (!root) return ui.showInformationMessage('That folder is not a Git repository.')
+  let wanted = given.head, title = given.head && 'The change at ' + given.head.slice(0, 7), whole = false
+  if (!wanted) {
+    const last = studied && await headOf(repo, {text:studied}), number = /^\d+$/.test(recent) && await headOf(repo, {target:recent}), branch = repo.state.HEAD?.name
+    const picked = await ui.showQuickPick([
+      ...(number ? [{label:'Change ' + recent, description:'explained last', head:number}] : last ? [{label:'The explanation read last', description:last.slice(0, 7), head:last}] : []),
+      {label:'A pull request or branch…', ask:true}, ...(branch ? [{label:'The current branch', description:branch, head:'HEAD'}] : []), {label:'The whole repository', head:'HEAD', whole:true}
+    ], {title:'PRism · Draw a graph of ' + folder.name, placeHolder:'Of which change?'})
+    if (!picked) return
+    ({head:wanted, whole = false} = picked); title = picked.whole ? folder.name : picked.label + (picked.label === 'The current branch' ? ' ' + branch : '')
+    if (picked.ask) {
+      const typed = (await ui.showInputBox({title:'PRism · Draw a graph', prompt:'Number of the pull or merge request, a branch or a commit', placeHolder:'128', validateInput:s => !s.trim() || /^[\w./@#+-]+$/.test(s.trim()) && !s.trim().startsWith('-') ? undefined : names.change}))?.trim().replace(/^#/, '')
+      if (!typed) return
+      title = /^\d+$/.test(typed) ? 'Change ' + typed : typed
+      if (/^\d+$/.test(typed)) {
+        const gitlab = repo.state.remotes?.some(r => /gitlab/.test(r.fetchUrl || '')), kinds = gitlab ? ['merge-requests', 'pull'] : ['pull', 'merge-requests']
+        for (const k of kinds) { try { await repo.fetch('origin', k + '/' + typed + '/head'); break } catch {} }
+        wanted = await headOf(repo, {target:typed})
+        if (!wanted) return ui.showInformationMessage('PRism could not fetch ' + typed + ' from origin. Check the number and your sign-in.')
+      } else wanted = typed
+    }
+  }
+  const work = async () => {
+    const range = await rangeOf(root, wanted, program)
+    if (!range.head) return ui.showInformationMessage('Git does not know ' + wanted + ' here.')
+    const drawn = await graph.graphOf(root, {base:whole ? undefined : range.base, head:range.head, program, keep:map.isOn(root)})
+    const others = whole ? [] : reposOf(v).filter(r => r.uri.path !== folder.uri.path && r.uri.fsPath && repoOf(v, r)).map(r => ({name:r.name, root:r.uri.fsPath}))
+    const {html, opens} = graphView.render(drawn, {title:title + (range.merged ? ' · merged' : ''), repo:folder.name, notes:map.notes(root), found:await graph.elsewhere(drawn, others, program), whole:whole || !range.base, nonce:require('node:crypto').randomBytes(16).toString('hex')})
+    const panel = ui.createWebviewPanel('prism.graph', 'PRism · ' + title.slice(0, 24), v.ViewColumn.Active, {enableScripts:true, localResourceRoots:[], retainContextWhenHidden:true})
+    panel.webview.onDidReceiveMessage(async message => {
+      const to = Number.isInteger(message?.open) ? opens[message.open] : undefined
+      if (to) await openCited(v, folder, to, to.old ? range.base : range.head, {column:panel.viewColumn === v.ViewColumn.One ? v.ViewColumn.Two : v.ViewColumn.One})
+    })
+    panel.webview.html = html
+  }
+  try { await ui.withProgress({location:v.ProgressLocation.Window, title:'PRism reads the code'}, work) } catch (e) { await ui.showInformationMessage('The graph could not be drawn: ' + e.message) }
+}
+
 // --- Cards on concepts and language features
 
 // What the explanation says about this card in this change, if anything.
@@ -641,6 +703,7 @@ exports.activate = context => {
   context.subscriptions.push(vscode.commands.registerCommand('prism.map', () => keepMap(vscode)), vscode.commands.registerCommand('prism.where', () => where(vscode)))
   context.subscriptions.push(vscode.languages.registerHoverProvider([{scheme:'file'}, {scheme:'git'}], hover(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.cards', () => onScreen(vscode)), vscode.languages.registerHoverProvider(['file', 'git', 'review', 'pr'].map(scheme => ({scheme})), cardHover(vscode)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.graph', () => seeGraph(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.read', () => read(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)), {dispose:() => walk?.bar.dispose()})
   context.subscriptions.push(vscode.commands.registerCommand('prism.next', () => move(vscode, 1)), vscode.commands.registerCommand('prism.previous', () => move(vscode, -1)))
@@ -655,6 +718,7 @@ exports.links = links
 exports.steps = steps
 exports.read = read
 exports.where = where
+exports.seeGraph = seeGraph
 exports.onScreen = onScreen
 exports.cardHover = cardHover
 exports.hover = hover

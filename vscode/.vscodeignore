@@ -4,6 +4,8 @@
 !reader.js
 !map.js
 !cards.js
+!graph.js
+!graphview.js
 !README.md
 !LICENSE
 !skills/**

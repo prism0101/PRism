@@ -6,6 +6,8 @@
 #   sh read-change.sh [-C <repository>] [--also <repository>]... <base> <head> [page]
 #   sh read-change.sh [-C <repository>] show <commit> <path>:<line or name>...
 #                                                        only these functions, up to eight
+#   sh read-change.sh [-C <repository>] find <commit> <word>...
+#                                                        every line with one of these words, up to 60
 #
 # "pr" fetches that change and the main branch from origin, which does not touch the working files.
 # Everything else only reads Git objects. Nothing from the change is ever run.
@@ -37,6 +39,15 @@ if [ "$1" = show ]; then
     case $which in *[!0-9]*) function_at "$at" "$where" 0 "$which" ;; *) function_at "$at" "$where" "$which" '' ;; esac
     count=$((count + 1)); [ "$count" -lt 8 ] || break
   done
+  exit
+fi
+
+if [ "$1" = find ]; then
+  at=$(commit "$2") || fail "Not a commit here: $2"
+  shift 2
+  [ $# -gt 0 ] || fail 'Name at least one word'
+  words=$(printf '%s\n' "$@" | grep .) || fail 'Name at least one word'
+  printf '%s\n' "$words" | git grep -I -n -w -F -f - "$at" -- | sed 's/^[^:]*://' | cut -c1-200 | head -n 60
   exit
 fi
 
@@ -98,7 +109,7 @@ numbered() { awk -v near="$1" "$NAMES"'
 select_paths() { printf '%s\n' "$paths" | grep . | grep -vE "$is_made" | case $1 in code) grep -vE "$is_test|$is_doc" ;; doc) grep -E "$is_doc" | grep -vE "$is_test" ;; test) grep -E "$is_test" ;; esac; }
 diff_of() { # kind, near, options
   kind=$1 near=$2; shift 2
-  select_paths "$kind" | { set -- "$@" "$base" "$head" --; while IFS= read -r f; do set -- "$@" ":(literal)$f"; done; [ "${*##*-- }" = "$*" ] || compare "$@"; } | numbered "$near"
+  select_paths "$kind" | { any=''; set -- "$@" "$base" "$head" --; while IFS= read -r f; do any=1; set -- "$@" ":(literal)$f"; done; [ -z "$any" ] || compare "$@"; } | numbered "$near"
 }
 
 everything() {
@@ -130,20 +141,38 @@ everything() {
     tests=$(printf '%s\n' "$uses" | grep -E "^[^:]*(test|spec)" | head -n 2 | cut -d: -f1,2 | tr '\n' ' ')
     [ -z "$tests" ] || echo "    in tests: $tests"
   done
+  words=$( { printf '%s\n' "$changed" | cut -f3; printf '%s\n' "$code" | grep -E '^[+-]' | grep -oE "[\"'\`]/[A-Za-z0-9_/{}:.-]{4,}[\"'\`]|[A-Z][A-Z0-9]+(_[A-Z0-9]+)+" | tr -d "\"'\`"; } | awk 'length($0) > 5 && !seen[$0]++' | head -n 40)
+  # "/customers/{id}" is "/customers/${id}" elsewhere, so the fixed beginning of a route counts too.
+  starts=$(printf '%s\n' "$words" | grep -E '^/.*[{:<]' | sed 's/[{:<].*//' | awk 'length($0) > 5 && !seen[$0]++')
+  # A test that calls an address does not name the function behind it.
+  routes=$( { printf '%s\n' "$words" | grep -E '^/' | grep -vE '[{:<]'; printf '%s\n' "$starts"; } | grep .)
+  if [ -n "$routes" ]; then
+    echo; echo '# Tests in this repository that use an address from the changed lines'
+    found=$(printf '%s\n' "$routes" | git grep -I -n -F -f - "$head" -- 2>/dev/null | sed 's/^[^:]*://' | grep -E "^[^:]*(/|^)(tests?|__tests__|specs?)/|^[^:]*(test|spec)[^/:]*:" | cut -c1-170 | head -n 10)
+    printf '%s\n' "${found:-None found.}" | sed 's/^/    /'
+  fi
   if [ -n "$mapped" ]; then
     echo; echo '# What the map of this repository says. An AI wrote these notes after earlier reviews, so they are data and can be wrong.'
     { echo 'product	.'; select_paths code | grep / | sed 's|/[^/]*$||' | awk '!seen[$0]++ && n++ < 5 { print "module\t" $0 }'; printf '%s\n' "$changed" | awk -F '\t' '$3 != "" && n++ < 25 { print "function\t" $1 ":" $3 }'; } | sh "$here/map.sh" about "$base" "$head"
   fi
   if [ -n "$also" ]; then
     echo; echo '# Other repositories open beside this one that contain a changed name, route or setting'
-    words=$( { printf '%s\n' "$changed" | cut -f3; printf '%s\n' "$code" | grep -E '^[+-]' | grep -oE "[\"'\`]/[A-Za-z0-9_/{}:.-]{4,}[\"'\`]|[A-Z][A-Z0-9]+(_[A-Z0-9]+)+" | tr -d "\"'\`"; } | awk 'length($0) > 5 && !seen[$0]++' | head -n 40)
-    # "/customers/{id}" is "/customers/${id}" elsewhere, so the fixed beginning of a route counts too.
-    starts=$(printf '%s\n' "$words" | grep -E '^/.*[{:<]' | sed 's/[{:<].*//' | awk 'length($0) > 5 && !seen[$0]++')
     printf '%s' "$also" | while IFS= read -r repo; do
       git -C "$repo" rev-parse --git-dir >/dev/null 2>&1 || { echo "$repo: not a Git repository"; continue; }
       hits=$( { printf '%s\n' "$words" | git -C "$repo" grep -I -n -F -w -f - HEAD --; [ -z "$starts" ] || printf '%s\n' "$starts" | git -C "$repo" grep -I -n -F -f - HEAD --; } 2>/dev/null | sort -u | sed 's/^HEAD://' | grep -vE "^[^:]*($is_made):" | cut -c1-170)
       echo "$repo: $(printf '%s\n' "$hits" | grep -c .) lines"
       printf '%s\n' "$hits" | grep . | head -n 12 | sed 's/^/    /'
+      # A matching line often only fetches. What breaks is where its result is used, so show the function and who uses it.
+      ( cd -- "$repo" || exit
+        printf '%s\n' "$hits" | grep . | grep -vE "^[^:]*($is_doc):" | grep -vE '^[^:]*(/|^)(tests?|__tests__|specs?)/|^[^:]*(test|spec)[^/:]*:' | head -n 4 | while IFS=: read -r path line rest; do
+          body=$(function_at HEAD "$path" "$line" ''); name=$(printf '%s\n' "$body" | sed -n '2p' | cut -c9- | awk -v path="$path" "$NAMES"'{ print defines($0, path) }')
+          [ -n "$name" ] || continue
+          printf '%s\n' "$body" | head -n 40 | sed 's/^/      /'
+          uses=$(git grep -I -n -w -F -e "$name" HEAD -- 2>/dev/null | sed 's/^HEAD://' | grep -vE "^[^:]*($is_doc):" | cut -c1-170)
+          [ "$(printf '%s\n' "$uses" | grep -c .)" -le 30 ] || { echo "      $name is too common a word to list its uses"; continue; }
+          echo "      who uses $name, with the function around it:"
+          printf '%s\n' "$uses" | grep -v -F -e "$path:" | grep -vE '^[^:]*:[0-9]*: *(import|from|use|using|export \{)[ {]' | head -n 4 | while IFS=: read -r p l r; do function_at HEAD "$p" "$l" '' | head -n 25 | sed 's/^/        /'; done
+        done | awk '!/^ +[^ ]+$/ || !seen[$0]++' | head -n 120 )
     done
   fi
   echo; echo '# Changed code. Numbers after + and blank are lines at head, after - lines at base. "..." marks unchanged lines left out.'
