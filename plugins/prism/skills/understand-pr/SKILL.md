@@ -67,7 +67,7 @@ Start from each behavior change and work outwards to a route, command, job, mess
 
 **Look at the old behavior** in the lines marked `-`. Say "same before and after" only when you have read both sides.
 
-**Other repositories.** Matches there are leads, not proof. Say which repository calls what changed, whether it still works, and what must be released first.
+**Other repositories.** Matches there are leads, not proof. The output also shows the functions around them and who uses those: check whether they still get the shape, name or status they expect. To look further, use the script with `-C <folder>` in front, never `cd`: `show HEAD <path>:<name>`, or `find HEAD <word>...` for every line with a word. Say which repository calls what changed, whether it still works, and what must be released first.
 
 ## 3. Explain
 

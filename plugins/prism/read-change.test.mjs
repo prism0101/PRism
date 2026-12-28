@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
+// macOS and Git for Windows have Bash as sh, Debian has dash. CI runs these tests with both.
+const shell = process.env.PRISM_TEST_SHELL || 'sh'
 const script = fileURLToPath(new URL('skills/understand-pr/scripts/read-change.sh', import.meta.url))
 
 function repository(run) {
@@ -18,7 +20,7 @@ function repository(run) {
       for (const [path, text] of Object.entries(files)) { mkdirSync(dirname(join(cwd, path)), { recursive: true }); writeFileSync(join(cwd, path), text) }
       git('add', '.'); git('commit', '-qm', message); return git('rev-parse', 'HEAD')
     }
-    const read = (...args) => { const r = spawnSync('sh', [script, ...args], { cwd, encoding: 'utf8' }); assert.equal(r.stderr, ''); return r.stdout }
+    const read = (...args) => { const r = spawnSync(shell, [script, ...args], { cwd, encoding: 'utf8' }); assert.equal(r.stderr, ''); return r.stdout }
     return { cwd, git, commit, read }
   }
   try { run(make, top) } finally { rmSync(top, { recursive: true }) }
@@ -57,7 +59,7 @@ test('finds what a change touches in repositories beside it', () => repository((
   const api = make('api'), web = make('web 2'), base = api.commit({ 'a.py': 'x = 1\n' })
   web.commit({ 'c.js': 'fetch(`/customers/${id}`)\nload_customer()\nother()\n' })
   const head = api.commit({ 'a.py': 'x = 1\n@app.get("/customers/{id}")\ndef load_customer():\n    pass\n' })
-  const out = part(spawnSync('sh', [script, '-C', api.cwd, '--also', web.cwd, '--also', join(top, 'none'), base, head], { encoding: 'utf8' }).stdout, 'Other repositories')
+  const out = part(spawnSync(shell, [script, '-C', api.cwd, '--also', web.cwd, '--also', join(top, 'none'), base, head], { encoding: 'utf8' }).stdout, 'Other repositories')
   assert.match(out, /web 2: 2 lines\n {4}c\.js:1:fetch.*\n {4}c\.js:2:load_customer\(\)\n/); assert.match(out, /none: not a Git repository/)
 }))
 test('long changes come in pages that join up', () => repository(make => {
@@ -74,5 +76,15 @@ test('nothing in a change is run or taken for an option', () => repository(make 
   const head = r.commit({ '-n.py': 'def $(touch pwned)(): pass\ndef ok_name(): pass\n', 'a `touch pwned`.py': 'def ok_name(): return "$(touch pwned)"\n', 'a.py': 'y\n' })
   assert.match(r.read(base, head), /ok_name/)
   assert.equal(r.git('ls-files', '--others'), '')
-  for (const args of [[], ['--help', 'x'], ['HEAD'], ['show', 'nope', 'a.py:1']]) assert.equal(spawnSync('sh', [script, ...args], { cwd: r.cwd }).status, 2)
+  for (const args of [[], ['--help', 'x'], ['HEAD'], ['show', 'nope', 'a.py:1']]) assert.equal(spawnSync(shell, [script, ...args], { cwd: r.cwd }).status, 2)
+}))
+
+test('names the tests behind an address, and what uses the result in another repository', () => repository(make => {
+  const api = make('api'), web = make('web'), py = body => `@app.get("/customers/{id}", ${body})\ndef one(id):\n    return ${body}\n`
+  const base = api.commit({ 'main.py': py('a=1'), 'tests/test_api.py': 'def test_one(c):\n    c.get("/customers/1")\n' }), head = api.commit({ 'main.py': py('a=2') })
+  web.commit({ 'src/api.js': 'export function getOne(id) {\n  return fetch(`/customers/${id}`)\n}\n', 'src/card.js': "import { getOne } from './api.js'\nexport async function card(id) {\n  const c = await getOne(id)\n  return c.data.name\n}\n", 'src/api.test.js': 'fetch("/customers/1")\n' })
+  const out = spawnSync(shell, [script, '-C', api.cwd, '--also', web.cwd, base, head], { encoding: 'utf8' }).stdout
+  assert.match(part(out, 'Tests in this repository'), /tests\/test_api\.py:2:/)
+  assert.match(part(out, 'Other repositories'), /who uses getOne[\s\S]*src\/card\.js\n[\s\S]*4 {2} {2}return c\.data\.name/); assert.doesNotMatch(part(out, 'Other repositories'), /src\/api\.test\.js\n/)
+  assert.equal(web.read('find', 'HEAD', 'card', 'nothing'), 'src/card.js:2:export async function card(id) {\n')
 }))

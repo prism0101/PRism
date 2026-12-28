@@ -207,7 +207,7 @@ function render(text, { commit = '', nonce = '' } = {}) {
   const body = parts.map(p => (cards[p.name] || (t => p.name ? `<section><h2>${p.name}</h2>${blocks(t)}</section>` : `<div class="hint">${blocks(t)}</div>`))(p.text)).join('')
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'">
 <meta name="viewport" content="width=device-width"><title>PRism</title><style nonce="${nonce}">${STYLE}</style></head><body>
-<div class="badges">${merged ? '<span>Merged</span>' : ''}${points ? `<span>${points} ${points === 1 ? 'point' : 'points'}</span>` : ''}${commit ? `<span title="The commit that lines open at">${escape(commit.slice(0, 7))}</span>` : ''}</div>
+<div class="badges">${merged ? '<span>Merged</span>' : ''}${points ? `<span>${points} ${points === 1 ? 'point' : 'points'}</span>` : ''}${commit ? `<span title="The commit that lines open at">${escape(commit.slice(0, 7))}</span><button class="act main" data-graph="1">See it as a graph</button>` : ''}</div>
 ${body}<script nonce="${nonce}">${SCRIPT}</script></body></html>`
   return { html, cites, copies }
 }
@@ -225,7 +225,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:1px solid
 .cite{background:none;padding:0;color:var(--vscode-textLink-foreground);text-align:left;overflow-wrap:anywhere}.cite:hover{text-decoration:underline}
 .act{font-size:.9em;padding:3px 10px;border:1px solid var(--vscode-button-border,var(--vscode-panel-border,#8884));color:var(--vscode-button-secondaryForeground);background:var(--vscode-button-secondaryBackground)}.act:hover{background:var(--vscode-button-secondaryHoverBackground)}
 .act.main{color:var(--vscode-button-foreground);background:var(--vscode-button-background)}.act.main:hover{background:var(--vscode-button-hoverBackground)}
-.badges{display:flex;gap:8px}.badges span{font-size:.85em;padding:1px 9px;border-radius:10px;color:var(--vscode-badge-foreground);background:var(--vscode-badge-background)}
+.badges{display:flex;align-items:center;gap:8px}.badges span{font-size:.85em;padding:1px 9px;border-radius:10px;color:var(--vscode-badge-foreground);background:var(--vscode-badge-background)}
 article{border:1px solid var(--vscode-panel-border,#8884);border-left:4px solid var(--vscode-panel-border,#888);border-radius:6px;padding:8px 14px 10px;margin:10px 0}
 article.fix{border-left-color:var(--vscode-charts-red,#e5534b)}article.ask{border-left-color:var(--vscode-charts-yellow,#d9a514)}article.note{border-left-color:var(--vscode-charts-blue,#3b8eea)}
 article.done{opacity:.55}.label{font-weight:600;font-size:.9em}
@@ -250,6 +250,7 @@ const p=document.getElementById('progress');if(p&&boxes.length)p.textContent=che
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault()
 if(b.id==='all'){const all=[...document.querySelectorAll('details')],open=all.some(d=>!d.open);all.forEach(d=>d.open=open);b.textContent=open?'Close all':'Open all'}
 else if(b.dataset.open)api.postMessage({open:+b.dataset.open})
+else if(b.dataset.graph)api.postMessage({graph:1})
 else if(b.dataset.copy){api.postMessage({copy:+b.dataset.copy});const was=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=was,1200)}})
 document.addEventListener('change',e=>{const i=e.target.dataset.check;if(i===undefined)return;checked[e.target.checked?'add':'delete'](i);api.setState([...checked]);show()})
 show()`

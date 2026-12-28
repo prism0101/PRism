@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
+// macOS and Git for Windows have Bash as sh, Debian has dash. CI runs these tests with both.
+const shell = process.env.PRISM_TEST_SHELL || 'sh'
 const scripts = fileURLToPath(new URL('skills/understand-pr/scripts/', import.meta.url))
 const py = (a, b) => `def load(id):\n    return ${a}\n\n\ndef save(x):\n    return ${b}\n`
 
@@ -13,7 +15,7 @@ function clone(run) {
   const cwd = mkdtempSync(join(tmpdir(), 'map-'))
   const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
   const commit = files => { for (const [p, t] of Object.entries(files)) { git('ls-files'); execFileSync('mkdir', ['-p', join(cwd, p, '..')]); writeFileSync(join(cwd, p), t) } git('add', '.'); git('commit', '-qm', 'c'); return git('rev-parse', 'HEAD') }
-  const sh = (name, args, input = '') => { const r = spawnSync('sh', [scripts + name, ...args], { cwd, input, encoding: 'utf8' }); assert.equal(r.stderr, ''); return r.stdout }
+  const sh = (name, args, input = '') => { const r = spawnSync(shell, [scripts + name, ...args], { cwd, input, encoding: 'utf8' }); assert.equal(r.stderr, ''); return r.stdout }
   const main = id => git('update-ref', 'refs/remotes/origin/main', id)
   try { git('init', '-q', '-b', 'main'); run({ cwd, git, commit, main, map: (...a) => sh('map.sh', a), save: (h, b, notes) => sh('check-citations.sh', [h, b], notes), read: (...a) => sh('read-change.sh', a) }) } finally { rmSync(cwd, { recursive: true }) }
 }

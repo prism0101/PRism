@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
+// macOS and Git for Windows have Bash as sh, Debian has dash. CI runs these tests with both.
+const shell = process.env.PRISM_TEST_SHELL || 'sh'
 const script = fileURLToPath(new URL('skills/understand-pr/scripts/check-change.sh', import.meta.url))
 
 // Commits before, then after, and returns what the script says about the difference.
@@ -20,7 +22,7 @@ function check(before, after) {
     git('init', '-q')
     const base = commit(before), head = commit(after)
     writeFileSync(join(cwd, 'requirements.txt'), 'pytest httpx') // the working tree is not the change
-    const { status, stdout, stderr } = spawnSync('sh', [script, base, head], { cwd, encoding: 'utf8' })
+    const { status, stdout, stderr } = spawnSync(shell, [script, base, head], { cwd, encoding: 'utf8' })
     assert.deepEqual([status, stderr], [0, ''])
     assert.ok(!git('ls-files', '--others').includes('pwned'))
     const lines = stdout.trim().split('\n')
@@ -65,7 +67,7 @@ test('says that a change is merged, with its title, and what changed since', () 
   const cwd = mkdtempSync(join(tmpdir(), 'merged-'))
   const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' }).trim()
   const save = (path, text) => { writeFileSync(join(cwd, path), text); git('add', '.'); git('commit', '-qm', path) }
-  const run = (...args) => spawnSync('sh', [script, ...args], { cwd, encoding: 'utf8' }).stdout.trim().split('\n').map(l => l.trimEnd()).filter(l => l.startsWith('MERGED'))
+  const run = (...args) => spawnSync(shell, [script, ...args], { cwd, encoding: 'utf8' }).stdout.trim().split('\n').map(l => l.trimEnd()).filter(l => l.startsWith('MERGED'))
   try {
     git('init', '-q', '-b', 'main'); save('a.txt', '1'); const base = git('rev-parse', 'HEAD')
     git('switch', '-qc', 'topic'); save('a.txt', '2'); save('b c.txt', '1'); const head = git('rev-parse', 'HEAD')
@@ -80,5 +82,5 @@ test('says that a change is merged, with its title, and what changed since', () 
   } finally { rmSync(cwd, { recursive: true }) }
 })
 test('needs two commits', () => {
-  for (const args of [[], ['--help', 'x'], ['HEAD']]) assert.equal(spawnSync('sh', [script, ...args], { encoding: 'utf8' }).status, 2)
+  for (const args of [[], ['--help', 'x'], ['HEAD']]) assert.equal(spawnSync(shell, [script, ...args], { encoding: 'utf8' }).status, 2)
 })

@@ -60,7 +60,10 @@ jobs:
         working-directory: web
       - run: npm ci --ignore-scripts && npm test
         working-directory: service
-      - run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js evals/score.test.mjs plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs cli/install.test.mjs
+      - run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js vscode/graph.test.js evals/score.test.mjs plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs cli/install.test.mjs
+      - run: node --test plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs # as on macOS and Windows, where sh is Bash
+        env:
+          PRISM_TEST_SHELL: bash
       - run: node vscode/package.mjs
   image:
     name: Container image on ${{ matrix.runner }}
