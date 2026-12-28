@@ -9,6 +9,7 @@ set -eu
 
 repo=https://github.com/prism0101/PRism.git
 skill=plugins/prism/skills/understand-pr
+scripts="read-change.sh check-change.sh check-citations.sh languages.gitattributes"
 stop() { echo "install.sh: $1" >&2; exit 1; }
 
 # Everything is inside main, so a download that stops halfway does nothing.
@@ -46,7 +47,7 @@ install_all() {
     fi
     mkdir -p "$to/scripts"
     cp "$from/$skill/SKILL.md" "$to/SKILL.md"
-    for script in check-citations check-change; do cp "$from/$skill/scripts/$script.sh" "$to/scripts/$script.sh"; done
+    for script in $scripts; do cp "$from/$skill/scripts/$script" "$to/scripts/$script"; done
     echo "Installed $to"
   done
   if [ -e "$bin/prism-pr" ] && ! ours "$bin/prism-pr" '^# prism-pr:'; then stop "$bin/prism-pr exists and is not PRism's"; fi
@@ -67,7 +68,7 @@ uninstall_all() {
   folders | while IFS= read -r dir; do
     to=$dir/understand-pr
     if [ -L "$to" ] || ! ours "$to/SKILL.md" '^name: understand-pr$'; then continue; fi
-    rm -f -- "$to/SKILL.md" "$to/scripts/check-citations.sh" "$to/scripts/check-change.sh"
+    rm -f -- "$to/SKILL.md"; for script in $scripts; do rm -f -- "$to/scripts/$script"; done
     rmdir -- "$to/scripts" "$to" 2>/dev/null || true
     echo "Removed $to"
   done

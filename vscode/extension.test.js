@@ -355,3 +355,45 @@ test('the reading view opens listed lines beside itself, copies listed texts, an
   assert.equal(v.shown.length,1);assert.match(v.text,/^Broken/)
   v.env.clipboard.readText=async()=>'hello';page=undefined;await read(v);assert.equal(page,undefined);assert.match(v.said,/no steps/)
 })
+// Two clones in one common folder, and a third repository elsewhere in the window.
+function common({pick,active,commits={}}={}) {
+  const v=reviewer('Codex','7'),uri=p=>({path:p,fsPath:p})
+  const repos=['/w/api','/w/web','/x/lib one'].map(p=>({rootUri:uri(p),state:{HEAD:{name:'main'},remotes:[{name:'origin',fetchUrl:'https://github.com/o/'+p.split('/').pop()+'.git'}]},
+    getCommit:async id=>{if(commits[id]!==p)throw Error();return {hash:id.padEnd(40,'0')}},getObjectDetails:async()=>({})}))
+  v.workspace.workspaceFolders=[{uri:uri('/w'),name:'w'},{uri:uri('/x'),name:'x'}]
+  const api={repositories:[...repos,{rootUri:uri('/other')}],getRepository:u=>repos.find(r=>(u.path+'/').startsWith(r.rootUri.path+'/'))}
+  v.extensions={getExtension:id=>id==='vscode.git'?{exports:{getAPI:()=>api}}:v.claude&&id==='anthropic.claude-code'?{}:undefined}
+  if(active)v.window.activeTextEditor={document:{uri:uri(active)}}
+  const tool=v.window.showQuickPick
+  v.window.showQuickPick=async(options,o)=>{if(!options[0].repo)return tool(options);v.repos=options.map(x=>x.label);return pick===null?undefined:options.find(x=>x.label===(pick||v.repos[0]))}
+  return v
+}
+const codex={get:()=>'Codex',update:async()=>{}}
+test('with several repositories it asks which, the open file first, and names the others',async()=>{
+  let v=common({active:'/w/web/src/a.js'})
+  await explain(v,undefined,codex)
+  assert.deepEqual(v.repos,['web','api','lib one'])
+  assert.deepEqual([v.sent[0][0].path,v.sent[0][1]],['/w/web','codex "Use the understand-pr skill to explain PR 7. Repositories open beside it: ../api, ../../x/lib one."'])
+  v=common({pick:null});await explain(v,undefined,codex);assert.deepEqual([v.sent,v.asked],[[],0])
+  v=common();await explain(v,{html_url:'https://github.com/O/API/pull/9'},codex)
+  assert.equal(v.repos,undefined);assert.equal(v.sent[0][0].path,'/w/api')
+})
+test('a chat panel is told the folder of the repository',async()=>{
+  const v=common({pick:'web'});v.claude=true
+  await explain(v,undefined,{get:()=>'Claude Code panel',update:async()=>{}})
+  assert.match(decodeURIComponent(v.url),/explain PR 7\. The repository is in the folder web\. Repositories open beside it: api, \.\.\/x\/lib one\. The answer is shown/)
+})
+test('a copied explanation finds its repository by the commit it names',async()=>{
+  const v=common({commits:{bbbbbbb:'/w/web'}}),on={};let box
+  v.env.clipboard.readText=async()=>'## The flow\n1 a src/a.js:1\n2 b api/src/x.go:3\nCommit: bbbbbbb'
+  Object.assign(v,{QuickPickItemKind:{Separator:-1},StatusBarAlignment:{Left:1},shown:[],RelativePattern:class{constructor(r,p){Object.assign(this,{r,p})}}})
+  v.Uri.joinPath=(u,p)=>({path:u.path+'/'+p,fsPath:u.path+'/'+p});v.commands.executeCommand=async()=>{}
+  Object.assign(v.window,{createStatusBarItem:()=>({show(){},dispose(){}}),setStatusBarMessage(){},createQuickPick:()=>box={show(){},hide(){on.hide()},dispose(){},onDidChangeActive(){},onDidAccept:f=>on.accept=f,onDidHide:f=>on.hide=f,onDidTriggerButton(){}},showTextDocument:async d=>v.shown.push(d.u.path)})
+  const web=v.extensions.getExtension('vscode.git').exports.getAPI();web.toGitUri=u=>u
+  web.repositories[1].getObjectDetails=async(_,p)=>{if(p!=='src/a.js')throw Error();return {}}
+  v.workspace.openTextDocument=async u=>({u,lineCount:9,lineAt:n=>({range:n})})
+  v.workspace.findFiles=async({r,p})=>r.path==='/w/api'&&p==='**/src/x.go'?[{path:'/w/api/src/x.go'}]:[]
+  await steps(v);assert.equal(v.repos,undefined)
+  box.selectedItems=[box.items[2]];await on.accept()
+  assert.deepEqual(v.shown,['/w/web/src/a.js','/w/api/src/x.go']);await endWalk(v)
+})

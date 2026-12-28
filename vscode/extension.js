@@ -151,13 +151,41 @@ function fullPrompt(ask, what, skill) {
 const names = {copy:'There are no steps in what you copied. Copy a whole explanation, with lines such as src/cart.py:42, then run this again.', trust:'Open a trusted clone of the repository first.', change:'Use letters, numbers, spaces and . / : # @ + = , ? ~ - _'}
 
 const ready = v => v.workspace.isTrusted && v.workspace.workspaceFolders?.length
-const git = (v, folder) => {
-  try { return v.extensions.getExtension('vscode.git').exports.getAPI(1).getRepository(folder.uri)?.state } catch {}
+const gitApi = v => { try { return v.extensions.getExtension('vscode.git').exports.getAPI(1) } catch {} }
+const repoOf = (v, folder) => { try { return gitApi(v).getRepository(folder.uri) } catch {} }
+const git = (v, folder) => repoOf(v, folder)?.state
+
+// Every repository in this window: workspace folders, and the clones inside a common folder that VS Code found.
+function reposOf(v) {
+  const folders = v.workspace.workspaceFolders, trim = path => (path || '').replace(/\/+$/, ''), base = path => trim(path).split('/').pop()
+  const found = (gitApi(v)?.repositories || []).filter(r => folders.some(f => (r.rootUri.path + '/').startsWith(trim(f.uri.path) + '/')))
+  return found.length ? found.map(r => ({uri:r.rootUri, name:base(r.rootUri.path), remotes:r.state?.remotes})) : folders.map(f => ({uri:f.uri, name:f.name || base(f.uri.path), remotes:git(v, f)?.remotes}))
+}
+let lastRepo // the repository of the last explanation in this window
+
+// Asks only when there is a choice. The one in the active editor comes first, so Enter is often enough.
+async function chooseRepo(v, link = '', title = 'Which repository?') {
+  const all = reposOf(v)
+  if (all.length < 2) return lastRepo = all[0]
+  const slug = /^https:\/\/[^/]+\/(.+?)\/(?:pull|-\/merge_requests)\/\d+/.exec(link)?.[1]?.toLowerCase()
+  const same = slug && all.find(r => r.remotes?.some(m => [':', '/'].some(c => (m.fetchUrl || '').toLowerCase().replace(/(\.git)?\/?$/, '').endsWith(c + slug))))
+  if (same) return lastRepo = same
+  const open = v.window.activeTextEditor?.document.uri, active = open && gitApi(v)?.getRepository(open)?.rootUri.path
+  const rank = r => r.uri.path === active ? 0 : r.uri.path === lastRepo?.uri.path ? 1 : 2
+  const picked = await v.window.showQuickPick([...all].sort((a, b) => rank(a) - rank(b)).map(repo => ({label:repo.name, description:repo.uri.fsPath, repo})), {title, placeHolder:'The repository the change is in', matchOnDescription:true})
+  return picked && (lastRepo = picked.repo)
+}
+
+// Where the change is, and what else is open beside it, seen from a folder. Names a shell could act on are left out.
+function placesText(v, repo, from) {
+  const path = require('node:path'), seen = uri => { const p = (path.relative(from, uri.fsPath) || '.').replace(/\\/g, '/'); return plain(p) && !p.includes(',') ? p : '' }
+  const here = seen(repo.uri), others = reposOf(v).filter(r => r.uri.path !== repo.uri.path).map(r => seen(r.uri)).filter(Boolean).slice(0, 12)
+  return (here && here !== '.' ? ' The repository is in the folder ' + here + '.' : '') + (others.length ? ' Repositories open beside it: ' + others.join(', ') + '.' : '')
 }
 
 // Asks which change, starting from the current branch, so that Enter is often enough. The gear changes the AI tool.
-function askTarget(v, title, tool) {
-  const branch = git(v, v.workspace.workspaceFolders[0])?.HEAD?.name
+function askTarget(v, title, tool, repo) {
+  const branch = git(v, repo)?.HEAD?.name
   return new Promise(resolve => {
     const box = v.window.createInputBox()
     Object.assign(box, {title, ignoreFocusOut:true, prompt:'PR or MR number, link, branch, or a route such as POST /pay. Press Enter to start.',
@@ -194,8 +222,11 @@ async function explain(v, node, memory, skill) {
   const places = toolsFor(v)
   // The tool is asked for once. After that a change is all it takes.
   let place = places.find(p => p.label === memory?.get('tool')), target = listedTarget(node)
+  const repo = await chooseRepo(v, target, 'PRism · Explain a pull request in')
+  if (!repo) return
+  const several = reposOf(v).length > 1
   while (!target) {
-    const answer = await askTarget(v, 'PRism · Explain a pull request', place?.label)
+    const answer = await askTarget(v, 'PRism · Explain a pull request' + (several ? ' in ' + repo.name : ''), place?.label, repo)
     if (!answer) return
     target = answer.target
     if (answer.change) {
@@ -217,26 +248,27 @@ async function explain(v, node, memory, skill) {
   const file = skill && /^[\w.:/\\ ~+-]+$/.test(skill) ? skill : ''
   const orFile = file && ' If it is not installed, follow ' + file
   if (place.run) {
-    const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository to review'}) : ws.workspaceFolders[0]
-    if (!folder) return
+    const beside = several ? placesText(v, repo, repo.uri.fsPath) : ''
     // Claude Code can load this extension as a plugin for one session. Then it need not ask to use the skill or to read its file.
     const root = place.run === 'claude' && file.match(/^(.+)[/\\]skills[/\\]understand-pr[/\\]SKILL\.md$/)?.[1]
     // Git Bash on Windows would otherwise turn /prism: into a Windows path.
-    const terminal = ui.createTerminal({name:'PRism · ' + target, cwd:folder.uri, ...(root && {env:{MSYS2_ARG_CONV_EXCL:'/prism:'}})})
-    terminals.set(terminal, {folder, target})
+    const terminal = ui.createTerminal({name:'PRism · ' + target, cwd:repo.uri, ...(root && {env:{MSYS2_ARG_CONV_EXCL:'/prism:'}})})
+    terminals.set(terminal, {folder:repo, target})
     terminal.show()
-    terminal.sendText(place.run + (root ? ' --plugin-dir "' + root + '" "/prism:understand-pr ' + what : ' "' + ask + orFile) + '"')
+    terminal.sendText(place.run + (root ? ' --plugin-dir "' + root + '" "/prism:understand-pr ' + what + (beside && '.') + beside : ' "' + ask + beside + orFile) + '"')
     return
   }
+  // A chat panel works from the first folder of the window.
+  const where = several ? placesText(v, repo, ws.workspaceFolders[0].uri.fsPath) : ''
   if (place.panel) {
     // https://code.claude.com/docs/en/vs-code-settings: the prompt is filled in, not sent.
-    try { if (await v.env.openExternal(v.Uri.parse(v.env.uriScheme + '://' + CLAUDE + '/open?prompt=' + encodeURIComponent(ask + ' ' + PANEL + orFile)))) return } catch {}
+    try { if (await v.env.openExternal(v.Uri.parse(v.env.uriScheme + '://' + CLAUDE + '/open?prompt=' + encodeURIComponent(ask + where + ' ' + PANEL + orFile)))) return } catch {}
   }
   if (!place.copy && !place.panel) {
     // Not a documented command. If a version drops it, the prompt is copied instead.
-    try { return await commands.executeCommand('workbench.action.chat.open', {query:'/understand-pr ' + target + '. ' + PANEL}) } catch {}
+    try { return await commands.executeCommand('workbench.action.chat.open', {query:'/understand-pr ' + target + '.' + where + ' ' + PANEL}) } catch {}
   }
-  await v.env.clipboard.writeText(fullPrompt(ask, what, skill))
+  await v.env.clipboard.writeText(fullPrompt(ask + where, what + (where && '.' + where), skill))
   await ui.showInformationMessage('Prompt copied. Paste it into a chat that can read this repository.')
 }
 
@@ -285,7 +317,7 @@ async function page(v, node, {get = fetch, has = onPath, wait = 1000, windows = 
     })
     if (state !== 'yes') return ui.showWarningMessage('The PRism page did not start. The terminal named "PRism · page" shows why.')
   }
-  const link = linkTo(target, git(v, v.workspace.workspaceFolders[0])?.remotes)
+  const link = linkTo(target, git(v, lastRepo || reposOf(v)[0])?.remotes)
   let at = ''
   if (link) {
     const call = async body => (await get(HOME + 'api/auth?action=review', {method:'POST', body:JSON.stringify(body), signal:AbortSignal.timeout(5000)})).json()
@@ -321,11 +353,13 @@ async function headOf(repo, {target = '', text = ''}) {
 // Opens a cited line as it is in that commit, which is often not checked out.
 async function openCited(v, folder, {path, line}, commit, how = {}) {
   const {window: ui, workspace: ws, Uri} = v
-  let api, repo
-  try { api = v.extensions.getExtension('vscode.git').exports.getAPI(1); repo = api.getRepository(folder.uri) } catch {}
+  const api = gitApi(v), repo = repoOf(v, folder)
   const root = repo?.rootUri || folder.uri
   const inCommit = async p => { try { await repo.getObjectDetails(commit, p); return true } catch { return false } }
   let full = commit && await inCommit(path) ? path : ''
+  // A line in another repository starts with that repository's folder. It opens as it is checked out.
+  const other = !full && !how.elsewhere && reposOf(v).find(r => r.uri.path !== root.path && path.startsWith(r.name + '/'))
+  if (other) return openCited(v, other, {path:path.slice(other.name.length + 1), line}, undefined, {...how, elsewhere:true})
   if (!full) {
     // Answers shorten paths. Take the files that end the same way.
     const found = (await ws.findFiles(new v.RelativePattern(root, '**/' + path), '**/node_modules/**', 20)).map(u => u.path.slice(root.path.length + 1))
@@ -344,10 +378,6 @@ async function openCited(v, folder, {path, line}, commit, how = {}) {
   await ui.showTextDocument(doc, {selection:at, preview:true, preserveFocus:!!how.preview, ...(how.column && {viewColumn:how.column})})
 }
 
-function repoOf(v, folder) {
-  try { return v.extensions.getExtension('vscode.git').exports.getAPI(1).getRepository(folder.uri) } catch {}
-}
-
 // Links in PRism's own terminals only.
 const links = v => ({
   async provideTerminalLinks({line, terminal}) {
@@ -362,7 +392,7 @@ const links = v => ({
 })
 
 // A list to walk through, for an answer copied from any chat. Moving through it shows each line.
-const PARTS = /^\W*(In one line|Before you approve|The flow|Watch it run|Each changed function|Why it was done this way)\b/
+const PARTS = /^\W*(In one line|The product|Before you approve|Where it sits|The flow|Watch it run|Each changed function|Why it was done this way)\b/
 function stepsIn(text) {
   const parts = new Map(), full = new Map()
   let part = 'Cited lines', last
@@ -410,8 +440,10 @@ const move = (v, by) => {
 
 // Where the lines of a copied explanation are read: its repository, and the commits it names.
 async function copied(v, text) {
-  const {window: ui, workspace: ws} = v
-  const folder = ws.workspaceFolders.length > 1 ? await ui.showWorkspaceFolderPick({placeHolder:'Repository the explanation is about'}) : ws.workspaceFolders[0]
+  // The commit it names is in one repository only, so there is mostly nothing to ask.
+  const having = []
+  for (const r of reposOf(v)) { const repo = repoOf(v, r); if (repo && await headOf(repo, {text})) having.push(r) }
+  const folder = having.length === 1 ? having[0] : await chooseRepo(v, '', 'Which repository is the explanation about?')
   if (!folder) return
   const repo = repoOf(v, folder), commit = repo && await headOf(repo, {target:recent, text})
   // Lines from before the change are read at the base commit.

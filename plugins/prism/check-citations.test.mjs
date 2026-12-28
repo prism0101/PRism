@@ -34,10 +34,15 @@ test('citations are checked against the commit, not the working tree', () => {
     const [status, lines] = check(head, 'a.py:2 def get\na.py:99 def get\na.py:1 missing\nb.py:1 x\n../a.py:1 x\na.py 1\na.py:1-2 def\na.py:1\na.py:1 -e\n')
     assert.equal(status, 1)
     assert.deepEqual(lines, [
-      'WRONG  a.py:2  that text is on line 1 4', 'WRONG  a.py:99  that text is on line 1 4', 'WRONG  a.py:1  that text is not in the file',
+      'WRONG  a.py:2  that text is on line 1 4', 'WRONG  a.py:99  that text is on line 4 1', 'WRONG  a.py:1  that text is not in the file',
       'WRONG  b.py:1  no such file at this commit', 'WRONG  ../a.py:1  no such file at this commit', 'WRONG  a.py  write it as path:line, with one line number',
       'WRONG  a.py:1-2  write it as path:line, with one line number', 'WRONG  a.py:1  add text copied from that line', 'WRONG  a.py:1  that text is not in the file',
-      `0 of 9 citations match ${head.slice(0, 8)}`])
+      `0 of 9 citations match ${head.slice(0, 8)}`, 'Use the line numbers given above. Leave out what is not in the file. No second run is needed.'])
+    writeFileSync(join(cwd, 'a.py'), '\n\ndef get(id): pass\ndef other(): pass\ndef get(id): pass\n'); git('add', '.'); git('commit', '-qm', 'two')
+    const next = git('rev-parse', 'HEAD'), both = spawnSync('sh', [script, next, head], { cwd, input: 'a.py:3 def get\nbase a.py:1 def get\na.py:4 def get\nbase a.py:2 def get\nbase a.py:1\n', encoding: 'utf8' }).stdout.trim().split('\n')
+    assert.deepEqual(both, ['WRONG  a.py:4  that text is on line 3 5', 'WRONG  a.py:2  that text is on line 1 4', 'WRONG  a.py:1  add text copied from that line',
+      `2 of 5 citations match ${next.slice(0, 8)} and ${head.slice(0, 8)}`, 'Use the line numbers given above. Leave out what is not in the file. No second run is needed.'])
+    assert.match(check(next, 'base a.py:1 def get')[1][0], /give the base commit/)
     for (const commit of ['nope', '--help', '']) assert.equal(check(commit, 'a.py:1 def')[0], 2)
     assert.equal(check(head, '')[0], 2)
     assert.equal(git('ls-files', '--others'), '')
