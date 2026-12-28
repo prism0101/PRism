@@ -67,6 +67,14 @@ It opens only when you ask for it. The page has no network access.
 
 The line opens as it is in the pull request, even if you have not checked it out. If PRism cannot tell which commit that is, it opens your own copy and says so.
 
+## Look up what you do not know
+
+Right-click in the code and pick **PRism: Explain What Is on the Screen**. It lists the concepts there, such as a mutex or a presigned URL, and the language features, such as a Go interface or a Rust borrow. Pick one to read what it is, what it solves and what to look for. The last entry says how the language is structured.
+
+While you review, hovering shows the same cards: in files opened from a pull request, and in files that the explanation you opened last names. Elsewhere hovers stay quiet. If the explanation says why something matters in this change, the card says so too.
+
+The cards are written by hand and come with the extension, so they cost nothing and send nothing. There are cards for Go, Rust, Python, TypeScript, JavaScript, Java and C++. A card is found by the look of the line, so it can now and then be the wrong one.
+
 ## Keep a map of the repository
 
 Run **PRism: Keep a Map of This Repository** once. From then on, each explanation leaves short notes on what the product, its modules and functions are for, and later explanations build on them.
@@ -101,6 +109,6 @@ The editor shows candidate locations in one workspace folder. It cannot prove ru
 
 ## Your code stays with the tool you chose
 
-PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is three readable files, [extension.js](extension.js), [reader.js](reader.js) and [map.js](map.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
+PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is four readable files, [extension.js](extension.js), [reader.js](reader.js), [map.js](map.js) and [cards.js](cards.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
 
 This is an early preview. [Tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong. [Use PRism without VS Code](../plugins/prism/README.md) · [Build or test this extension](DEVELOPING.md)

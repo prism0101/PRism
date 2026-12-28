@@ -132,7 +132,8 @@ async function trace(v) {
   }
 }
 
-const { render } = require('./reader')
+const { render, knowing } = require('./reader')
+const cards = require('./cards')
 const map = require('./map')
 
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
@@ -393,7 +394,7 @@ const links = v => ({
 })
 
 // A list to walk through, for an answer copied from any chat. Moving through it shows each line.
-const PARTS = /^\W*(In one line|The product|Before you approve|Where it sits|The flow|Watch it run|Each changed function|Why it was done this way)\b/
+const PARTS = /^\W*(In one line|The product|Before you approve|Where it sits|The flow|Watch it run|Each changed function|Worth knowing|Why it was done this way)\b/
 function stepsIn(text) {
   const parts = new Map(), full = new Map()
   let part = 'Cited lines', last
@@ -417,6 +418,7 @@ function stepsIn(text) {
   return [...parts].sort(([a], [b]) => (b === 'The flow') - (a === 'The flow')).map(([name, list]) => [name, list.map(c => ({...c, path:full.get(c.path) || c.path}))])
 }
 
+let studied = '' // the explanation read last: its files get cards, with what it says about them
 let walk // the explanation being walked through: its steps, and which one is shown
 async function show(v, i, preview) {
   const now = walk, step = now?.steps[i]
@@ -461,6 +463,7 @@ async function read(v) {
   if (!stepsIn(text).some(([, list]) => list.length)) return ui.showInformationMessage(names.copy)
   const about = await copied(v, text)
   if (!about) return
+  studied = text
   const {html, cites, copies} = render(text, {commit:about.commit, nonce:require('node:crypto').randomBytes(16).toString('hex')})
   const panel = ui.createWebviewPanel('prism.read', 'PRism · ' + (/\S.{0,24}/.exec(recent)?.[0] || 'Explanation'), v.ViewColumn.Beside, {enableScripts:true, localResourceRoots:[], enableFindWidget:true, retainContextWhenHidden:true})
   panel.webview.onDidReceiveMessage(async message => {
@@ -481,6 +484,7 @@ async function steps(v) {
   if (parts.length && walk?.text !== text) {
     const about = await copied(v, text)
     if (!about) return
+    studied = text
     const does = c => c.row.replace(/`?[\w./@+-]*:\d+`?/, ' ').replace(/\(\s*\)/g, '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140)
     walk?.bar.dispose()
     const bar = ui.createStatusBarItem(v.StatusBarAlignment.Left)
@@ -534,7 +538,7 @@ const hasTracked = async (v, repo) => { try { await repoOf(v, repo).getObjectDet
 
 // From a line up to its function, its module and what the product is for.
 async function where(v, uri) {
-  const {window: ui, env} = v, editor = ui.activeTextEditor, doc = editor?.document
+  const {window: ui} = v, editor = ui.activeTextEditor, doc = editor?.document
   if (!ready(v)) return ui.showInformationMessage(names.trust)
   const at = doc && placeOf(v, doc.uri)
   if (!at) return ui.showInformationMessage('Open a file of a Git repository and put the cursor on a line.')
@@ -555,7 +559,10 @@ async function where(v, uri) {
   const ref = (() => { try { return /^[0-9a-f]{40}$/.exec(JSON.parse(doc.uri.query).ref)?.[0] } catch {} })()
   const place = at.file + ':' + (line + 1) + (last > line ? '-' + (last + 1) : '')
   const ask = 'Explain ' + place + (ref ? ' at commit ' + ref.slice(0, 12) : '') + (fn ? ' in the function ' + fn.name : '') + '. Say what the line does, why it is there, and what would break without it. Read only that function. Be brief, and do not judge the change.'
-  const panel = v.extensions.getExtension(CLAUDE)
+  await askAbout(v, ask)
+}
+async function askAbout(v, ask) {
+  const {window: ui, env} = v, panel = v.extensions.getExtension(CLAUDE)
   if (panel && plain(ask.replace(/[()]/g, ''))) { try { if (await env.openExternal(v.Uri.parse(env.uriScheme + '://' + CLAUDE + '/open?prompt=' + encodeURIComponent(ask)))) return } catch {} }
   await env.clipboard.writeText(ask)
   await ui.showInformationMessage('Question copied. Paste it into your AI chat.')
@@ -578,6 +585,54 @@ const hover = v => ({
   }
 })
 
+// --- Cards on concepts and language features
+
+// What the explanation says about this card in this change, if anything.
+const whyHere = (card, id) => knowing(studied).find(k => cards.named(k.name, id)?.title === card.title)?.why
+
+// Hovering shows a card only while reviewing: in a file as it is in a commit, or one that the explanation read last cites.
+const cardHover = v => ({
+  provideHover(doc, position) {
+    const at = studied && placeOf(v, doc.uri)
+    if (doc.uri.scheme === 'file') {
+      if (!at || !stepsIn(studied).some(([, list]) => list.some(c => c.path === at.file))) return
+    }
+    const found = cards.at(doc.lineAt(position.line).text, position.character, doc.languageId)
+    // The explanation may have a word on this very line, under a name that no card has.
+    const said = at && knowing(studied).find(k => ('/' + at.file).endsWith('/' + k.path) && k.line === position.line + 1), text = new v.MarkdownString()
+    const here = why => { text.appendMarkdown('\n\n**In this change** *(written by AI)*: '); text.appendText(why) }
+    if (!found && !said) return
+    if (!found) { text.appendMarkdown('**'); text.appendText(said.name.replace(/[`*]/g, '')); text.appendMarkdown('**'); here(said.why); return new v.Hover(text) }
+    const {title, what, solves, look} = found.card, why = whyHere(found.card, doc.languageId) || (said && !cards.named(said.name, doc.languageId) ? said.name.replace(/[`*]/g, '') + ': ' + said.why : '')
+    text.appendMarkdown('**' + title + '**\n\n'); text.appendText(what)
+    text.appendMarkdown('\n\n**Solves:** '); text.appendText(solves)
+    if (why) here(why)
+    else if (look) { text.appendMarkdown('\n\n**Look for:** '); text.appendText(look) }
+    return new v.Hover(text, new v.Range(position.line, found.start, position.line, found.start + found.length))
+  }
+})
+
+// Lists what is in the selection, or else on the screen. Nothing is sent anywhere unless the person asks why.
+async function onScreen(v) {
+  const {window: ui} = v, editor = ui.activeTextEditor, doc = editor?.document
+  if (!doc) return ui.showInformationMessage('Open a file first.')
+  const chosen = editor.selection && !editor.selection.isEmpty, spans = chosen ? [editor.selection] : editor.visibleRanges
+  const numbers = [...new Set(spans.flatMap(r => Array.from({length:Math.min(r.end.line, doc.lineCount - 1) - r.start.line + 1}, (_, i) => r.start.line + i)))]
+  const found = cards.inLines(numbers.map(n => doc.lineAt(n).text), doc.languageId).map(f => ({...f, line:numbers[f.line]})).sort((a, b) => a.line - b.line), lang = cards.language(doc.languageId)
+  if (!found.length && !lang) return ui.showInformationMessage('PRism has no card for what is ' + (chosen ? 'selected' : 'on the screen') + '.')
+  const picked = await ui.showQuickPick([
+    ...found.map(f => ({label:f.card.title, description:'line ' + (f.line + 1), detail:f.card.what, f})),
+    ...(lang ? [{label:'$(book) How ' + lang.name + ' is structured', detail:lang.shape}] : [])
+  ], {title:'PRism · What is ' + (chosen ? 'selected' : 'on the screen'), placeHolder:'Pick one to read its card', matchOnDetail:true})
+  if (!picked) return
+  if (!picked.f) return ui.showInformationMessage('How ' + lang.name + ' is structured', {modal:true, detail:lang.shape})
+  const {card, line} = picked.f, why = whyHere(card, doc.languageId), at = placeOf(v, doc.uri), range = doc.lineAt(line).range
+  editor.selection = new v.Selection(range.start, range.start); editor.revealRange(range)
+  const ASK = 'Ask why it is used here'
+  const answer = await ui.showInformationMessage(card.title, {modal:true, detail:[card.what, 'Solves: ' + card.solves, card.look && 'Look for: ' + card.look, why && 'In this change (written by AI): ' + why].filter(Boolean).join('\n\n')}, ...(at && !why && v.workspace.isTrusted ? [ASK] : []))
+  if (answer === ASK) await askAbout(v, 'In ' + at.file + ':' + (line + 1) + ', why is this used: ' + card.title + '? Say what it does here and what would go wrong without it. Read only that function. Be brief, and do not judge the change.')
+}
+
 exports.activate = context => {
   const vscode = require('vscode')
   const skill = require('node:path').join(context.extensionPath, 'skills', 'understand-pr', 'SKILL.md')
@@ -585,6 +640,7 @@ exports.activate = context => {
   context.subscriptions.push(vscode.commands.registerCommand('prism.page', node => page(vscode, node)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.map', () => keepMap(vscode)), vscode.commands.registerCommand('prism.where', () => where(vscode)))
   context.subscriptions.push(vscode.languages.registerHoverProvider([{scheme:'file'}, {scheme:'git'}], hover(vscode)))
+  context.subscriptions.push(vscode.commands.registerCommand('prism.cards', () => onScreen(vscode)), vscode.languages.registerHoverProvider(['file', 'git', 'review', 'pr'].map(scheme => ({scheme})), cardHover(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.read', () => read(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)), {dispose:() => walk?.bar.dispose()})
   context.subscriptions.push(vscode.commands.registerCommand('prism.next', () => move(vscode, 1)), vscode.commands.registerCommand('prism.previous', () => move(vscode, -1)))
@@ -599,6 +655,8 @@ exports.links = links
 exports.steps = steps
 exports.read = read
 exports.where = where
+exports.onScreen = onScreen
+exports.cardHover = cardHover
 exports.hover = hover
 exports.keepMap = keepMap
 exports.move = move

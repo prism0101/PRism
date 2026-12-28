@@ -1,7 +1,9 @@
 // Turns a copied explanation into a page to read beside the code. The text comes from an AI model
 // that read somebody's change, so all of it is escaped, and the page can only send back numbers.
 
-const PARTS = /^\W*(In one line|The product|Before you approve|Where it sits|The flow|Watch it run|Each changed function|Why it was done this way)\b/
+const { named, languageOf } = require('./cards')
+
+const PARTS = /^\W*(In one line|The product|Before you approve|Where it sits|The flow|Watch it run|Each changed function|Worth knowing|Why it was done this way)\b/
 const LABELS = { fix: ['🔴', 'Fix'], ask: ['🟡', 'Ask'], note: ['🔵', 'Note'] }
 const escape = text => text.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const plainText = text => text.replace(/\[([^\]]*)\]\([^()\s]*\)/g, '$1').replace(/\*\*|`/g, '').replace(/\s*\n\s*/g, ' ').trim()
@@ -22,6 +24,15 @@ function partsOf(text) {
     now.lines.push(line)
   }
   return [...parts, now].map(p => ({ name: p.name, text: p.lines.join('\n').trim() })).filter(p => p.text)
+}
+
+// What the answer says about concepts and language features in this change: `- **Name** (src/a.go:12): why it matters`.
+function knowing(text) {
+  return entries(partsOf(text).find(p => p.name === 'Worth knowing')?.text || '', /^(?:[-*] )?\*\*/).list.flatMap(entry => {
+    const m = /^(?:[-*] )?\*\*`?(.+?)`?[:.]?\*\*\s*([\s\S]*)$/.exec(entry), [, path, line] = /([\w./@+-]+\.[A-Za-z]\w*)(?::|#L)(\d+)/.exec(m?.[2]) || []
+    // The place comes first, then the reason.
+    return m ? [{ name: m[1], rest: m[2], path, line: +line || undefined, why: plainText(m[2]).replace(/^[(\s]*[\w./@+-]+:\d+(?: at base)?[)\s]*/, '').replace(/^[\s:–—-]+/, '') }] : []
+  })
 }
 
 // Splits at lines that start an entry, and keeps what comes before the first.
@@ -178,6 +189,14 @@ function render(text, { commit = '', nonce = '' } = {}) {
         return more.join('').trim() ? `<details><summary>${inline(first)}</summary>${blocks(more.join('\n').replace(bold ? /^$/ : /^ {2}/gm, ''))}</details>` : `<div class="line">${inline(first)}</div>`
       }).join('') + '</section>'
     },
+    'Worth knowing': t => {
+      const list = knowing('## Worth knowing\n' + t)
+      if (!list.length) return `<section><h2>Worth knowing</h2>${blocks(t)}</section>`
+      return `<section><h2>Worth knowing</h2>` + list.map(k => {
+        const c = named(k.name, languageOf(k.path || last))
+        return `<details><summary><b>${escape(k.name)}</b></summary>${blocks(k.rest.replace(/^[\s:–—-]+/, ''))}` + (c ? `<div class="aside"><p>${escape(c.what)}</p><p><b>Solves:</b> ${escape(c.solves)}</p>${c.look ? `<p><b>Look for:</b> ${escape(c.look)}</p>` : ''}</div>` : '') + '</details>'
+      }).join('') + '</section>'
+    },
     end: t => {
       const { before, list } = entries(t, /^\W*[A-C][.)]\W/)
       const ask = list.map(q => { const [first, ...rest] = q.split('\n\n'), letter = /[A-C]/.exec(first)[0], said = plainText(first).replace(/^\W*[A-C][.)]\W*/, ''); return [`<li>${button(letter, said)} ${escape(said)}</li>`, rest.join('\n\n')] })
@@ -235,4 +254,4 @@ else if(b.dataset.copy){api.postMessage({copy:+b.dataset.copy});const was=b.text
 document.addEventListener('change',e=>{const i=e.target.dataset.check;if(i===undefined)return;checked[e.target.checked?'add':'delete'](i);api.setState([...checked]);show()})
 show()`
 
-module.exports = { render, partsOf }
+module.exports = { render, partsOf, knowing }
