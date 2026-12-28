@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /$
 Allow: /sitemap.xml$
+Allow: /pull-request-review.html$
 Disallow: /
 
 Sitemap: https://prism.deepak.live/sitemap.xml
