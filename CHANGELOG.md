@@ -4,6 +4,7 @@
 
 ### Added
 
+- The extension's README has a first review step by step, one table of all commands, and pictures of the walk-through, the cards, the map and tracing.
 - With Claude Code in the terminal, there is no need to copy an explanation: PRism offers to open it when it is done. **Show beside the code** now says how many points there are and opens the first one. From extension 0.10.0.
 - **PRism: Show Points Beside the Code** puts each point of an explanation under its line, in files and in diffs, also those of the GitHub Pull Requests extension. Only you see them, and PRism cannot post them. From extension 0.9.0.
 - **PRism: Draw a Graph of a Change** shows which function calls which around a change: what is new, changed or removed, its callers, what it calls, its addresses, its tests, and the other open repositories that use an address. A second tab shows the modules of the whole repository. It is read from Git without an AI, and says which links are sure and which match by name only. From extension 0.8.0.
