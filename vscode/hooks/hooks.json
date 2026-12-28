@@ -1,0 +1,17 @@
+{
+  "description": "Hands a finished explanation to PRism in the editor, so that it need not be copied. Does nothing unless PRism opened the terminal.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "timeout": 10,
+            "command": "if [ -n \"$PRISM_ANSWER\" ]; then umask 077; cat > \"$PRISM_ANSWER.part\" && mv -f \"$PRISM_ANSWER.part\" \"$PRISM_ANSWER\"; fi; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}
