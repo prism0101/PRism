@@ -1,2 +1,4 @@
+# The same line endings everywhere: a shell script with Windows line endings does not run in WSL.
+* text=auto eol=lf
 # Sample diffs and reports contain blank context lines, which end in a space.
 examples/** -whitespace

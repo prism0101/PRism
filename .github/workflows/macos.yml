@@ -1,0 +1,24 @@
+name: Test on a real Mac
+
+# Started by hand. GitHub has often had no Mac free for this repository ("capacity constraints"), and a check that
+# waits for one marked every run as failed. test.yml runs the same scripts with the shell of macOS on each change.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: Install on macOS
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs cli/install.test.mjs
+      - run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js vscode/graph.test.js

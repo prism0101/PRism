@@ -96,9 +96,26 @@ jobs:
         run: docker run --rm --network none --volume "$PWD/examples:/examples:ro" prism0101/prism /examples/payment-client | grep 'Changes recommended'
       - if: failure()
         run: docker compose logs
-  macos:
-    name: Install on macOS
-    runs-on: macos-latest
+  windows:
+    name: Scripts and extension on Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # Git for Windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs
+      - run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js vscode/graph.test.js
+  # GitHub often has no Mac to give (see macos.yml), so this uses what differs there: Bash 3.2 as sh, and awk from BSD.
+  mac-shell:
+    name: Scripts with the shell of macOS
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,4 +124,17 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Build Bash 3.2
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q original-awk bison >/dev/null
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz -o bash.tar.gz || curl -sSfL --retry 3 https://ftpmirror.gnu.org/bash/bash-3.2.57.tar.gz -o bash.tar.gz
+          echo '3fa9daf85ebf35068f090ce51283ddeeb3c75eb5bc70b1a4a7cb05868bfe06a4  bash.tar.gz' | sha256sum -c
+          tar xf bash.tar.gz && cd bash-3.2.57
+          export CC='gcc -std=gnu89 -w -O1' CC_FOR_BUILD='gcc -std=gnu89 -w -O1' CFLAGS='' # code from before current C rules
+          { ./configure --without-bash-malloc && make; } >build.log 2>&1 || { tail -n 30 build.log; exit 1; }
+          mkdir ../mac && cp bash ../mac/sh && cp bash ../mac/bash && ln -s "$(command -v original-awk)" ../mac/awk
+          echo "$RUNNER_TEMP/mac" >> "$GITHUB_PATH"
+      - run: sh --version | grep 'version 3.2' && awk --version
+        shell: bash
       - run: node --test plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs cli/install.test.mjs
