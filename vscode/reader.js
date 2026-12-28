@@ -35,6 +35,8 @@ function knowing(text) {
   })
 }
 
+// A point is numbered. The lines on promises and tests end the last one.
+const POINTS = /^(?:\d+[.)]\s|(?:- )?(?:\*\*)?`?(?:Promises|Tests)\b)/
 // Splits at lines that start an entry, and keeps what comes before the first.
 function entries(text, starts) {
   const before = [], list = []
@@ -45,6 +47,44 @@ function entries(text, starts) {
     else (list.at(-1) || before).push(line)
   }
   return { before: before.join('\n').trim(), list: list.map(l => l.join('\n').trim()) }
+}
+
+// What the explanation says about certain lines: its points, and what each changed function is for.
+function remarks(text) {
+  const parts = partsOf(text), list = [], full = new Map()
+  const CITE = /\[([^\]\n]*)\]\(([^()\s#]+)#L(\d+)[^()\s]*\)|(?<![\w/.:@\\-])((?:[\w.@+-]+\/)*[\w@+-][\w.@+-]*\.[A-Za-z]\w*):(\d+)/g
+  for (const m of text.matchAll(CITE)) { const p = m[2] || m[4], name = p.split('/').pop(); if (p !== name) full.set(name, full.has(name) && full.get(name) !== p ? '' : p) }
+  const places = s => {
+    const found = []
+    for (const m of s.matchAll(CITE)) {
+      const p = m[2] || m[4], path = p.includes('/') ? p : full.get(p) || p, end = s.slice(m.index + m[0].length)
+      if (path.split('/').includes('..')) continue
+      // A line of today's main branch is not a line of this change.
+      if (/^`?\s*(?:on|at|in) (?:main|master)\b/.test(end) || /\bon main\b[^.]{0,60}$/i.test(s.slice(Math.max(0, m.index - 80), m.index))) continue
+      if (!found.some(o => o.path === path) && found.length < 3) found.push({ path, line: +(m[3] || m[5]), old: / at base\b/.test(m[1] || '') || /^`?\s*(?:at base|\(base\))/.test(end), first: !found.length })
+    }
+    return found
+  }
+  let point = 0
+  for (const entry of entries(parts.find(p => p.name === 'Before you approve')?.text || '', POINTS).list) {
+    if (!/^\d/.test(entry)) continue
+    const { kind, shown } = labelled(entry.replace(/^\d+[.)]\s+/, '')), [, title, more] = /^\*\*([\s\S]+?)\*\*\s*([\s\S]*)$/.exec(shown) || [, '', shown]
+    list.push({ point: ++point, kind, title: title.replace(/\s+/g, ' '), body: more.replace(/^ {3}/gm, ''), places: places(entry), copy: plainText(shown) })
+  }
+  const functions = parts.find(p => p.name === 'Each changed function')?.text || ''
+  for (const row of functions.split('\n')) {
+    // `**name** (src/a.js:12): what it is for`, with the place right behind the name.
+    const m = /^(?:[-*] )?(?:#+ )?(?:\*\*`?([\w$.*]+)[^*]*\*\*|`([\w$.]+)(?:\([^`]*\))?`)(.*)$/.exec(row), [at] = m ? places(row) : []
+    const [, said] = (at && /^[\s`(:,–—-]*(?:\[[^\]]*\]\([^()\s]+\)|[\w./@+-]+:\d+)`?\)?[\s.,:;–—-]*(.*)$/.exec(m[3])) || []
+    if (said?.length > 8) list.push({ name: m[1] || m[2], kind: '', title: '', body: said, places: [{ ...at, first: true }] })
+  }
+  return list.filter(r => r.places.length)
+}
+
+// Takes the label off a point: `🔴 **Fix: words**` keeps its bold, `**Fix:** words` has none left.
+function labelled(body) {
+  const kind = Object.keys(LABELS).find(k => new RegExp('^\\W*' + LABELS[k][1] + '\\b[:.]', 'iu').test(body)) || ''
+  return { kind, shown: kind ? body.replace(new RegExp('^[^\\p{L}*]*(\\*\\*)?[^\\p{L}*]*' + LABELS[kind][1] + '[:.]?(\\*\\*)?[:.]?\\s*', 'iu'), (_, opened, closed) => opened && !closed ? '**' : '') : body }
 }
 
 function render(text, { commit = '', nonce = '' } = {}) {
@@ -163,12 +203,10 @@ function render(text, { commit = '', nonce = '' } = {}) {
   const cards = {
     'In one line': t => `<header>${blocks(t)}</header>`,
     'Before you approve': t => {
-      const { before, list } = entries(t, /^(?:\d+[.)]\s|- (?:\*\*)?`?(?:Promises|Tests)\b)/)
+      const { before, list } = entries(t, POINTS)
       return `<section><h2>${merged ? 'Check or fix next' : 'Before you approve'} <span id="progress"></span></h2>${before ? `<div class="hint">${blocks(before)}</div>` : ''}` + list.map(entry => {
         if (!/^\d/.test(entry)) return `<div class="aside">${blocks(entry.replace(/^- /, ''))}</div>`
-        const body = entry.replace(/^\d+[.)]\s+/, ''), kind = Object.keys(LABELS).find(k => new RegExp('^\\W*' + LABELS[k][1] + '\\b[:.]', 'iu').test(body)) || ''
-        // `🔴 **Fix: words**` keeps its bold, `**Fix:** words` has none left.
-        const shown = kind ? body.replace(new RegExp('^[^\\p{L}*]*(\\*\\*)?[^\\p{L}*]*' + LABELS[kind][1] + '[:.]?(\\*\\*)?[:.]?\\s*', 'iu'), (_, opened, closed) => opened && !closed ? '**' : '') : body
+        const { kind, shown } = labelled(entry.replace(/^\d+[.)]\s+/, ''))
         const from = cites.length, [, title, more] = /^(\*\*[\s\S]+?\*\*)\s*([\s\S]*)$/.exec(shown) || [, '', shown], n = points++
         const html = (title ? `<h3>${inline(title.replace(/\n\s*/g, ' '))}</h3>` : '') + blocks(more.replace(/^ {3}/gm, ''))
         return `<article class="${kind}" data-point="${n}">${kind ? `<span class="label">${LABELS[kind].join(' ')}</span>` : ''}${html}<div class="acts">` +
@@ -207,7 +245,7 @@ function render(text, { commit = '', nonce = '' } = {}) {
   const body = parts.map(p => (cards[p.name] || (t => p.name ? `<section><h2>${p.name}</h2>${blocks(t)}</section>` : `<div class="hint">${blocks(t)}</div>`))(p.text)).join('')
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'">
 <meta name="viewport" content="width=device-width"><title>PRism</title><style nonce="${nonce}">${STYLE}</style></head><body>
-<div class="badges">${merged ? '<span>Merged</span>' : ''}${points ? `<span>${points} ${points === 1 ? 'point' : 'points'}</span>` : ''}${commit ? `<span title="The commit that lines open at">${escape(commit.slice(0, 7))}</span><button class="act main" data-graph="1">See it as a graph</button>` : ''}</div>
+<div class="badges">${merged ? '<span>Merged</span>' : ''}${points ? `<span>${points} ${points === 1 ? 'point' : 'points'}</span>` : ''}${commit ? `<span title="The commit that lines open at">${escape(commit.slice(0, 7))}</span><button class="act main" data-graph="1">See it as a graph</button><button class="act" data-beside="1">Show beside the code</button>` : ''}</div>
 ${body}<script nonce="${nonce}">${SCRIPT}</script></body></html>`
   return { html, cites, copies }
 }
@@ -251,8 +289,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(b.id==='all'){const all=[...document.querySelectorAll('details')],open=all.some(d=>!d.open);all.forEach(d=>d.open=open);b.textContent=open?'Close all':'Open all'}
 else if(b.dataset.open)api.postMessage({open:+b.dataset.open})
 else if(b.dataset.graph)api.postMessage({graph:1})
+else if(b.dataset.beside)api.postMessage({beside:1})
 else if(b.dataset.copy){api.postMessage({copy:+b.dataset.copy});const was=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=was,1200)}})
 document.addEventListener('change',e=>{const i=e.target.dataset.check;if(i===undefined)return;checked[e.target.checked?'add':'delete'](i);api.setState([...checked]);show()})
 show()`
 
-module.exports = { render, partsOf, knowing }
+module.exports = { render, partsOf, knowing, remarks }
