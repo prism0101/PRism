@@ -131,7 +131,8 @@ jobs:
           curl -sSfL --retry 3 https://ftp.gnu.org/gnu/bash/bash-3.2.57.tar.gz -o bash.tar.gz || curl -sSfL --retry 3 https://ftpmirror.gnu.org/bash/bash-3.2.57.tar.gz -o bash.tar.gz
           echo '3fa9daf85ebf35068f090ce51283ddeeb3c75eb5bc70b1a4a7cb05868bfe06a4  bash.tar.gz' | sha256sum -c
           tar xf bash.tar.gz && cd bash-3.2.57
-          { CFLAGS='-w -std=gnu89 -O1' ./configure --without-bash-malloc && make; } >build.log 2>&1 || { tail -n 30 build.log; exit 1; }
+          export CC='gcc -std=gnu89 -w -O1' CC_FOR_BUILD='gcc -std=gnu89 -w -O1' CFLAGS='' # code from before current C rules
+          { ./configure --without-bash-malloc && make; } >build.log 2>&1 || { tail -n 30 build.log; exit 1; }
           mkdir ../mac && cp bash ../mac/sh && cp bash ../mac/bash && ln -s "$(command -v original-awk)" ../mac/awk
           echo "$RUNNER_TEMP/mac" >> "$GITHUB_PATH"
       - run: sh --version | grep 'version 3.2' && awk --version
