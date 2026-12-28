@@ -208,9 +208,12 @@ function listedTarget(node) {
   return typeof target === 'string' && plain(target) ? target : ''
 }
 
+// Cursor, now also called Grok Build, kept this scheme when it was renamed. Its chat does not load the skill of an extension, so it is told where the file is.
+const inCursor = v => v.env?.uriScheme === 'cursor'
 function toolsFor(v) {
   return [...(v.extensions?.getExtension(CLAUDE) ? [{label:'Claude Code panel', panel:true, description:'Fills in the request. You press Enter, and allow it to read the PRism skill file'}] : []),
-    {label:'Copilot chat', description:"VS Code's own chat, with Copilot or a model you added"},
+    inCursor(v) ? {label:'Cursor chat', description:'Fills in the request. You press Enter, and allow it to read the PRism skill file'}
+      : {label:'Copilot chat', description:"VS Code's own chat, with Copilot or a model you added"},
     ...TERMINAL.map(([label, run]) => ({label, run, description:'Must be installed'})), {label:'Copy the prompt', copy:true, description:'Full instructions for any chat'}]
 }
 
@@ -287,7 +290,7 @@ async function explain(v, node, memory, skill, folder) {
   }
   if (!place.copy && !place.panel) {
     // Not a documented command. If a version drops it, the prompt is copied instead.
-    try { return await commands.executeCommand('workbench.action.chat.open', {query:'/understand-pr ' + target + '.' + where + ' ' + PANEL}) } catch {}
+    try { return await commands.executeCommand('workbench.action.chat.open', {query:inCursor(v) ? ask + where + ' ' + PANEL + orFile : '/understand-pr ' + target + '.' + where + ' ' + PANEL}) } catch {}
   }
   await v.env.clipboard.writeText(fullPrompt(ask + where, what + (where && '.' + where), skill))
   await ui.showInformationMessage('Prompt copied. Paste it into a chat that can read this repository.')

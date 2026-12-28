@@ -1,0 +1,46 @@
+# Publishes the VS Code extension to Open VSX, where Cursor, Devin Desktop (Windsurf) and VSCodium get extensions.
+# A maintainer starts it by hand from the Actions tab. It publishes the version in vscode/package.json.
+# It uses the repository secret OVSX_PAT if there is one, and otherwise trusted publishing: see "Open VSX" in CONTRIBUTING.md.
+name: Publish to Open VSX
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-open-vsx
+
+jobs:
+  publish:
+    if: github.repository == 'prism0101/PRism' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # proves to Open VSX which workflow is asking
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test vscode/extension.test.js vscode/reader.test.js vscode/map.test.js vscode/cards.test.js vscode/graph.test.js vscode/remarks.test.js vscode/answers.test.js plugins/prism/check-citations.test.mjs plugins/prism/check-change.test.mjs plugins/prism/read-change.test.mjs plugins/prism/map.test.mjs
+      - run: node vscode/package.mjs
+      - name: Publish
+        working-directory: vscode
+        env:
+          TOKEN: ${{ secrets.OVSX_PAT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then
+            npx --yes ovsx@1.5.0 publish prism-pr.vsix --trusted-publishing
+            exit
+          fi
+          export OVSX_PAT=$TOKEN
+          # The first time, the namespace does not exist yet.
+          status=$(curl --silent --show-error --retry 3 --output /dev/null --write-out '%{http_code}' https://open-vsx.org/api/prism0101)
+          if [ "$status" = 404 ]; then npx --yes ovsx@1.5.0 create-namespace prism0101; fi
+          npx --yes ovsx@1.5.0 publish prism-pr.vsix

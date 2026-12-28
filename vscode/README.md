@@ -68,6 +68,7 @@ We ran Flask 3.1.0 to check, and it does. Answers are written by an AI model and
 | Claude Code panel | Fills in the request. You press Enter |
 | Claude Code in the terminal | Starts right away with PRism's instructions loaded |
 | Copilot chat | Opens VS Code's own chat with `/understand-pr` |
+| Cursor chat | Listed in Cursor (now Grok Build) instead of Copilot chat. Fills in the request. You press Enter |
 | Codex, Gemini CLI, Copilot CLI, OpenCode | Opens a terminal and starts the tool |
 | Any other chat | Copies the full instructions for you to paste |
 
