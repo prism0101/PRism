@@ -3,7 +3,7 @@
   "displayName": "PRism · Understand a pull request",
   "description": "Understand a pull request before you approve it. Type its number and follow the change step by step, in Claude Code, Copilot, Codex or Gemini.",
   "publisher": "prism0101",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "preview": true,
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -58,6 +58,25 @@
       {
         "command": "prism.where",
         "title": "PRism: Show Where This Line Belongs"
+      },
+      {
+        "command": "prism.beside",
+        "title": "PRism: Show Points Beside the Code"
+      },
+      {
+        "command": "prism.beside.hide",
+        "title": "PRism: Hide Points Beside the Code",
+        "enablement": "prism.beside"
+      },
+      {
+        "command": "prism.beside.copy",
+        "title": "Copy as Comment",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "prism.beside.done",
+        "title": "Checked, Hide This Point",
+        "icon": "$(check)"
       },
       {
         "command": "prism.graph",
@@ -151,6 +170,28 @@
           "command": "prism.next",
           "when": "prism.walking",
           "group": "navigation@-1"
+        }
+      ],
+      "comments/commentThread/title": [
+        {
+          "command": "prism.beside.copy",
+          "when": "commentController == prism && commentThread == point",
+          "group": "navigation@1"
+        },
+        {
+          "command": "prism.beside.done",
+          "when": "commentController == prism && commentThread == point",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "prism.beside.copy",
+          "when": "false"
+        },
+        {
+          "command": "prism.beside.done",
+          "when": "false"
         }
       ]
     },

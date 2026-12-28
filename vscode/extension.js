@@ -133,7 +133,7 @@ async function trace(v) {
 }
 
 const { render, knowing } = require('./reader')
-const cards = require('./cards'), graph = require('./graph'), graphView = require('./graphview')
+const cards = require('./cards'), graph = require('./graph'), graphView = require('./graphview'), beside = require('./remarks')
 const map = require('./map')
 
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
@@ -471,9 +471,31 @@ async function read(v) {
     const cited = listed(cites, message?.open), copy = listed(copies, message?.copy)
     if (cited) await openCited(v, about.folder, cited, cited.now ? about.main : cited.old ? about.base : about.commit, {column:panel.viewColumn === v.ViewColumn.One ? v.ViewColumn.Two : v.ViewColumn.One})
     else if (copy) await v.env.clipboard.writeText(copy)
+    else if (message?.beside === 1) await showBeside(v, text, about, true)
     else if (message?.graph === 1) await seeGraph(v, {folder:about.folder, head:about.commit})
   })
   panel.webview.html = html
+  await showBeside(v, text, about)
+}
+
+// Puts the points of an explanation beside the lines they are about, in files and in diffs, for this window only.
+async function showBeside(v, text, about, say) {
+  if (!v.comments || !about.commit) return say && v.window.showInformationMessage('PRism does not know which commit this explanation is about, so it cannot place its points.')
+  if (beside.current()?.text === text && !say) return
+  const repo = repoOf(v, about.folder), root = repo?.rootUri.fsPath, program = gitApi(v)?.git?.path, files = new Map()
+  const content = (ref, path) => { const k = ref + ':' + path; if (!files.has(k)) files.set(k, graph.git(root, ['cat-file', 'blob', k], {program, limit:2e6}).then(b => b.toString(), () => undefined)); return files.get(k) }
+  const count = beside.start(v, text, about, content)
+  await v.commands.executeCommand('setContext', 'prism.beside', !!count)
+  if (say) await v.window.showInformationMessage(count ? 'Points now show beside the code, in the changed files and in their diffs. Only you see them.' : 'This explanation has no points that name a line.')
+}
+async function besideCommand(v) {
+  if (!ready(v)) return v.window.showInformationMessage(names.trust)
+  const copy = await v.env.clipboard.readText(), text = stepsIn(copy).some(([, list]) => list.length) ? copy : studied
+  if (!text) return v.window.showInformationMessage(names.copy)
+  const about = await copied(v, text)
+  if (!about) return
+  studied = text
+  await showBeside(v, text, about, true)
 }
 
 async function steps(v) {
@@ -703,6 +725,12 @@ exports.activate = context => {
   context.subscriptions.push(vscode.commands.registerCommand('prism.map', () => keepMap(vscode)), vscode.commands.registerCommand('prism.where', () => where(vscode)))
   context.subscriptions.push(vscode.languages.registerHoverProvider([{scheme:'file'}, {scheme:'git'}], hover(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.cards', () => onScreen(vscode)), vscode.languages.registerHoverProvider(['file', 'git', 'review', 'pr'].map(scheme => ({scheme})), cardHover(vscode)))
+  const command = (id, run) => context.subscriptions.push(vscode.commands.registerCommand(id, run))
+  command('prism.beside', () => besideCommand(vscode))
+  command('prism.beside.hide', () => { beside.stop(); return vscode.commands.executeCommand('setContext', 'prism.beside', false) })
+  command('prism.beside.done', thread => beside.hide(thread))
+  command('prism.beside.copy', async thread => { if (thread?.remark?.copy) { await vscode.env.clipboard.writeText(thread.remark.copy); vscode.window.setStatusBarMessage('PRism: copied, to paste as your own comment', 4000) } })
+  context.subscriptions.push({dispose:beside.stop})
   context.subscriptions.push(vscode.commands.registerCommand('prism.graph', () => seeGraph(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.read', () => read(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.steps', () => steps(vscode)), {dispose:() => walk?.bar.dispose()})
@@ -718,6 +746,7 @@ exports.links = links
 exports.steps = steps
 exports.read = read
 exports.where = where
+exports.besideCommand = besideCommand
 exports.seeGraph = seeGraph
 exports.onScreen = onScreen
 exports.cardHover = cardHover

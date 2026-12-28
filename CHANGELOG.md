@@ -4,6 +4,7 @@
 
 ### Added
 
+- **PRism: Show Points Beside the Code** puts each point of an explanation under its line, in files and in diffs, also those of the GitHub Pull Requests extension. Only you see them, and PRism cannot post them. From extension 0.9.0.
 - **PRism: Draw a Graph of a Change** shows which function calls which around a change: what is new, changed or removed, its callers, what it calls, its addresses, its tests, and the other open repositories that use an address. A second tab shows the modules of the whole repository. It is read from Git without an AI, and says which links are sure and which match by name only. From extension 0.8.0.
 - For several repositories, the script shows the functions that use what changed and who uses their result, and lists the tests that call a changed address.
 - Cards on 26 concepts, such as a mutex, and on language features of Go, Rust, Python, TypeScript, JavaScript, Java and C++: what it is, what it solves and what to look for. **PRism: Explain What Is on the Screen** lists them, and hovering shows them in files under review. Explanations have a short part **Worth knowing** that says why one matters in this change. From extension 0.7.0.

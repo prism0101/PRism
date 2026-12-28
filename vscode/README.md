@@ -67,6 +67,17 @@ It opens only when you ask for it. The page has no network access.
 
 The line opens as it is in the pull request, even if you have not checked it out. If PRism cannot tell which commit that is, it opens your own copy and says so.
 
+## See the points where you review
+
+Copy an answer and run **PRism: Show Points Beside the Code**, or open it in the reading view, which does the same. Each point then sits under its line, in your files and in diffs, also those of the GitHub Pull Requests extension.
+
+- **Copy as Comment** gives you the text, to paste as your own review comment.
+- **Checked** hides a point you are done with. VS Code's **Comments** list shows them all.
+- What each changed function is for is folded, behind a small sign beside its line.
+- **PRism: Hide Points Beside the Code** takes them away.
+
+Only you see them. PRism cannot post to GitHub or GitLab.
+
 ## See the change as a graph
 
 Run **PRism: Draw a Graph of a Change** and type a number or pick the current branch. Or click **See it as a graph** in the reading view.
@@ -120,6 +131,6 @@ The editor shows candidate locations in one workspace folder. It cannot prove ru
 
 ## Your code stays with the tool you chose
 
-PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is six readable files, [extension.js](extension.js), [reader.js](reader.js), [map.js](map.js), [cards.js](cards.js), [graph.js](graph.js) and [graphview.js](graphview.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
+PRism sends nothing to the internet itself. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is seven readable files, [extension.js](extension.js), [reader.js](reader.js), [map.js](map.js), [cards.js](cards.js), [graph.js](graph.js), [graphview.js](graphview.js) and [remarks.js](remarks.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
 
 This is an early preview. [Tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong. [Use PRism without VS Code](../plugins/prism/README.md) · [Build or test this extension](DEVELOPING.md)
