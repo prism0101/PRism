@@ -8,7 +8,21 @@ Type a PR number. Get the path a request takes through the change, what each cha
 
 [PRism on GitHub](https://github.com/prism0101/PRism) · [Interactive demo](https://prism.deepak.live/) · [Review a payment retry](https://prism.deepak.live/pull-request-review.html)
 
-## Your first review
+## Review a change, one decision at a time
+
+Run **PRism: Review a Pull Request** and type a number. Instead of a list of files, you get a few stops, in an order that makes the next one easy.
+
+![One stop of a review: why the code changed, one question to decide, and below it the edit that decides it](https://raw.githubusercontent.com/prism0101/PRism/main/docs/assets/vscode-review.png)
+
+- **Each stop has one question** and, right below it, the code that decides it. Press `Enter` if it is fine, or `A` to ask the author.
+- **An edit that repeats is shown once.** The others are folded, with any name that differs.
+- **Nothing is skipped silently.** A script counts the edits in Git and checks that each one is in a stop. What the AI leaves out gets a stop of its own.
+- **At the end,** your questions are ready to copy into your review. PRism posts nothing.
+- **Close it when you like.** Your answers are kept, and the same change does not use your AI tool twice.
+
+It works with Claude Code, with Copilot, or without an AI: then the stops are the folders, with no questions. The AI writes the questions and can miss one, so read the code and not only the words. We have tried it on four public changes, but only by ourselves. [Why it works this way](https://github.com/prism0101/PRism/blob/main/docs/decisions/0013-review-by-idea.md).
+
+## Your first explanation
 
 1. **Open a clone** of any repository in VS Code.
 2. **Press `Ctrl+Shift+P`** (`Cmd+Shift+P` on a Mac) and run **PRism: Explain a Pull Request**.
@@ -25,11 +39,12 @@ No PRism account, no extra API key, nothing else to install.
 
 ## All commands
 
-Press `Ctrl+Shift+P` and type **PRism**. Only an explanation, or a question you choose to ask, uses your AI tool.
+Press `Ctrl+Shift+P` and type **PRism**. Only a review, an explanation, or a question you choose to ask uses your AI tool.
 
 | Command | Use it to |
 | --- | --- |
-| [**Explain a Pull Request**](#use-the-ai-tool-you-have) | Start here: get the explanation in your AI tool |
+| [**Review a Pull Request**](#review-a-change-one-decision-at-a-time) | Start here: go through the whole change, one decision at a time |
+| [**Explain a Pull Request**](#use-the-ai-tool-you-have) | Get a full explanation in your AI tool |
 | [**Read a Copied Explanation**](#read-it-as-a-page-beside-the-code) | See the answer as a page, with buttons that open the code |
 | [**Walk Through a Copied Explanation**](#jump-from-a-step-to-its-code) | Go through the cited lines one by one |
 | [**Show Points Beside the Code**](#see-the-points-where-you-review) | Put each point under its line, also in diffs. **Hide Points Beside the Code** removes them |
@@ -175,6 +190,6 @@ The editor shows candidate locations in one workspace folder. It cannot prove ru
 
 ## Your code stays with the tool you chose
 
-PRism sends nothing to the internet itself. Claude Code hands a finished explanation to PRism through one private file on your computer, which is deleted once read, and only in a terminal that PRism opened. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is eight readable files, [extension.js](extension.js), [reader.js](reader.js), [map.js](map.js), [cards.js](cards.js), [graph.js](graph.js), [graphview.js](graphview.js), [remarks.js](remarks.js) and [answers.js](answers.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
+PRism sends nothing to the internet itself. For a review, it gives the changed code, the commit messages and the names of callers to Claude Code or Copilot, whichever you pick, and keeps the resulting stops and your answers in VS Code's storage on your computer. Claude Code gets no tools for this, so text in a change cannot make it do anything. **No AI** sends nothing. Claude Code hands a finished explanation to PRism through one private file on your computer, which is deleted once read, and only in a terminal that PRism opened. The AI tool you pick reads the code under its own data policy, so use one your team allows. The extension is eleven readable files, [extension.js](extension.js), [reader.js](reader.js), [map.js](map.js), [cards.js](cards.js), [graph.js](graph.js), [graphview.js](graphview.js), [remarks.js](remarks.js), [answers.js](answers.js), [edits.js](edits.js), [plan.js](plan.js) and [reviewview.js](reviewview.js), plus [the instructions](../plugins/prism/skills/understand-pr/SKILL.md).
 
 This is an early preview. [Tell us](https://github.com/prism0101/PRism/issues) the first step it gets wrong. [Use PRism without VS Code](../plugins/prism/README.md) · [Build or test this extension](DEVELOPING.md)

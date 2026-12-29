@@ -134,6 +134,7 @@ async function trace(v) {
 
 const { render, knowing } = require('./reader')
 const cards = require('./cards'), graph = require('./graph'), graphView = require('./graphview'), beside = require('./remarks'), answers = require('./answers')
+const { editsOf, NUMBERING } = require('./edits'), planner = require('./plan'), reviewView = require('./reviewview')
 const map = require('./map')
 
 // Explains a pull request in the AI tool the reader picks. PRism itself reads and sends nothing.
@@ -648,6 +649,99 @@ async function rangeOf(root, wanted, program) {
   } catch { return {head} }
 }
 
+// The newest commit of a change by its number or link, after fetching it. A branch or commit is taken as it is.
+async function fetched(repo, target) {
+  const number = /^\d+$/.test(target) ? target : /\/(?:pull|merge_requests)\/(\d+)/.exec(target)?.[1]
+  if (!number) return target
+  const gitlab = repo.state.remotes?.some(r => /gitlab/.test(r.fetchUrl || '')), kinds = gitlab ? ['merge-requests', 'pull'] : ['pull', 'merge-requests']
+  for (const k of kinds) { try { await repo.fetch('origin', k + '/' + number + '/head'); break } catch {} }
+  return headOf(repo, {target:number})
+}
+
+// --- The review
+
+const CLAUDE_AI = 'Claude Code', COPILOT_AI = 'Copilot', NO_AI = 'No AI'
+async function askCopilot(v, prompt, token) {
+  const [model] = await v.lm.selectChatModels({vendor:'copilot'})
+  if (!model) throw Error('Copilot offers no model here')
+  if (await model.countTokens(prompt, token) > model.maxInputTokens) throw Error('this change is too large for ' + model.name)
+  const reply = await model.sendRequest([v.LanguageModelChatMessage.User(prompt)], {justification:'To put the edits of this pull request into a reading order.'}, token)
+  let text = ''
+  for await (const part of reply.text) text += part
+  return text
+}
+async function aiFor(v, memory, change) {
+  const list = [...(onPath('claude') ? [{label:CLAUDE_AI, description:'With your own account. It gets the change, and no tools'}] : []), ...(v.lm?.selectChatModels ? [{label:COPILOT_AI, description:'Through VS Code, with your own account'}] : []), {label:NO_AI, description:'Folder by folder, with nothing left out. No code leaves this computer'}]
+  const had = !change && list.find(l => l.label === memory?.get('reviewer'))
+  const picked = had || await v.window.showQuickPick(list, {title:'PRism · Who may read the change?', placeHolder:'Asked once. The one you pick reads the code under its own data policy'})
+  if (picked && !had) await memory?.update('reviewer', picked.label)
+  return picked?.label
+}
+
+// One change, one window, one stop at a time. A script counts every edit, and the AI only puts them in order.
+async function review(v, node, memory, folder) {
+  const {window: ui} = v
+  if (!ready(v)) return ui.showInformationMessage(names.trust)
+  let target = listedTarget(node)
+  const repo = await chooseRepo(v, target, 'PRism · Review a pull request in')
+  if (!repo) return
+  const api = repoOf(v, repo), root = api?.rootUri.fsPath, program = gitApi(v)?.git?.path
+  if (!root) return ui.showInformationMessage('That folder is not a Git repository.')
+  let ai = memory?.get('reviewer')
+  while (!target) {
+    const answer = await askTarget(v, 'PRism · Review a pull request' + (reposOf(v).length > 1 ? ' in ' + repo.name : ''), ai, repo)
+    if (!answer) return
+    target = answer.target
+    if (answer.change) { ai = await aiFor(v, memory, true); if (!ai) return; target = '' }
+  }
+  ai = await aiFor(v, memory)
+  if (!ai) return
+  recent = target
+  const title = /^\d+$/.test(target) ? repo.name + ' #' + target : target.replace(/^https?:\/\/[^/]+\//, '')
+  const work = async (progress, token) => {
+    progress.report({message:'reading the change'})
+    const head = await fetched(api, target), range = head && await rangeOf(root, head, program)
+    if (!range?.head) return ui.showInformationMessage('PRism could not find ' + target + '. Check the number and your sign-in.')
+    if (!range.base || range.base === range.head) return ui.showInformationMessage('There is nothing to review: ' + target + ' has no changes of its own.')
+    const {groups} = await editsOf(root, range.base, range.head, program)
+    if (!groups.length) return ui.showInformationMessage('There is nothing to review: ' + target + ' changes no files.')
+    // The same change is not paid for twice, and your answers stay.
+    const id = range.head.slice(0, 20) + '-' + range.base.slice(0, 12) + '-' + ai.replace(/\W/g, '') + NUMBERING, kept = folder && require('node:path').join(folder, 'review-' + id + '.json')
+    let plan
+    try { plan = JSON.parse(require('node:fs').readFileSync(kept, 'utf8')); if (!Array.isArray(plan.stops)) plan = undefined } catch {}
+    if (!plan && ai !== NO_AI) {
+      const said = (await graph.git(root, ['log', '--reverse', '--format=%B', range.base + '..' + range.head], {program})).toString()
+      let callers = ''
+      try {
+        const {nodes, links} = await graph.graphOf(root, {base:range.base, head:range.head, program, keep:map.isOn(root)})
+        callers = nodes.filter(n => n.how && !n.test).slice(0, 60).map(n => { const from = links.filter(l => l.to === n.id && !nodes[l.from].how && !nodes[l.from].test).slice(0, 5); return from.length ? n.how + ' ' + n.name + ' ' + n.file + ':' + n.from + ' is called by ' + from.map(l => (nodes[l.from].name || 'top level') + ' ' + nodes[l.from].file + ':' + l.line).join(', ') : '' }).filter(Boolean).join('\n')
+      } catch {}
+      const {prompt, unsent} = planner.promptFor(groups, {said, callers})
+      progress.report({message:ai + ' puts ' + groups.reduce((n, g) => n + g.edits.length, 0) + ' edits in order, about a minute'})
+      try {
+        const answer = ai === COPILOT_AI ? await askCopilot(v, prompt, token) : await planner.askClaude(prompt, require('node:path').join(folder || require('node:os').tmpdir(), 'empty'), {stop:end => token.onCancellationRequested(end)})
+        plan = planner.planOf(answer, groups, unsent)
+        if (kept) try { require('node:fs').writeFileSync(kept, JSON.stringify(plan), {mode:0o600}) } catch {}
+      } catch (e) {
+        if (token.isCancellationRequested) return
+        const go = 'Review without AI'
+        if (await ui.showWarningMessage('PRism: ' + ai + ' could not order this change: ' + e.message + '.', go) !== go) return
+      }
+    }
+    plan ||= planner.withoutAI(groups)
+    const place = 'answers-' + id + (plan.ai ? '' : '-plain'), saved = {...memory?.get(place)}
+    const {html, opens} = reviewView.render({groups, plan, title, merged:range.merged, answers:saved, nonce:require('node:crypto').randomBytes(16).toString('hex')})
+    const panel = ui.createWebviewPanel('prism.review', 'Review · ' + title.slice(0, 30), v.ViewColumn.Active, {enableScripts:true, localResourceRoots:[], retainContextWhenHidden:true, enableFindWidget:true})
+    panel.webview.onDidReceiveMessage(async m => {
+      const to = Number.isInteger(m?.open) ? opens[m.open] : undefined
+      if (to) await openCited(v, repo, to, to.old ? range.base : range.head, {column:panel.viewColumn === v.ViewColumn.One ? v.ViewColumn.Two : v.ViewColumn.One})
+      else if (Number.isInteger(m?.stop) && m.stop > 0 && m.stop <= plan.stops.length && (m.answer === 1 || m.answer === 2)) { saved[m.stop] = m.answer; await memory?.update(place, saved) }
+    })
+    panel.webview.html = html
+  }
+  try { await ui.withProgress({location:v.ProgressLocation.Notification, title:'PRism', cancellable:true}, work) } catch (e) { await ui.showInformationMessage('The review could not be opened: ' + e.message) }
+}
+
 // Draws which function calls which, around a change or for the whole repository. No AI takes part, and nothing leaves the computer.
 async function seeGraph(v, given = {}) {
   const {window: ui} = v
@@ -669,12 +763,8 @@ async function seeGraph(v, given = {}) {
       const typed = (await ui.showInputBox({title:'PRism · Draw a graph', prompt:'Number of the pull or merge request, a branch or a commit', placeHolder:'128', validateInput:s => !s.trim() || /^[\w./@#+-]+$/.test(s.trim()) && !s.trim().startsWith('-') ? undefined : names.change}))?.trim().replace(/^#/, '')
       if (!typed) return
       title = /^\d+$/.test(typed) ? 'Change ' + typed : typed
-      if (/^\d+$/.test(typed)) {
-        const gitlab = repo.state.remotes?.some(r => /gitlab/.test(r.fetchUrl || '')), kinds = gitlab ? ['merge-requests', 'pull'] : ['pull', 'merge-requests']
-        for (const k of kinds) { try { await repo.fetch('origin', k + '/' + typed + '/head'); break } catch {} }
-        wanted = await headOf(repo, {target:typed})
-        if (!wanted) return ui.showInformationMessage('PRism could not fetch ' + typed + ' from origin. Check the number and your sign-in.')
-      } else wanted = typed
+      wanted = await fetched(repo, typed)
+      if (!wanted) return ui.showInformationMessage('PRism could not fetch ' + typed + ' from origin. Check the number and your sign-in.')
     }
   }
   const work = async () => {
@@ -750,6 +840,7 @@ exports.activate = context => {
   context.subscriptions.push(vscode.languages.registerHoverProvider([{scheme:'file'}, {scheme:'git'}], hover(vscode)))
   context.subscriptions.push(vscode.commands.registerCommand('prism.cards', () => onScreen(vscode)), vscode.languages.registerHoverProvider(['file', 'git', 'review', 'pr'].map(scheme => ({scheme})), cardHover(vscode)))
   const command = (id, run) => context.subscriptions.push(vscode.commands.registerCommand(id, run))
+  command('prism.review', node => review(vscode, node, context.globalState, context.globalStorageUri?.fsPath))
   command('prism.beside', () => besideCommand(vscode))
   command('prism.beside.hide', () => { beside.stop(); return vscode.commands.executeCommand('setContext', 'prism.beside', false) })
   command('prism.beside.done', thread => beside.hide(thread))
@@ -770,6 +861,7 @@ exports.links = links
 exports.steps = steps
 exports.read = read
 exports.where = where
+exports.review = review
 exports.besideCommand = besideCommand
 exports.seeGraph = seeGraph
 exports.onScreen = onScreen

@@ -207,4 +207,4 @@ async function elsewhere(graph, others, program) {
   return found
 }
 
-module.exports = { git, parse, defines, read, link, graphOf, elsewhere, changedLines, TEST }
+module.exports = { git, kind, parse, defines, read, link, graphOf, elsewhere, changedLines, TEST }

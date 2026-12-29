@@ -1,6 +1,6 @@
 # 0013: Review by idea, not by file
 
-**Status: proposed.** There is a prototype in [experiments/review-by-idea](../../experiments/review-by-idea). Nothing in the extension uses it yet.
+**Status: built, not proven.** It works in the extension as **PRism: Review a Pull Request**. No reviewer other than its makers has used it, so it should not be released widely until a few have.
 
 ## The problem
 
@@ -27,10 +27,16 @@ One window shows one idea at a time, in the order that makes the next one easy. 
 | Prefect #24498 | 111 | 49 | 6 | 4 | 37 s, after a 94 s explanation | none |
 | pydantic-ai #19724 | 111 | 108 | 7 | 6 | 43 s, alone | 1, caught by the script |
 
+Those were prototype runs. The built version counts smaller edits, so its numbers are higher. On Prefect it made 6 stops with 3 decisions from 122 edits, and the page was there about 40 seconds after starting. Earlier wording of the instructions gave 6 decisions for the same change, some of them weak.
+
 Folding repeats helps some changes a lot and others not at all. The order and the check are what help every time.
 
 ## Not known yet
 
 - Whether a reviewer finishes faster or decides better. No reviewer has tried it.
-- Whether the questions are the right ones. On Prefect, the stops left out a risk with savepoints that the explanation had.
+- Whether the questions are the right ones. The prototype left out a risk with savepoints on Prefect; the built version has it, but as a side note, and answers differ between runs.
 - How it does on changes of several thousand lines.
+
+## What would show that it is a gimmick
+
+Watch a few reviewers, each with one unfamiliar change in the usual diff and one in PRism. If they go back to the file list to feel sure, cannot say afterwards what the change does, or do not open it again by themselves the next week, then this is the wrong solution and should be removed.

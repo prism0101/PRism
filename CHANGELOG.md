@@ -4,6 +4,7 @@
 
 ### Added
 
+- **PRism: Review a Pull Request** turns a change into a few stops, each with one question and the code that decides it. Repeated edits are folded, a script checks that every edit is in a stop, and your questions are ready to copy at the end. With Claude Code, Copilot or no AI. See [decision 0013](docs/decisions/0013-review-by-idea.md). From extension 0.11.0.
 - `understand-pr` points out when a change stops handling a value that other code still writes. On [Gson #3144](https://github.com/google/gson/pull/3144) this led to a map that Gson can no longer read back. Tried on a Java and a C++ pull request, which are now in the test set. From extension 0.10.2.
 - The extension's README has a first review step by step, one table of all commands, and pictures of the walk-through, the cards, the map and tracing. From extension 0.10.1.
 - With Claude Code in the terminal, there is no need to copy an explanation: PRism offers to open it when it is done. **Show beside the code** now says how many points there are and opens the first one. From extension 0.10.0.

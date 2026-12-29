@@ -3,7 +3,7 @@
   "displayName": "PRism · Understand a pull request",
   "description": "Understand a pull request before you approve it. Type its number and follow the change step by step, in Claude Code, Copilot, Codex or Gemini.",
   "publisher": "prism0101",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "preview": true,
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -51,6 +51,10 @@
   },
   "contributes": {
     "commands": [
+      {
+        "command": "prism.review",
+        "title": "PRism: Review a Pull Request"
+      },
       {
         "command": "prism.explain",
         "title": "PRism: Explain a Pull Request"
@@ -138,6 +142,11 @@
       ],
       "view/item/context": [
         {
+          "command": "prism.review",
+          "when": "view == pr:github && viewItem =~ /pullrequest/",
+          "group": "9_prism@0"
+        },
+        {
           "command": "prism.explain",
           "when": "view == pr:github && viewItem =~ /pullrequest/",
           "group": "9_prism"
@@ -149,6 +158,11 @@
         }
       ],
       "scm/title": [
+        {
+          "command": "prism.review",
+          "when": "scmProvider == git",
+          "group": "9_prism@0"
+        },
         {
           "command": "prism.explain",
           "when": "scmProvider == git",

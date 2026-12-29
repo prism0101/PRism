@@ -97,10 +97,11 @@ Small readable scripts do the parts that should come out the same every time: th
 
 ### Tools in VS Code
 
-[Install the extension](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr), then press `Ctrl+Shift+P` and type **PRism**. All of these are free. Only an explanation uses your AI tool. [Full guide](vscode/README.md).
+[Install the extension](https://marketplace.visualstudio.com/items?itemName=prism0101.prism-pr), then press `Ctrl+Shift+P` and type **PRism**. All of these are free. Only a review or an explanation uses your AI tool. [Full guide](vscode/README.md).
 
 | Command | What it does |
 | --- | --- |
+| **Review a Pull Request** | Turns the whole change into a few stops, each with one question and the code that decides it. A script checks that no edit is left out. New, and not yet tried by other reviewers |
 | **Explain a Pull Request** | Starts the explanation above in the tool you pick. Asks which repository when several are open |
 | **Show Points Beside the Code** | Puts each point under its line, in files and in diffs, also those of the GitHub Pull Requests extension. Only you see them |
 | **Read a Copied Explanation** | Shows the answer as a page. With Claude Code in the terminal, PRism offers it by itself, without copying. The page has clickable steps, folded functions and a button to copy a point as a comment |
